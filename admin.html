@@ -336,6 +336,23 @@
         </div>
       </section>
 
+      <!-- LIVE DATABASE SYNC STATUS & DIAGNOSTIC BANNER -->
+      <div id="sheets-sync-banner" class="rounded-xl border border-amber-200 bg-amber-50/90 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+        <div class="flex items-start sm:items-center gap-2.5">
+          <span id="sheets-banner-dot" class="w-2.5 h-2.5 rounded-full bg-amber-500 mt-1 sm:mt-0 shrink-0"></span>
+          <div id="sheets-banner-msg" class="text-amber-900 leading-relaxed">
+            <strong>Mode Sandbox Lokal:</strong> Perubahan saat ini hanya tersimpan di browser ini. Hubungkan URL Web App Google Apps Script (<code>/exec</code>) agar data tersimpan ke Google Spreadsheets.
+          </div>
+        </div>
+        <button
+          type="button"
+          onclick="switchAdminTab('koneksi')"
+          class="px-3 py-1.5 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-amber-900 font-semibold text-[11.5px] shrink-0 self-start sm:self-auto"
+        >
+          Atur Koneksi Sheets →
+        </button>
+      </div>
+
       <!-- 4. WORKSPACE: SIDEBAR + ACTIVE MODULE -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
@@ -1309,40 +1326,51 @@
 
     const DEFAULT_CMS_CONFIG = {
       sheetsUrl: '',
+      spreadsheetId: '',
       adminPin: '2026',
       autoSyncOnLoad: true,
       lastSyncAt: 'Baru saja (Lokal)',
       lastSyncMode: 'Sandbox Lokal',
       lastSyncDetail: '',
+      lastSyncError: '',
       connectedSheetName: '',
     };
 
-    let cmsData = JSON.parse(JSON.stringify(DEFAULT_CMS_DATA));
-    let cmsConfig = Object.assign({}, DEFAULT_CMS_CONFIG);
+    let cmsData = null;
+    let cmsConfig = null;
     let activeAdminTab = 'berita';
     let previewLang = 'id';
     let previewPage = 'home';
 
+    let beritaSearchQuery = '';
+    let acaraSearchQuery = '';
+    let timSearchQuery = '';
+    let timFilterCategory = 'ALL';
+    let risetSearchQuery = '';
+    let risetFilterCategory = 'ALL';
+
     // -------------------------------------------------------------------------
-    // 1. PERSISTENCE & AUTHENTICATION
+    // 1. STATE INITIALIZATION & PERSISTENCE
     // -------------------------------------------------------------------------
-    function loadFromLocalStorage() {
+    function loadCmsState() {
+      try {
+        const rawData = localStorage.getItem(STORAGE_DATA_KEY);
+        cmsData = rawData ? JSON.parse(rawData) : JSON.parse(JSON.stringify(DEFAULT_CMS_DATA));
+      } catch (e) {
+        cmsData = JSON.parse(JSON.stringify(DEFAULT_CMS_DATA));
+      }
+
+      if (!Array.isArray(cmsData.berita)) cmsData.berita = DEFAULT_CMS_DATA.berita.slice();
+      if (!Array.isArray(cmsData.acara)) cmsData.acara = DEFAULT_CMS_DATA.acara.slice();
+      if (!Array.isArray(cmsData.tim)) cmsData.tim = DEFAULT_CMS_DATA.tim.slice();
+      if (!Array.isArray(cmsData.riset)) cmsData.riset = DEFAULT_CMS_DATA.riset.slice();
+      cmsData.profil = Object.assign({}, DEFAULT_CMS_DATA.profil, cmsData.profil || {});
+
       try {
         const rawCfg = localStorage.getItem(STORAGE_CONFIG_KEY);
-        if (rawCfg) {
-          cmsConfig = Object.assign({}, DEFAULT_CMS_CONFIG, JSON.parse(rawCfg));
-        }
-        const rawData = localStorage.getItem(STORAGE_DATA_KEY);
-        if (rawData) {
-          const parsed = JSON.parse(rawData);
-          if (Array.isArray(parsed.berita)) cmsData.berita = parsed.berita;
-          if (Array.isArray(parsed.acara)) cmsData.acara = parsed.acara;
-          if (Array.isArray(parsed.tim)) cmsData.tim = parsed.tim;
-          if (Array.isArray(parsed.riset)) cmsData.riset = parsed.riset;
-          if (parsed.profil) cmsData.profil = Object.assign({}, DEFAULT_CMS_DATA.profil, parsed.profil);
-        }
+        cmsConfig = Object.assign({}, DEFAULT_CMS_CONFIG, rawCfg ? JSON.parse(rawCfg) : {});
       } catch (e) {
-        console.warn('Gagal memuat cache CMS lokal:', e);
+        cmsConfig = Object.assign({}, DEFAULT_CMS_CONFIG);
       }
     }
 
@@ -1350,97 +1378,66 @@
       try {
         localStorage.setItem(STORAGE_DATA_KEY, JSON.stringify(cmsData));
       } catch (e) {
-        console.error('Gagal menyimpan data CMS:', e);
+        console.warn('LocalStorage write warning:', e);
       }
-      updateConnectionBadgeAndKpis();
+      updateKpiAndSyncUI();
     }
 
     function persistCmsConfig() {
       try {
         localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(cmsConfig));
-        if (cmsConfig.sheetsUrl && cmsConfig.sheetsUrl.startsWith('https://')) {
-          localStorage.setItem('ipt_sheets_api_url', cmsConfig.sheetsUrl);
+        if (cmsConfig && cmsConfig.sheetsUrl) {
+          localStorage.setItem('ipt_sheets_api_url', cmsConfig.sheetsUrl.trim());
         } else {
           localStorage.removeItem('ipt_sheets_api_url');
         }
-      } catch (e) {
-        console.error('Gagal menyimpan konfigurasi CMS:', e);
-      }
-      updateConnectionBadgeAndKpis();
-    }
-
-    function togglePinVisibility() {
-      const inp = document.getElementById('login-pin-input');
-      const btn = document.getElementById('toggle-pin-btn');
-      if (!inp || !btn) return;
-      if (inp.type === 'password') {
-        inp.type = 'text';
-        btn.textContent = 'Sembunyi';
-      } else {
-        inp.type = 'password';
-        btn.textContent = 'Lihat';
-      }
-    }
-
-    function handleAdminLogin(e) {
-      e.preventDefault();
-      const enteredPin = document.getElementById('login-pin-input').value.trim();
-      const errEl = document.getElementById('login-error-msg');
-      const remember = document.getElementById('remember-session-checkbox').checked;
-
-      if (enteredPin === String(cmsConfig.adminPin || '2026')) {
-        errEl.classList.add('hidden');
-        try {
-          if (remember) localStorage.setItem(STORAGE_AUTH_KEY, 'authenticated');
-          else sessionStorage.setItem(STORAGE_AUTH_KEY, 'authenticated');
-        } catch (err) {}
-        document.getElementById('login-gate').classList.add('hidden');
-        document.getElementById('cms-app-shell').classList.remove('hidden');
-        initCmsWorkspace();
-      } else {
-        errEl.classList.remove('hidden');
-      }
-    }
-
-    function handleAdminLogout() {
-      try {
-        localStorage.removeItem(STORAGE_AUTH_KEY);
-        sessionStorage.removeItem(STORAGE_AUTH_KEY);
       } catch (e) {}
-      document.getElementById('cms-app-shell').classList.add('hidden');
-      document.getElementById('login-gate').classList.remove('hidden');
-      document.getElementById('login-pin-input').value = '';
+      updateKpiAndSyncUI();
     }
 
-    function initCmsWorkspace() {
-      updateConnectionBadgeAndKpis();
-      switchAdminTab(activeAdminTab);
-      if (cmsConfig.autoSyncOnLoad && validateSheetsWebAppUrl(cmsConfig.sheetsUrl).valid) {
-        pullFromSheets(true);
-      }
-    }
-
-    // -------------------------------------------------------------------------
-    // 2. KPI & STATUS BADGE UPDATER
-    // -------------------------------------------------------------------------
     function formatTimeNow() {
       const now = new Date();
-      return now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      return now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' WIB';
     }
 
-    function updateConnectionBadgeAndKpis() {
-      const publishedBerita = cmsData.berita.filter((b) => String(b.status).toLowerCase() !== 'draft').length;
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function showToast(message, type = 'info') {
+      const toast = document.getElementById('toast-notification');
+      if (!toast) return;
+      const borderColor =
+        type === 'success' ? 'border-emerald-500' : type === 'warn' ? 'border-amber-500' : 'border-[#0077B6]';
+      toast.className = `fixed bottom-5 right-5 z-50 max-w-sm bg-[#1F2937] text-white text-xs px-4 py-3 rounded-xl shadow-xl border-l-4 ${borderColor} animate-panel`;
+      toast.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 4200);
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. KPI & CONNECTION STATUS BAR UPDATER
+    // -------------------------------------------------------------------------
+    function updateKpiAndSyncUI() {
+      const pubBerita = cmsData.berita.filter((b) => b.status === 'Published').length;
       document.getElementById('kpi-berita-count').textContent = cmsData.berita.length;
-      document.getElementById('kpi-berita-sub').textContent = `${publishedBerita} artikel dipublikasikan`;
+      document.getElementById('kpi-berita-sub').textContent = `${pubBerita} artikel dipublikasikan`;
 
-      const upcomingAcara = cmsData.acara.filter((a) => String(a.status).toLowerCase() !== 'completed').length;
+      const upAcara = cmsData.acara.filter((a) => a.status === 'Upcoming').length;
       document.getElementById('kpi-acara-count').textContent = cmsData.acara.length;
-      document.getElementById('kpi-acara-sub').textContent = `${upcomingAcara} jadwal konferensi aktif`;
+      document.getElementById('kpi-acara-sub').textContent = `${upAcara} jadwal konferensi aktif`;
 
-      const activeTim = cmsData.tim.filter((t) => String(t.status).toLowerCase() !== 'alumni').length;
-      const divisionsCount = new Set(cmsData.tim.map((t) => t.kategori)).size;
+      const activeTim = cmsData.tim.filter((t) => t.status === 'Active').length;
       document.getElementById('kpi-tim-count').textContent = cmsData.tim.length;
-      document.getElementById('kpi-tim-sub').textContent = `${activeTim} peneliti aktif di ${divisionsCount} divisi`;
+      document.getElementById('kpi-tim-sub').textContent = `${activeTim} peneliti aktif di ${TEAM_DIVISIONS.length} divisi`;
 
       document.getElementById('kpi-sync-time').textContent = cmsConfig.lastSyncAt || 'Baru saja (Lokal)';
       document.getElementById('kpi-sync-source').textContent = cmsConfig.lastSyncMode || 'Sandbox Lokal';
@@ -1448,6 +1445,9 @@
       const pill = document.getElementById('connection-status-pill');
       const dot = document.getElementById('connection-status-dot');
       const text = document.getElementById('connection-status-text');
+      const banner = document.getElementById('sheets-sync-banner');
+      const bannerDot = document.getElementById('sheets-banner-dot');
+      const bannerMsg = document.getElementById('sheets-banner-msg');
       const urlCheck = validateSheetsWebAppUrl(cmsConfig.sheetsUrl);
 
       if (urlCheck.valid) {
@@ -1456,11 +1456,40 @@
         text.textContent = cmsConfig.connectedSheetName
           ? `Google Sheets: ${cmsConfig.connectedSheetName}`
           : 'Google Sheets Terhubung';
+
+        if (banner && bannerDot && bannerMsg) {
+          if (cmsConfig.lastSyncError) {
+            banner.className = 'rounded-xl border border-red-200 bg-red-50 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs';
+            bannerDot.className = 'w-2.5 h-2.5 rounded-full bg-red-600 mt-1 sm:mt-0 shrink-0';
+            bannerMsg.className = 'text-red-900 leading-relaxed';
+            bannerMsg.innerHTML = `<strong>Gagal Sinkron ke Google Sheets:</strong> ${escapeHtml(cmsConfig.lastSyncError)}`;
+          } else {
+            banner.className = 'rounded-xl border border-emerald-200 bg-emerald-50/80 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs';
+            bannerDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 mt-1 sm:mt-0 shrink-0';
+            bannerMsg.className = 'text-emerald-900 leading-relaxed';
+            bannerMsg.innerHTML = `<strong>Terhubung ke Google Spreadsheets${cmsConfig.connectedSheetName ? ` (${escapeHtml(cmsConfig.connectedSheetName)})` : ''}:</strong> ${escapeHtml(cmsConfig.lastSyncDetail || 'Setiap perubahan otomatis disimpan ke database Google Sheets.')}`;
+          }
+        }
       } else {
         pill.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100';
         dot.className = 'w-2 h-2 rounded-full bg-amber-500';
         text.textContent = 'Mode Sandbox Lokal';
+
+        if (banner && bannerDot && bannerMsg) {
+          banner.className = 'rounded-xl border border-amber-200 bg-amber-50/90 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs';
+          bannerDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 mt-1 sm:mt-0 shrink-0';
+          bannerMsg.className = 'text-amber-900 leading-relaxed';
+          bannerMsg.innerHTML = `<strong>Mode Sandbox Lokal:</strong> ${escapeHtml(cmsConfig.sheetsUrl ? urlCheck.message : 'Perubahan saat ini hanya tersimpan di browser ini. Hubungkan URL Web App Google Apps Script (/exec) agar data tersimpan ke Google Spreadsheets.')}`;
+        }
       }
+    }
+
+    function extractSpreadsheetId(rawInput) {
+      const val = String(rawInput || '').trim();
+      if (!val) return '';
+      const match = val.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+      if (match && match[1]) return match[1];
+      return val;
     }
 
     // -------------------------------------------------------------------------
@@ -1509,7 +1538,10 @@
           return { ok: false, reason: check.reason, message: check.message };
         }
         const separator = check.url.includes('?') ? '&' : '?';
-        const url = `${check.url}${separator}action=getAll&_t=${Date.now()}`;
+        const ssParam = cmsConfig.spreadsheetId
+          ? `&spreadsheetId=${encodeURIComponent(cmsConfig.spreadsheetId)}`
+          : '';
+        const url = `${check.url}${separator}action=getAll${ssParam}&_t=${Date.now()}`;
         const response = await fetch(url, { method: 'GET', redirect: 'follow', cache: 'no-store' });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
@@ -1521,7 +1553,7 @@
           if (rawText.includes('accounts.google.com') || rawText.includes('<!DOCTYPE html>')) {
             throw new Error('Akses ditolak Google. Pastikan saat Deploy Web App dipilih "Who has access: Anyone" (Siapa saja).');
           }
-          throw new Error('Respons dari Google Apps Script bukan JSON valid. Pastikan kode Code.gs v2.0 sudah dipasang dan di-deploy sebagai versi baru.');
+          throw new Error('Respons dari Google Apps Script bukan JSON valid. Pastikan kode Code.gs v3.0 sudah dipasang dan di-deploy sebagai versi baru.');
         }
 
         if (json && json.status === 'error') {
@@ -1531,6 +1563,7 @@
         if (json && json.spreadsheetName) {
           cmsConfig.connectedSheetName = json.spreadsheetName;
         }
+        cmsConfig.lastSyncError = '';
         return { ok: true, data: json };
       },
 
@@ -1540,6 +1573,7 @@
           cmsConfig.lastSyncAt = formatTimeNow();
           cmsConfig.lastSyncMode = 'Sandbox Lokal';
           cmsConfig.lastSyncDetail = check.message;
+          cmsConfig.lastSyncError = '';
           persistCmsConfig();
           if (cmsConfig.sheetsUrl) {
             showToast(`Tersimpan di browser. ${check.message}`, 'warn');
@@ -1547,20 +1581,21 @@
           return { ok: true, mode: 'local' };
         }
 
-        const bodyPayload = JSON.stringify({
+        const envelope = JSON.stringify({
+          spreadsheetId: cmsConfig.spreadsheetId || '',
           sheet: sheetName,
           operation: operation,
           payload: payload,
         });
 
+        const formBody = new URLSearchParams();
+        formBody.append('payload', envelope);
+
         try {
           const response = await fetch(check.url, {
             method: 'POST',
             redirect: 'follow',
-            headers: {
-              'Content-Type': 'text/plain;charset=utf-8',
-            },
-            body: bodyPayload,
+            body: formBody,
           });
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
@@ -1579,9 +1614,13 @@
             throw new Error(resJson.message || 'Apps Script error');
           }
 
+          if (resJson && resJson.spreadsheetName) {
+            cmsConfig.connectedSheetName = resJson.spreadsheetName;
+          }
           cmsConfig.lastSyncAt = formatTimeNow();
           cmsConfig.lastSyncMode = 'Google Sheets Live';
-          cmsConfig.lastSyncDetail = `Berhasil (${sheetName} → ${operation})`;
+          cmsConfig.lastSyncDetail = `Tersimpan (${sheetName} → ${operation}) pukul ${cmsConfig.lastSyncAt}`;
+          cmsConfig.lastSyncError = '';
           persistCmsConfig();
           return { ok: true, mode: 'sheets', response: resJson };
         } catch (err) {
@@ -1590,18 +1629,16 @@
               await fetch(check.url, {
                 method: 'POST',
                 mode: 'no-cors',
-                headers: {
-                  'Content-Type': 'text/plain;charset=utf-8',
-                },
-                body: bodyPayload,
+                body: formBody,
               });
 
-              await new Promise((r) => setTimeout(r, 900));
+              await new Promise((r) => setTimeout(r, 1200));
               const verify = await this.fetchAll();
               if (verify.ok) {
                 cmsConfig.lastSyncAt = formatTimeNow();
                 cmsConfig.lastSyncMode = 'Google Sheets Live';
-                cmsConfig.lastSyncDetail = `Tersinkron via fallback (${sheetName} → ${operation})`;
+                cmsConfig.lastSyncDetail = `Tersinkron ke Sheets (${sheetName} → ${operation})`;
+                cmsConfig.lastSyncError = '';
                 persistCmsConfig();
                 return { ok: true, mode: 'sheets', response: verify.data };
               }
@@ -1611,62 +1648,86 @@
           }
 
           console.error('Sheets POST error:', err);
+          cmsConfig.lastSyncError = err.message;
           cmsConfig.lastSyncDetail = `Gagal: ${err.message}`;
           persistCmsConfig();
-          showToast(`Tersimpan di browser, namun gagal sinkron ke Google Sheets: ${err.message}`, 'warn');
+          showToast(`Gagal simpan ke Google Sheets: ${err.message}`, 'warn');
           return { ok: false, mode: 'local_fallback', error: err.message };
         }
       },
     };
 
-    async function pullFromSheets(silent = false) {
-      const check = validateSheetsWebAppUrl(cmsConfig.sheetsUrl);
-      if (!check.valid) {
-        if (!silent) {
-          showToast(check.message, 'warn');
-          switchAdminTab('koneksi');
+    // -------------------------------------------------------------------------
+    // 4. AUTHENTICATION & SESSION HANDLERS
+    // -------------------------------------------------------------------------
+    function checkAuthOnLoad() {
+      const hasSession =
+        sessionStorage.getItem(STORAGE_AUTH_KEY) === 'authenticated' ||
+        localStorage.getItem(STORAGE_AUTH_KEY) === 'authenticated';
+
+      if (hasSession) {
+        document.getElementById('login-gate').classList.add('hidden');
+        document.getElementById('cms-app-shell').classList.remove('hidden');
+        updateKpiAndSyncUI();
+        switchAdminTab(activeAdminTab);
+        if (cmsConfig.sheetsUrl && cmsConfig.autoSyncOnLoad) {
+          pullFromSheets(true);
         }
-        return;
-      }
-
-      const icon = document.getElementById('pull-sync-icon');
-      if (icon) icon.classList.add('animate-spin');
-
-      try {
-        const res = await SheetsAPI.fetchAll();
-        if (res.ok && res.data) {
-          const d = res.data;
-          if (Array.isArray(d.berita) && d.berita.length > 0) cmsData.berita = d.berita;
-          if (Array.isArray(d.acara) && d.acara.length > 0) cmsData.acara = d.acara;
-          if (Array.isArray(d.tim) && d.tim.length > 0) cmsData.tim = d.tim;
-          if (Array.isArray(d.riset) && d.riset.length > 0) cmsData.riset = d.riset;
-          if (d.profil && typeof d.profil === 'object') {
-            cmsData.profil = Object.assign({}, cmsData.profil, d.profil);
-          }
-
-          cmsConfig.lastSyncAt = formatTimeNow();
-          cmsConfig.lastSyncMode = 'Google Sheets Live';
-          cmsConfig.lastSyncDetail = 'Data berhasil ditarik dari Google Spreadsheets';
-          persistCmsData();
-          persistCmsConfig();
-          switchAdminTab(activeAdminTab);
-          if (!silent) showToast('Data berhasil disinkronkan dari Google Spreadsheets!', 'success');
-        }
-      } catch (err) {
-        if (!silent) showToast(`Gagal menarik data: ${err.message}`, 'warn');
-      } finally {
-        if (icon) icon.classList.remove('animate-spin');
       }
     }
 
-    // -------------------------------------------------------------------------
-    // 4. TAB SWITCHING & MODALS
-    // -------------------------------------------------------------------------
-    function switchAdminTab(tabKey) {
-      activeAdminTab = tabKey;
+    function togglePinVisibility() {
+      const input = document.getElementById('login-pin-input');
+      const btn = document.getElementById('toggle-pin-btn');
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = 'Sembunyikan';
+      } else {
+        input.type = 'password';
+        btn.textContent = 'Lihat';
+      }
+    }
 
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const inputVal = document.getElementById('login-pin-input').value.trim();
+      const errEl = document.getElementById('login-error-msg');
+      const remember = document.getElementById('remember-session-checkbox').checked;
+
+      if (inputVal === String(cmsConfig.adminPin)) {
+        errEl.classList.add('hidden');
+        sessionStorage.setItem(STORAGE_AUTH_KEY, 'authenticated');
+        if (remember) {
+          localStorage.setItem(STORAGE_AUTH_KEY, 'authenticated');
+        }
+        document.getElementById('login-gate').classList.add('hidden');
+        document.getElementById('cms-app-shell').classList.remove('hidden');
+        updateKpiAndSyncUI();
+        switchAdminTab('berita');
+        showToast('Selamat datang di IPT Research Admin CMS.', 'success');
+        if (cmsConfig.sheetsUrl && cmsConfig.autoSyncOnLoad) {
+          pullFromSheets(true);
+        }
+      } else {
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function handleAdminLogout() {
+      sessionStorage.removeItem(STORAGE_AUTH_KEY);
+      localStorage.removeItem(STORAGE_AUTH_KEY);
+      document.getElementById('login-pin-input').value = '';
+      document.getElementById('cms-app-shell').classList.add('hidden');
+      document.getElementById('login-gate').classList.remove('hidden');
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. MODULE ROUTER & MODAL CONTROLS
+    // -------------------------------------------------------------------------
+    function switchAdminTab(tabName) {
+      activeAdminTab = tabName;
       document.querySelectorAll('.admin-nav-btn').forEach((btn) => {
-        if (btn.getAttribute('data-admin-tab') === tabKey) {
+        if (btn.getAttribute('data-admin-tab') === tabName) {
           btn.className = 'admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors bg-[#0077B6] text-white';
         } else {
           btn.className = 'admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors text-[#374151] hover:bg-gray-100';
@@ -1674,114 +1735,115 @@
       });
 
       const workspace = document.getElementById('admin-workspace');
-      if (!workspace) return;
-
-      if (tabKey === 'berita') renderBeritaModule(workspace);
-      else if (tabKey === 'acara') renderAcaraModule(workspace);
-      else if (tabKey === 'tim') renderTimModule(workspace);
-      else if (tabKey === 'riset') renderRisetModule(workspace);
-      else if (tabKey === 'profil') renderProfilModule(workspace);
-      else if (tabKey === 'koneksi') renderKoneksiModule(workspace);
+      if (tabName === 'berita') renderBeritaModule(workspace);
+      else if (tabName === 'acara') renderAcaraModule(workspace);
+      else if (tabName === 'tim') renderTimModule(workspace);
+      else if (tabName === 'riset') renderRisetModule(workspace);
+      else if (tabName === 'profil') renderProfilModule(workspace);
+      else if (tabName === 'koneksi') renderKoneksiModule(workspace);
     }
 
     function openModal(id) {
-      const m = document.getElementById(id);
-      if (!m) return;
-      m.classList.remove('hidden');
-      m.classList.add('flex');
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
     }
 
     function closeModal(id) {
-      const m = document.getElementById(id);
-      if (!m) return;
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    }
-
-    function showToast(msg, type = 'info') {
-      const el = document.getElementById('toast-notification');
+      const el = document.getElementById(id);
       if (!el) return;
-      el.textContent = msg;
-      el.className =
-        'fixed bottom-5 right-5 z-50 max-w-sm text-xs px-4 py-3 rounded-xl shadow-xl border ' +
-        (type === 'success'
-          ? 'bg-emerald-900 text-emerald-50 border-emerald-700'
-          : type === 'warn'
-          ? 'bg-amber-900 text-amber-50 border-amber-700'
-          : 'bg-[#1F2937] text-white border-gray-700');
-      el.classList.remove('hidden');
-      clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.add('hidden'), 4500);
-    }
-
-    function escapeHtml(str) {
-      return String(str === undefined || str === null ? '' : str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+      el.classList.add('hidden');
+      el.classList.remove('flex');
     }
 
     // -------------------------------------------------------------------------
-    // 5. MODULE 1: BERITA TERKINI
+    // 6. MODULE 1: BERITA TERKINI
     // -------------------------------------------------------------------------
     function renderBeritaModule(container) {
+      const filtered = cmsData.berita.filter((item) => {
+        if (!beritaSearchQuery) return true;
+        const q = beritaSearchQuery.toLowerCase();
+        return (
+          item.judul_id.toLowerCase().includes(q) ||
+          item.judul_en.toLowerCase().includes(q) ||
+          item.id.toLowerCase().includes(q)
+        );
+      });
+
       const rowsHtml =
-        cmsData.berita.length === 0
-          ? `<tr><td colspan="5" class="px-5 py-8 text-center text-xs text-gray-500">Belum ada artikel berita. Klik "+ Tambah Berita Baru" untuk memulai.</td></tr>`
-          : cmsData.berita
-              .map((b, idx) => {
-                const thumb = b.gambar && b.gambar.trim() ? b.gambar : idx % 2 === 0 ? SVG_FALLBACK_CLOCK : SVG_FALLBACK_AI;
-                const isPub = String(b.status).toLowerCase() !== 'draft';
+        filtered.length === 0
+          ? `<tr><td colspan="5" class="px-5 py-8 text-center text-xs text-gray-500">Belum ada artikel berita yang sesuai pencarian.</td></tr>`
+          : filtered
+              .map((item) => {
+                const thumb = item.gambar && item.gambar.trim() ? item.gambar : SVG_FALLBACK_AI;
+                const badgeClass =
+                  item.status === 'Published'
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    : 'bg-gray-100 text-gray-600 border-gray-200';
                 return `
                   <tr class="hover:bg-gray-50/70 transition-colors">
-                    <td class="px-5 py-3.5 font-mono text-xs font-semibold text-[#0077B6] whitespace-nowrap">${escapeHtml(b.id)}</td>
-                    <td class="px-5 py-3.5">
-                      <div class="flex items-center gap-3">
-                        <img src="${escapeHtml(thumb)}" onerror="this.onerror=null; this.src='${SVG_FALLBACK_AI}';" alt="" class="w-14 h-10 rounded object-cover border border-gray-200 shrink-0" />
+                    <td class="px-4 py-3.5 text-xs font-mono font-semibold text-[#0077B6] whitespace-nowrap">${escapeHtml(item.id)}</td>
+                    <td class="px-4 py-3.5">
+                      <div class="flex items-start gap-3">
+                        <img
+                          src="${escapeHtml(thumb)}"
+                          onerror="this.onerror=null; this.src='${SVG_FALLBACK_CLOCK}';"
+                          alt=""
+                          class="w-16 h-11 rounded-md object-cover border border-gray-200 shrink-0 bg-gray-100"
+                        />
                         <div class="min-w-0">
-                          <div class="text-xs font-bold text-[#1F2937] line-clamp-1">${escapeHtml(b.judul_id)}</div>
-                          <div class="text-[11px] text-[#6B7280] line-clamp-1 mt-0.5">${escapeHtml(b.excerpt_id)}</div>
+                          <div class="text-xs font-bold text-[#1F2937] line-clamp-1">${escapeHtml(item.judul_id)}</div>
+                          <div class="text-[11px] text-[#6B7280] line-clamp-1 mt-0.5">${escapeHtml(item.excerpt_id)}</div>
                         </div>
                       </div>
                     </td>
-                    <td class="px-5 py-3.5 text-[11.5px] text-[#4B5563] max-w-[180px] truncate">${escapeHtml(b.tanggal)}</td>
-                    <td class="px-5 py-3.5 whitespace-nowrap">
-                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
-                        isPub ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-gray-100 text-gray-600 border border-gray-200'
-                      }">
-                        ${escapeHtml(b.status || 'Published')}
+                    <td class="px-4 py-3.5 text-[11px] text-[#6B7280] hidden md:table-cell max-w-[180px] truncate">${escapeHtml(item.tanggal)}</td>
+                    <td class="px-4 py-3.5 whitespace-nowrap">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${badgeClass}">
+                        ${escapeHtml(item.status)}
                       </span>
                     </td>
-                    <td class="px-5 py-3.5 text-right whitespace-nowrap space-x-1.5">
-                      <button type="button" onclick="openBeritaModal('edit', '${escapeHtml(b.id)}')" class="px-2.5 py-1 rounded border border-gray-300 bg-white hover:bg-blue-50 hover:text-[#0077B6] text-[11px] font-semibold">Edit</button>
-                      <button type="button" onclick="deleteBerita('${escapeHtml(b.id)}')" class="px-2.5 py-1 rounded border border-red-200 bg-red-50/60 hover:bg-red-100 text-red-700 text-[11px] font-semibold">Hapus</button>
+                    <td class="px-4 py-3.5 text-right whitespace-nowrap space-x-1.5">
+                      <button type="button" onclick="openBeritaModal('edit', '${escapeHtml(item.id)}')" class="px-2.5 py-1 rounded-md border border-gray-300 bg-white hover:border-[#0077B6] hover:text-[#0077B6] text-[11px] font-semibold transition-colors">Edit</button>
+                      <button type="button" onclick="deleteBeritaItem('${escapeHtml(item.id)}')" class="px-2.5 py-1 rounded-md border border-red-200 bg-red-50/60 hover:bg-red-100 text-red-700 text-[11px] font-semibold transition-colors">Hapus</button>
                     </td>
-                  </tr>`;
+                  </tr>
+                `;
               })
               .join('');
 
       container.innerHTML = `
         <div class="bg-white rounded-xl border border-gray-200 shadow-2xs overflow-hidden animate-panel">
-          <div class="p-5 border-b border-gray-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="p-5 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 class="text-base sm:text-lg font-bold text-[#1F2937]">Manajemen Berita Terkini (Sheet: Berita)</h2>
-              <p class="text-xs text-[#6B7280] mt-0.5">Artikel yang berstatus <strong>Published</strong> otomatis tampil di kolom utama halaman depan.</p>
+              <h2 class="text-base sm:text-lg font-bold text-[#1F2937]">Manajemen Berita Terkini</h2>
+              <p class="text-xs text-[#6B7280] mt-0.5">Kelola artikel dan berita riset yang tampil di kolom utama <em>Berita Terkini</em> (Sheet: <code>Berita</code>).</p>
             </div>
-            <button type="button" onclick="openBeritaModal('create')" class="px-4 py-2 rounded-lg bg-[#0077B6] hover:bg-[#0082C8] text-white text-xs font-semibold shadow-xs transition-colors">
-              + Tambah Berita Baru
+            <button type="button" onclick="openBeritaModal('create')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0077B6] hover:bg-[#0082C8] text-white text-xs font-semibold shadow-xs transition-colors shrink-0">
+              <span>+ Tambah Berita Baru</span>
             </button>
           </div>
-          <div class="overflow-x-auto custom-scroll">
+
+          <div class="p-4 bg-gray-50/70 border-b border-gray-200">
+            <input
+              type="text"
+              value="${escapeHtml(beritaSearchQuery)}"
+              oninput="beritaSearchQuery = this.value; renderBeritaModule(document.getElementById('admin-workspace'));"
+              placeholder="Cari judul artikel atau ID (misal: ART-001)..."
+              class="w-full sm:w-80 px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-xs focus:outline-none focus:border-[#0077B6]"
+            />
+          </div>
+
+          <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
-                <tr class="bg-gray-50 border-b border-gray-200 text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
-                  <th class="px-5 py-3">ID</th>
-                  <th class="px-5 py-3">Artikel &amp; Thumbnail</th>
-                  <th class="px-5 py-3">Tanggal</th>
-                  <th class="px-5 py-3">Status</th>
-                  <th class="px-5 py-3 text-right">Aksi</th>
+                <tr class="border-b border-gray-200 text-[11px] font-bold uppercase tracking-wider text-[#6B7280] bg-gray-50/40">
+                  <th class="px-4 py-3">ID</th>
+                  <th class="px-4 py-3">Artikel &amp; Ringkasan</th>
+                  <th class="px-4 py-3 hidden md:table-cell">Tanggal</th>
+                  <th class="px-4 py-3">Status</th>
+                  <th class="px-4 py-3 text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-gray-100">${rowsHtml}</tbody>
@@ -1796,7 +1858,7 @@
       if (mode === 'edit' && id) {
         const item = cmsData.berita.find((b) => b.id === id);
         if (!item) return;
-        document.getElementById('modal-berita-heading').textContent = `Edit Berita (${item.id})`;
+        document.getElementById('modal-berita-heading').textContent = `Edit Artikel (${item.id})`;
         document.getElementById('berita-id').value = item.id;
         document.getElementById('berita-status').value = item.status || 'Published';
         document.getElementById('berita-tanggal').value = item.tanggal || '';
@@ -1830,112 +1892,136 @@
     function updateBeritaImgPreview(url) {
       const img = document.getElementById('berita-img-preview');
       if (!img) return;
-      img.src = url && url.trim() ? url.trim() : SVG_FALLBACK_AI;
       img.onerror = function () {
         this.onerror = null;
         this.src = SVG_FALLBACK_AI;
       };
+      img.src = url && url.trim() ? url.trim() : SVG_FALLBACK_AI;
     }
 
     async function saveBeritaForm(e) {
       e.preventDefault();
       const mode = document.getElementById('berita-mode').value;
-      const item = {
+      const record = {
         id: document.getElementById('berita-id').value.trim(),
         tanggal: document.getElementById('berita-tanggal').value.trim(),
         judul_id: document.getElementById('berita-judul-id').value.trim(),
         judul_en: document.getElementById('berita-judul-en').value.trim() || document.getElementById('berita-judul-id').value.trim(),
         excerpt_id: document.getElementById('berita-excerpt-id').value.trim(),
         excerpt_en: document.getElementById('berita-excerpt-en').value.trim() || document.getElementById('berita-excerpt-id').value.trim(),
-        konten_id: document.getElementById('berita-konten-id').value.trim(),
-        konten_en: document.getElementById('berita-konten-en').value.trim(),
+        konten_id: document.getElementById('berita-konten-id').value.trim() || document.getElementById('berita-excerpt-id').value.trim(),
+        konten_en: document.getElementById('berita-konten-en').value.trim() || document.getElementById('berita-excerpt-en').value.trim(),
         gambar: document.getElementById('berita-gambar').value.trim(),
         status: document.getElementById('berita-status').value,
       };
 
       if (mode === 'edit') {
-        const idx = cmsData.berita.findIndex((b) => b.id === item.id);
-        if (idx !== -1) cmsData.berita[idx] = item;
+        const idx = cmsData.berita.findIndex((b) => b.id === record.id);
+        if (idx !== -1) cmsData.berita[idx] = record;
       } else {
-        cmsData.berita.unshift(item);
+        cmsData.berita.unshift(record);
       }
 
       persistCmsData();
       closeModal('modal-berita');
       renderBeritaModule(document.getElementById('admin-workspace'));
-
-      const res = await SheetsAPI.mutate('Berita', mode === 'edit' ? 'update' : 'create', item);
-      if (res.ok) {
+      const syncRes = await SheetsAPI.mutate('Berita', mode === 'edit' ? 'update' : 'create', record);
+      if (syncRes.ok) {
         showToast(
-          res.mode === 'sheets'
-            ? `Artikel ${item.id} berhasil disimpan ke Google Sheets!`
-            : `Artikel ${item.id} berhasil disimpan.`,
+          syncRes.mode === 'sheets'
+            ? `Artikel ${record.id} tersimpan ke Google Spreadsheets!`
+            : `Artikel ${record.id} tersimpan di browser lokal.`,
           'success'
         );
       }
     }
 
-    async function deleteBerita(id) {
+    async function deleteBeritaItem(id) {
       cmsData.berita = cmsData.berita.filter((b) => b.id !== id);
       persistCmsData();
       renderBeritaModule(document.getElementById('admin-workspace'));
-      const res = await SheetsAPI.mutate('Berita', 'delete', { id });
-      if (res.ok) showToast(`Artikel ${id} telah dihapus.`, 'info');
+      const syncRes = await SheetsAPI.mutate('Berita', 'delete', { id });
+      if (syncRes.ok) {
+        showToast(`Artikel ${id} berhasil dihapus.`, 'info');
+      }
     }
 
     // -------------------------------------------------------------------------
-    // 6. MODULE 2: ACARA MENDATANG @ IPT
+    // 7. MODULE 2: ACARA MENDATANG @ IPT
     // -------------------------------------------------------------------------
     function renderAcaraModule(container) {
+      const filtered = cmsData.acara.filter((item) => {
+        if (!acaraSearchQuery) return true;
+        const q = acaraSearchQuery.toLowerCase();
+        return (
+          item.judul_id.toLowerCase().includes(q) ||
+          item.tanggal.toLowerCase().includes(q) ||
+          item.id.toLowerCase().includes(q)
+        );
+      });
+
       const rowsHtml =
-        cmsData.acara.length === 0
-          ? `<tr><td colspan="5" class="px-5 py-8 text-center text-xs text-gray-500">Belum ada jadwal acara. Klik "+ Tambah Acara Baru".</td></tr>`
-          : cmsData.acara
-              .map((a) => {
-                const isUp = String(a.status).toLowerCase() !== 'completed';
+        filtered.length === 0
+          ? `<tr><td colspan="5" class="px-5 py-8 text-center text-xs text-gray-500">Belum ada jadwal acara yang ditemukan.</td></tr>`
+          : filtered
+              .map((item) => {
+                const badgeClass =
+                  item.status === 'Upcoming'
+                    ? 'bg-blue-50 text-[#0077B6] border-blue-200'
+                    : 'bg-gray-100 text-gray-600 border-gray-200';
                 return `
                   <tr class="hover:bg-gray-50/70 transition-colors">
-                    <td class="px-5 py-3.5 font-mono text-xs font-semibold text-[#0077B6] whitespace-nowrap">${escapeHtml(a.id)}</td>
-                    <td class="px-5 py-3.5">
-                      <div class="text-xs font-bold text-[#1F2937] line-clamp-2">${escapeHtml(a.judul_id)}</div>
-                      <div class="text-[11px] text-[#6B7280] mt-0.5">${escapeHtml(a.lokasi || '')}</div>
+                    <td class="px-4 py-3.5 text-xs font-mono font-semibold text-[#0077B6] whitespace-nowrap">${escapeHtml(item.id)}</td>
+                    <td class="px-4 py-3.5">
+                      <div class="text-xs font-bold text-[#1F2937] line-clamp-2">${escapeHtml(item.judul_id)}</div>
+                      <div class="text-[11px] text-[#6B7280] mt-0.5">${escapeHtml(item.lokasi || '')}</div>
                     </td>
-                    <td class="px-5 py-3.5 text-xs text-[#4B5563] whitespace-nowrap">${escapeHtml(a.tanggal)}</td>
-                    <td class="px-5 py-3.5 whitespace-nowrap">
-                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
-                        isUp ? 'bg-blue-50 text-[#0077B6] border border-blue-200' : 'bg-gray-100 text-gray-600 border border-gray-200'
-                      }">
-                        ${escapeHtml(a.status || 'Upcoming')}
+                    <td class="px-4 py-3.5 text-xs text-[#4B5563] whitespace-nowrap">${escapeHtml(item.tanggal)}</td>
+                    <td class="px-4 py-3.5 whitespace-nowrap">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${badgeClass}">
+                        ${escapeHtml(item.status)}
                       </span>
                     </td>
-                    <td class="px-5 py-3.5 text-right whitespace-nowrap space-x-1.5">
-                      <button type="button" onclick="openAcaraModal('edit', '${escapeHtml(a.id)}')" class="px-2.5 py-1 rounded border border-gray-300 bg-white hover:bg-blue-50 hover:text-[#0077B6] text-[11px] font-semibold">Edit</button>
-                      <button type="button" onclick="deleteAcara('${escapeHtml(a.id)}')" class="px-2.5 py-1 rounded border border-red-200 bg-red-50/60 hover:bg-red-100 text-red-700 text-[11px] font-semibold">Hapus</button>
+                    <td class="px-4 py-3.5 text-right whitespace-nowrap space-x-1.5">
+                      <button type="button" onclick="openAcaraModal('edit', '${escapeHtml(item.id)}')" class="px-2.5 py-1 rounded-md border border-gray-300 bg-white hover:border-[#0077B6] hover:text-[#0077B6] text-[11px] font-semibold transition-colors">Edit</button>
+                      <button type="button" onclick="deleteAcaraItem('${escapeHtml(item.id)}')" class="px-2.5 py-1 rounded-md border border-red-200 bg-red-50/60 hover:bg-red-100 text-red-700 text-[11px] font-semibold transition-colors">Hapus</button>
                     </td>
-                  </tr>`;
+                  </tr>
+                `;
               })
               .join('');
 
       container.innerHTML = `
         <div class="bg-white rounded-xl border border-gray-200 shadow-2xs overflow-hidden animate-panel">
-          <div class="p-5 border-b border-gray-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="p-5 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 class="text-base sm:text-lg font-bold text-[#1F2937]">Manajemen Acara Mendatang @ IPT (Sheet: Acara)</h2>
-              <p class="text-xs text-[#6B7280] mt-0.5">Kelola jadwal konferensi internasional (seperti ICIIRDS), seminar, dan kolokium riset.</p>
+              <h2 class="text-base sm:text-lg font-bold text-[#1F2937]">Manajemen Acara Mendatang @ IPT</h2>
+              <p class="text-xs text-[#6B7280] mt-0.5">Kelola jadwal konferensi, seminar, dan panggilan makalah pada sidebar kanan (Sheet: <code>Acara</code>).</p>
             </div>
-            <button type="button" onclick="openAcaraModal('create')" class="px-4 py-2 rounded-lg bg-[#0077B6] hover:bg-[#0082C8] text-white text-xs font-semibold shadow-xs transition-colors">
-              + Tambah Acara Baru
+            <button type="button" onclick="openAcaraModal('create')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0077B6] hover:bg-[#0082C8] text-white text-xs font-semibold shadow-xs transition-colors shrink-0">
+              <span>+ Tambah Acara Baru</span>
             </button>
           </div>
-          <div class="overflow-x-auto custom-scroll">
+
+          <div class="p-4 bg-gray-50/70 border-b border-gray-200">
+            <input
+              type="text"
+              value="${escapeHtml(acaraSearchQuery)}"
+              oninput="acaraSearchQuery = this.value; renderAcaraModule(document.getElementById('admin-workspace'));"
+              placeholder="Cari nama konferensi, tanggal, atau ID..."
+              class="w-full sm:w-80 px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-xs focus:outline-none focus:border-[#0077B6]"
+            />
+          </div>
+
+          <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
-                <tr class="bg-gray-50 border-b border-gray-200 text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
-                  <th class="px-5 py-3">ID</th>
-                  <th class="px-5 py-3">Nama Acara &amp; Lokasi</th>
-                  <th class="px-5 py-3">Tanggal</th>
-                  <th class="px-5 py-3">Status</th>
-                  <th class="px-5 py-3 text-right">Aksi</th>
+                <tr class="border-b border-gray-200 text-[11px] font-bold uppercase tracking-wider text-[#6B7280] bg-gray-50/40">
+                  <th class="px-4 py-3">ID</th>
+                  <th class="px-4 py-3">Nama Acara &amp; Lokasi</th>
+                  <th class="px-4 py-3">Tanggal</th>
+                  <th class="px-4 py-3">Status</th>
+                  <th class="px-4 py-3 text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-gray-100">${rowsHtml}</tbody>
@@ -1975,7 +2061,7 @@
     async function saveAcaraForm(e) {
       e.preventDefault();
       const mode = document.getElementById('acara-mode').value;
-      const item = {
+      const record = {
         id: document.getElementById('acara-id').value.trim(),
         judul_id: document.getElementById('acara-judul-id').value.trim(),
         judul_en: document.getElementById('acara-judul-en').value.trim() || document.getElementById('acara-judul-id').value.trim(),
@@ -1986,131 +2072,144 @@
       };
 
       if (mode === 'edit') {
-        const idx = cmsData.acara.findIndex((a) => a.id === item.id);
-        if (idx !== -1) cmsData.acara[idx] = item;
+        const idx = cmsData.acara.findIndex((a) => a.id === record.id);
+        if (idx !== -1) cmsData.acara[idx] = record;
       } else {
-        cmsData.acara.unshift(item);
+        cmsData.acara.unshift(record);
       }
 
       persistCmsData();
       closeModal('modal-acara');
       renderAcaraModule(document.getElementById('admin-workspace'));
-
-      const res = await SheetsAPI.mutate('Acara', mode === 'edit' ? 'update' : 'create', item);
-      if (res.ok) {
+      const syncRes = await SheetsAPI.mutate('Acara', mode === 'edit' ? 'update' : 'create', record);
+      if (syncRes.ok) {
         showToast(
-          res.mode === 'sheets' ? `Acara ${item.id} tersimpan ke Google Sheets!` : `Acara ${item.id} berhasil disimpan.`,
+          syncRes.mode === 'sheets'
+            ? `Acara ${record.id} tersimpan ke Google Spreadsheets!`
+            : `Acara ${record.id} tersimpan di browser lokal.`,
           'success'
         );
       }
     }
 
-    async function deleteAcara(id) {
+    async function deleteAcaraItem(id) {
       cmsData.acara = cmsData.acara.filter((a) => a.id !== id);
       persistCmsData();
       renderAcaraModule(document.getElementById('admin-workspace'));
-      const res = await SheetsAPI.mutate('Acara', 'delete', { id });
-      if (res.ok) showToast(`Acara ${id} telah dihapus.`, 'info');
+      const syncRes = await SheetsAPI.mutate('Acara', 'delete', { id });
+      if (syncRes.ok) {
+        showToast(`Acara ${id} berhasil dihapus.`, 'info');
+      }
     }
 
     // -------------------------------------------------------------------------
-    // 7. MODULE 3: TIM & PENELITI (SHEET: TIM)
+    // 8. MODULE 3: TIM & PENELITI (SHEET: TIM)
     // -------------------------------------------------------------------------
-    let timSearchQuery = '';
-    let timDivisionFilter = 'ALL';
-
     function renderTimModule(container) {
-      const p = cmsData.profil;
-      const filteredTim = cmsData.tim
-        .filter((m) => {
-          const matchDiv = timDivisionFilter === 'ALL' || m.kategori === timDivisionFilter;
-          const q = timSearchQuery.toLowerCase();
-          const matchQ =
-            !q ||
-            m.nama.toLowerCase().includes(q) ||
-            (m.jabatan_id || '').toLowerCase().includes(q) ||
-            (m.keahlian || '').toLowerCase().includes(q);
-          return matchDiv && matchQ;
-        })
-        .sort((a, b) => Number(a.urutan || 99) - Number(b.urutan || 99));
+      const sorted = [...cmsData.tim].sort((a, b) => Number(a.urutan || 99) - Number(b.urutan || 99));
+      const filtered = sorted.filter((item) => {
+        const matchCat = timFilterCategory === 'ALL' || item.kategori === timFilterCategory;
+        if (!matchCat) return false;
+        if (!timSearchQuery) return true;
+        const q = timSearchQuery.toLowerCase();
+        return (
+          item.nama.toLowerCase().includes(q) ||
+          item.jabatan_id.toLowerCase().includes(q) ||
+          (item.keahlian || '').toLowerCase().includes(q) ||
+          item.id.toLowerCase().includes(q)
+        );
+      });
 
       const rowsHtml =
-        filteredTim.length === 0
-          ? `<tr><td colspan="6" class="px-5 py-8 text-center text-xs text-gray-500">Tidak ada anggota tim yang cocok dengan filter.</td></tr>`
-          : filteredTim
-              .map((m) => {
-                const avatar = m.foto && m.foto.trim() ? m.foto : SVG_FALLBACK_AVATAR;
-                const isAct = String(m.status).toLowerCase() !== 'alumni';
+        filtered.length === 0
+          ? `<tr><td colspan="5" class="px-5 py-8 text-center text-xs text-gray-500">Belum ada anggota tim yang cocok dengan filter.</td></tr>`
+          : filtered
+              .map((item) => {
+                const avatar = item.foto && item.foto.trim() ? item.foto : SVG_FALLBACK_AVATAR;
+                const badgeClass =
+                  item.status === 'Active'
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    : 'bg-gray-100 text-gray-600 border-gray-200';
                 return `
                   <tr class="hover:bg-gray-50/70 transition-colors">
-                    <td class="px-4 py-3 font-mono text-xs text-gray-500 text-center">${escapeHtml(m.urutan || '-')}</td>
+                    <td class="px-4 py-3 text-xs font-mono font-semibold text-[#0077B6] whitespace-nowrap">
+                      <div>${escapeHtml(item.id)}</div>
+                      <div class="text-[10px] text-gray-400">Urutan #${escapeHtml(item.urutan || 1)}</div>
+                    </td>
                     <td class="px-4 py-3">
                       <div class="flex items-center gap-3">
-                        <img src="${escapeHtml(avatar)}" onerror="this.onerror=null; this.src='${SVG_FALLBACK_AVATAR}';" alt="" class="w-10 h-12 rounded object-cover object-top border border-gray-200 shrink-0" />
-                        <div>
-                          <div class="text-xs font-bold text-[#1F2937]">${escapeHtml(m.nama)}</div>
-                          <div class="text-[11px] text-[#0077B6] font-medium">${escapeHtml(m.jabatan_id)}</div>
+                        <img
+                          src="${escapeHtml(avatar)}"
+                          onerror="this.onerror=null; this.src='${SVG_FALLBACK_AVATAR}';"
+                          alt="${escapeHtml(item.nama)}"
+                          class="w-10 h-12 rounded-md object-cover object-top border border-gray-200 shrink-0 bg-gray-100"
+                        />
+                        <div class="min-w-0">
+                          <div class="text-xs font-bold text-[#1F2937]">${escapeHtml(item.nama)}</div>
+                          <div class="text-[11px] text-[#4B5563] line-clamp-1">${escapeHtml(item.jabatan_id)}</div>
+                          <div class="text-[10.5px] text-[#6B7280] line-clamp-1 mt-0.5">${escapeHtml(item.keahlian || '')}</div>
                         </div>
                       </div>
                     </td>
-                    <td class="px-4 py-3 text-xs text-[#374151]">${escapeHtml(m.kategori)}</td>
-                    <td class="px-4 py-3 text-[11px] text-[#6B7280] max-w-[180px] truncate">${escapeHtml(m.keahlian || '-')}</td>
                     <td class="px-4 py-3 whitespace-nowrap">
-                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
-                        isAct ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-gray-100 text-gray-600'
-                      }">
-                        ${escapeHtml(m.status || 'Active')}
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-blue-50 text-[#0077B6]">
+                        ${escapeHtml(item.kategori)}
+                      </span>
+                    </td>
+                    <td class="px-4 py-3 whitespace-nowrap">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${badgeClass}">
+                        ${escapeHtml(item.status)}
                       </span>
                     </td>
                     <td class="px-4 py-3 text-right whitespace-nowrap space-x-1.5">
-                      <button type="button" onclick="openTimModal('edit', '${escapeHtml(m.id)}')" class="px-2.5 py-1 rounded border border-gray-300 bg-white hover:bg-blue-50 hover:text-[#0077B6] text-[11px] font-semibold">Edit</button>
-                      <button type="button" onclick="deleteTim('${escapeHtml(m.id)}')" class="px-2.5 py-1 rounded border border-red-200 bg-red-50/60 hover:bg-red-100 text-red-700 text-[11px] font-semibold">Hapus</button>
+                      <button type="button" onclick="openTimModal('edit', '${escapeHtml(item.id)}')" class="px-2.5 py-1 rounded-md border border-gray-300 bg-white hover:border-[#0077B6] hover:text-[#0077B6] text-[11px] font-semibold transition-colors">Edit</button>
+                      <button type="button" onclick="deleteTimItem('${escapeHtml(item.id)}')" class="px-2.5 py-1 rounded-md border border-red-200 bg-red-50/60 hover:bg-red-100 text-red-700 text-[11px] font-semibold transition-colors">Hapus</button>
                     </td>
-                  </tr>`;
+                  </tr>
+                `;
               })
               .join('');
 
       container.innerHTML = `
         <div class="space-y-6 animate-panel">
-          <!-- Daftar Anggota Tim -->
           <div class="bg-white rounded-xl border border-gray-200 shadow-2xs overflow-hidden">
-            <div class="p-5 border-b border-gray-200 flex flex-wrap items-center justify-between gap-3">
+            <div class="p-5 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 class="text-base sm:text-lg font-bold text-[#1F2937]">Direktori Tim &amp; Peneliti IPT Research (Sheet: Tim)</h2>
-                <p class="text-xs text-[#6B7280] mt-0.5">Kelola foto potret, gelar, divisi, biografi, dan tautan akademik (Google Scholar / LinkedIn) setiap peneliti.</p>
+                <h2 class="text-base sm:text-lg font-bold text-[#1F2937]">Manajemen Tim &amp; Peneliti IPT Research</h2>
+                <p class="text-xs text-[#6B7280] mt-0.5">Kelola daftar peneliti, foto potret, divisi, dan profil pada halaman <em>Tentang → Tim</em> (Sheet: <code>Tim</code>).</p>
               </div>
-              <button type="button" onclick="openTimModal('create')" class="px-4 py-2 rounded-lg bg-[#0077B6] hover:bg-[#0082C8] text-white text-xs font-semibold shadow-xs transition-colors">
-                + Tambah Anggota Tim
+              <button type="button" onclick="openTimModal('create')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0077B6] hover:bg-[#0082C8] text-white text-xs font-semibold shadow-xs transition-colors shrink-0">
+                <span>+ Tambah Anggota Tim</span>
               </button>
             </div>
 
-            <div class="px-5 py-3 bg-gray-50 border-b border-gray-200 flex flex-wrap items-center gap-3">
+            <div class="p-4 bg-gray-50/70 border-b border-gray-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
               <input
                 type="text"
                 value="${escapeHtml(timSearchQuery)}"
                 oninput="timSearchQuery = this.value; renderTimModule(document.getElementById('admin-workspace'));"
-                placeholder="Cari nama peneliti, jabatan, atau keahlian..."
-                class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-xs focus:outline-none focus:border-[#0077B6]"
+                placeholder="Cari nama peneliti, gelar, atau keahlian..."
+                class="w-full sm:w-80 px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-xs focus:outline-none focus:border-[#0077B6]"
               />
-              <select
-                onchange="timDivisionFilter = this.value; renderTimModule(document.getElementById('admin-workspace'));"
-                class="px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-medium focus:outline-none focus:border-[#0077B6]"
-              >
-                <option value="ALL" ${timDivisionFilter === 'ALL' ? 'selected' : ''}>Semua Divisi (${cmsData.tim.length})</option>
-                ${TEAM_DIVISIONS.map(
-                  (d) => `<option value="${escapeHtml(d)}" ${timDivisionFilter === d ? 'selected' : ''}>${escapeHtml(d)}</option>`
-                ).join('')}
-              </select>
+              <div class="flex items-center gap-2">
+                <label class="text-xs font-semibold text-gray-600 shrink-0">Divisi:</label>
+                <select
+                  onchange="timFilterCategory = this.value; renderTimModule(document.getElementById('admin-workspace'));"
+                  class="px-3 py-2 rounded-lg border border-gray-300 bg-white text-xs font-medium focus:outline-none focus:border-[#0077B6]"
+                >
+                  <option value="ALL" ${timFilterCategory === 'ALL' ? 'selected' : ''}>Semua Divisi (${cmsData.tim.length})</option>
+                  ${TEAM_DIVISIONS.map((d) => `<option value="${d}" ${timFilterCategory === d ? 'selected' : ''}>${d}</option>`).join('')}
+                </select>
+              </div>
             </div>
 
-            <div class="overflow-x-auto custom-scroll">
+            <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse">
                 <thead>
-                  <tr class="bg-gray-50 border-b border-gray-200 text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
-                    <th class="px-4 py-3 text-center">No</th>
-                    <th class="px-4 py-3">Peneliti &amp; Jabatan</th>
+                  <tr class="border-b border-gray-200 text-[11px] font-bold uppercase tracking-wider text-[#6B7280] bg-gray-50/40">
+                    <th class="px-4 py-3">ID &amp; Urutan</th>
+                    <th class="px-4 py-3">Peneliti &amp; Keahlian</th>
                     <th class="px-4 py-3">Divisi</th>
-                    <th class="px-4 py-3">Bidang Keahlian</th>
                     <th class="px-4 py-3">Status</th>
                     <th class="px-4 py-3 text-right">Aksi</th>
                   </tr>
@@ -2120,55 +2219,48 @@
             </div>
           </div>
 
-          <!-- Foto Bersama Tim & Pengantar Halaman Tentang -> Tim -->
+          <!-- Pengaturan Foto Bersama & 3 Paragraf Narasi Halaman Tim -->
           <div class="bg-white rounded-xl border border-gray-200 shadow-2xs overflow-hidden">
             <div class="p-5 border-b border-gray-200">
-              <h3 class="text-sm sm:text-base font-bold text-[#1F2937]">Banner Foto Bersama Tim &amp; Narasi Pengantar Halaman Tim</h3>
-              <p class="text-xs text-[#6B7280] mt-0.5">Tampil pada bagian atas halaman <strong>Tentang → Tim</strong> di website publik.</p>
+              <h3 class="text-sm sm:text-base font-bold text-[#1F2937]">Banner Foto Bersama &amp; Narasi Pengantar Halaman Tim</h3>
+              <p class="text-xs text-[#6B7280] mt-0.5">Mengatur foto grup besar di bagian atas halaman <em>Tim</em> beserta 3 paragraf narasi profil tim (disimpan ke <code>Profil_Web</code>).</p>
             </div>
-            <form onsubmit="saveTimIntroConfig(event)" class="p-5 space-y-4">
+            <form onsubmit="saveTeamGroupNarrative(event)" class="p-5 space-y-4">
               <div>
-                <label class="block text-xs font-semibold text-[#1F2937] mb-1">URL Foto Bersama Tim (Opsional — SVG banner otomatis aktif jika kosong)</label>
-                <input type="url" id="cfg-team-group-photo" value="${escapeHtml(p.team_group_photo || '')}" placeholder="https://images.unsplash.com/..." class="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs focus:outline-none focus:border-[#0077B6]" />
+                <label class="block text-xs font-semibold text-[#1F2937] mb-1">URL Foto Bersama Tim (Rasio Lebar 16:6)</label>
+                <input
+                  type="url"
+                  id="team-group-photo-url"
+                  value="${escapeHtml(cmsData.profil.team_group_photo || '')}"
+                  placeholder="https://images.unsplash.com/... (Kosongkan untuk banner vektor IPT Research default)"
+                  class="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs focus:outline-none focus:border-[#0077B6]"
+                />
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div class="space-y-2.5">
-                  <div class="text-[11px] font-bold uppercase tracking-wider text-[#0077B6]">Paragraf Pengantar (Bahasa Indonesia)</div>
-                  <textarea id="cfg-team-intro-1-id" rows="3" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs focus:outline-none focus:border-[#0077B6]">${escapeHtml(p.team_intro_1_id || '')}</textarea>
-                  <textarea id="cfg-team-intro-2-id" rows="3" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs focus:outline-none focus:border-[#0077B6]">${escapeHtml(p.team_intro_2_id || '')}</textarea>
-                  <textarea id="cfg-team-intro-3-id" rows="3" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs focus:outline-none focus:border-[#0077B6]">${escapeHtml(p.team_intro_3_id || '')}</textarea>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="space-y-3">
+                  <div class="text-xs font-bold text-[#0077B6]">Paragraf Narasi Tim (Bahasa Indonesia)</div>
+                  <textarea id="team-intro-1-id" rows="3" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs focus:outline-none focus:border-[#0077B6]">${escapeHtml(cmsData.profil.team_intro_1_id || '')}</textarea>
+                  <textarea id="team-intro-2-id" rows="3" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs focus:outline-none focus:border-[#0077B6]">${escapeHtml(cmsData.profil.team_intro_2_id || '')}</textarea>
+                  <textarea id="team-intro-3-id" rows="3" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs focus:outline-none focus:border-[#0077B6]">${escapeHtml(cmsData.profil.team_intro_3_id || '')}</textarea>
                 </div>
-                <div class="space-y-2.5">
-                  <div class="text-[11px] font-bold uppercase tracking-wider text-[#0077B6]">Introductory Paragraphs (English)</div>
-                  <textarea id="cfg-team-intro-1-en" rows="3" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs focus:outline-none focus:border-[#0077B6]">${escapeHtml(p.team_intro_1_en || '')}</textarea>
-                  <textarea id="cfg-team-intro-2-en" rows="3" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs focus:outline-none focus:border-[#0077B6]">${escapeHtml(p.team_intro_2_en || '')}</textarea>
-                  <textarea id="cfg-team-intro-3-en" rows="3" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs focus:outline-none focus:border-[#0077B6]">${escapeHtml(p.team_intro_3_en || '')}</textarea>
+                <div class="space-y-3">
+                  <div class="text-xs font-bold text-[#0077B6]">Team Narrative Paragraphs (English)</div>
+                  <textarea id="team-intro-1-en" rows="3" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs focus:outline-none focus:border-[#0077B6]">${escapeHtml(cmsData.profil.team_intro_1_en || '')}</textarea>
+                  <textarea id="team-intro-2-en" rows="3" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs focus:outline-none focus:border-[#0077B6]">${escapeHtml(cmsData.profil.team_intro_2_en || '')}</textarea>
+                  <textarea id="team-intro-3-en" rows="3" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs focus:outline-none focus:border-[#0077B6]">${escapeHtml(cmsData.profil.team_intro_3_en || '')}</textarea>
                 </div>
               </div>
-              <div class="pt-2 flex justify-end">
-                <button type="submit" class="px-5 py-2 rounded-lg bg-[#0077B6] hover:bg-[#0082C8] text-white text-xs font-semibold shadow-xs">
-                  Simpan Pengantar Halaman Tim
+
+              <div class="pt-3 border-t border-gray-100 flex justify-end">
+                <button type="submit" class="px-5 py-2 rounded-lg bg-[#0077B6] hover:bg-[#0082C8] text-white text-xs font-semibold shadow-xs transition-colors">
+                  Simpan Foto Grup &amp; Narasi Tim
                 </button>
               </div>
             </form>
           </div>
         </div>
       `;
-    }
-
-    async function saveTimIntroConfig(e) {
-      e.preventDefault();
-      cmsData.profil.team_group_photo = document.getElementById('cfg-team-group-photo').value.trim();
-      cmsData.profil.team_intro_1_id = document.getElementById('cfg-team-intro-1-id').value.trim();
-      cmsData.profil.team_intro_2_id = document.getElementById('cfg-team-intro-2-id').value.trim();
-      cmsData.profil.team_intro_3_id = document.getElementById('cfg-team-intro-3-id').value.trim();
-      cmsData.profil.team_intro_1_en = document.getElementById('cfg-team-intro-1-en').value.trim();
-      cmsData.profil.team_intro_2_en = document.getElementById('cfg-team-intro-2-en').value.trim();
-      cmsData.profil.team_intro_3_en = document.getElementById('cfg-team-intro-3-en').value.trim();
-
-      persistCmsData();
-      const res = await SheetsAPI.mutate('Profil_Web', 'saveProfile', cmsData.profil);
-      if (res.ok) showToast('Banner & narasi pengantar halaman Tim berhasil disimpan!', 'success');
     }
 
     function openTimModal(mode, id = null) {
@@ -2217,17 +2309,17 @@
     function updateTimImgPreview(url) {
       const img = document.getElementById('tim-img-preview');
       if (!img) return;
-      img.src = url && url.trim() ? url.trim() : SVG_FALLBACK_AVATAR;
       img.onerror = function () {
         this.onerror = null;
         this.src = SVG_FALLBACK_AVATAR;
       };
+      img.src = url && url.trim() ? url.trim() : SVG_FALLBACK_AVATAR;
     }
 
     async function saveTimForm(e) {
       e.preventDefault();
       const mode = document.getElementById('tim-mode').value;
-      const item = {
+      const record = {
         id: document.getElementById('tim-id').value.trim(),
         kategori: document.getElementById('tim-kategori').value,
         nama: document.getElementById('tim-nama').value.trim(),
@@ -2240,203 +2332,239 @@
         email: document.getElementById('tim-email').value.trim(),
         scholar: document.getElementById('tim-scholar').value.trim(),
         linkedin: document.getElementById('tim-linkedin').value.trim(),
-        urutan: Number(document.getElementById('tim-urutan').value || 1),
+        urutan: Number(document.getElementById('tim-urutan').value) || 1,
         status: document.getElementById('tim-status').value,
       };
 
       if (mode === 'edit') {
-        const idx = cmsData.tim.findIndex((t) => t.id === item.id);
-        if (idx !== -1) cmsData.tim[idx] = item;
+        const idx = cmsData.tim.findIndex((t) => t.id === record.id);
+        if (idx !== -1) cmsData.tim[idx] = record;
       } else {
-        cmsData.tim.push(item);
+        cmsData.tim.push(record);
       }
 
       persistCmsData();
       closeModal('modal-tim');
       renderTimModule(document.getElementById('admin-workspace'));
-
-      const res = await SheetsAPI.mutate('Tim', mode === 'edit' ? 'update' : 'create', item);
-      if (res.ok) {
+      const syncRes = await SheetsAPI.mutate('Tim', mode === 'edit' ? 'update' : 'create', record);
+      if (syncRes.ok) {
         showToast(
-          res.mode === 'sheets' ? `Anggota tim ${item.nama} tersimpan ke Google Sheets!` : `Anggota tim ${item.nama} berhasil disimpan.`,
+          syncRes.mode === 'sheets'
+            ? `Anggota tim ${record.nama} tersimpan ke Google Spreadsheets!`
+            : `Anggota tim ${record.nama} tersimpan di browser lokal.`,
           'success'
         );
       }
     }
 
-    async function deleteTim(id) {
+    async function deleteTimItem(id) {
       cmsData.tim = cmsData.tim.filter((t) => t.id !== id);
       persistCmsData();
       renderTimModule(document.getElementById('admin-workspace'));
-      const res = await SheetsAPI.mutate('Tim', 'delete', { id });
-      if (res.ok) showToast(`Anggota tim ${id} telah dihapus.`, 'info');
+      const syncRes = await SheetsAPI.mutate('Tim', 'delete', { id });
+      if (syncRes.ok) {
+        showToast(`Anggota tim ${id} berhasil dihapus.`, 'info');
+      }
+    }
+
+    async function saveTeamGroupNarrative(e) {
+      e.preventDefault();
+      cmsData.profil.team_group_photo = document.getElementById('team-group-photo-url').value.trim();
+      cmsData.profil.team_intro_1_id = document.getElementById('team-intro-1-id').value.trim();
+      cmsData.profil.team_intro_2_id = document.getElementById('team-intro-2-id').value.trim();
+      cmsData.profil.team_intro_3_id = document.getElementById('team-intro-3-id').value.trim();
+      cmsData.profil.team_intro_1_en = document.getElementById('team-intro-1-en').value.trim();
+      cmsData.profil.team_intro_2_en = document.getElementById('team-intro-2-en').value.trim();
+      cmsData.profil.team_intro_3_en = document.getElementById('team-intro-3-en').value.trim();
+
+      persistCmsData();
+      const syncRes = await SheetsAPI.mutate('Profil_Web', 'saveProfile', cmsData.profil);
+      if (syncRes.ok) {
+        showToast(
+          syncRes.mode === 'sheets'
+            ? 'Foto bersama & narasi Tim tersimpan ke Google Spreadsheets!'
+            : 'Foto bersama & narasi Tim tersimpan di browser lokal.',
+          'success'
+        );
+      }
     }
 
     // -------------------------------------------------------------------------
-    // 8. MODULE 4: RISET, LAYANAN & PELATIHAN + PROYEK GALLERY MANAGER
+    // 9. MODULE 4: RISET, LAYANAN & PELATIHAN + PROYEK GALLERY
     // -------------------------------------------------------------------------
-    let risetCategoryFilter = 'ALL';
-
-    function getProyekGalleryArray() {
+    function getProyekGalleryList() {
       try {
-        const parsed = JSON.parse(cmsData.profil.proyek_gallery || '[]');
+        const raw = cmsData.profil.proyek_gallery;
+        const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
         if (Array.isArray(parsed)) return parsed;
       } catch (e) {}
       return [];
     }
 
-    function setProyekGalleryArray(arr) {
+    function setProyekGalleryList(arr) {
       cmsData.profil.proyek_gallery = JSON.stringify(arr);
       persistCmsData();
     }
 
-    function addProyekGalleryPhoto() {
-      const urlInp = document.getElementById('new-proyek-photo-url');
-      const capIdInp = document.getElementById('new-proyek-photo-cap-id');
-      const capEnInp = document.getElementById('new-proyek-photo-cap-en');
-      const url = (urlInp.value || '').trim();
-      if (!url) {
-        showToast('Masukkan URL foto kegiatan proyek terlebih dahulu.', 'warn');
-        return;
-      }
-      const list = getProyekGalleryArray();
-      list.push({
-        url,
-        caption_id: (capIdInp.value || '').trim(),
-        caption_en: (capEnInp.value || '').trim() || (capIdInp.value || '').trim(),
-      });
-      setProyekGalleryArray(list);
-      renderRisetModule(document.getElementById('admin-workspace'));
-      showToast('Foto kegiatan ditambahkan ke galeri Proyek Riset (klik Simpan Galeri untuk sinkron ke Sheets).', 'success');
-    }
-
-    function moveProyekGalleryPhoto(idx, dir) {
-      const list = getProyekGalleryArray();
-      const target = idx + dir;
-      if (target < 0 || target >= list.length) return;
-      const tmp = list[idx];
-      list[idx] = list[target];
-      list[target] = tmp;
-      setProyekGalleryArray(list);
-      renderRisetModule(document.getElementById('admin-workspace'));
-    }
-
-    function removeProyekGalleryPhoto(idx) {
-      const list = getProyekGalleryArray();
-      list.splice(idx, 1);
-      setProyekGalleryArray(list);
-      renderRisetModule(document.getElementById('admin-workspace'));
-    }
-
-    async function saveProyekGalleryAndIntro(e) {
-      e.preventDefault();
-      cmsData.profil.proyek_intro_1_id = document.getElementById('cfg-proyek-intro-1-id').value.trim();
-      cmsData.profil.proyek_intro_2_id = document.getElementById('cfg-proyek-intro-2-id').value.trim();
-      cmsData.profil.proyek_intro_1_en = document.getElementById('cfg-proyek-intro-1-en').value.trim();
-      cmsData.profil.proyek_intro_2_en = document.getElementById('cfg-proyek-intro-2-en').value.trim();
-      persistCmsData();
-
-      const res = await SheetsAPI.mutate('Profil_Web', 'saveProfile', cmsData.profil);
-      if (res.ok) {
-        showToast('Galeri foto & pengantar halaman Proyek Riset berhasil disimpan!', 'success');
-      }
-    }
-
     function renderRisetModule(container) {
-      const categories = Array.from(new Set(cmsData.riset.map((r) => r.kategori)));
-      const filteredRiset = cmsData.riset.filter(
-        (r) => risetCategoryFilter === 'ALL' || r.kategori === risetCategoryFilter
-      );
+      const categories = [
+        'Riset',
+        'Riset - Publikasi Ilmiah',
+        'Riset - Pusat Riset AI & Data Science',
+        'Riset - Proyek Riset',
+        'Riset - Kelompok Riset',
+        'Riset - Kajian & Advisori AI',
+        'Riset - Pengajaran & Mata Kuliah',
+        'Riset - Bimbingan Tugas Akhir',
+        'Riset - Konferensi Ilmiah',
+        'Penelitian Terapan',
+        'Layanan Profesional',
+        'Pelatihan Keamanan',
+        'Bekerja di IPT',
+      ];
+
+      const filtered = cmsData.riset.filter((item) => {
+        const matchCat = risetFilterCategory === 'ALL' || item.kategori === risetFilterCategory;
+        if (!matchCat) return false;
+        if (!risetSearchQuery) return true;
+        const q = risetSearchQuery.toLowerCase();
+        return (
+          item.judul_id.toLowerCase().includes(q) ||
+          (item.koordinator || '').toLowerCase().includes(q) ||
+          item.id.toLowerCase().includes(q)
+        );
+      });
 
       const rowsHtml =
-        filteredRiset.length === 0
-          ? `<tr><td colspan="5" class="px-5 py-8 text-center text-xs text-gray-500">Belum ada item riset / layanan pada kategori ini.</td></tr>`
-          : filteredRiset
-              .map((r) => {
-                const isAct = String(r.status).toLowerCase() !== 'archived';
+        filtered.length === 0
+          ? `<tr><td colspan="5" class="px-5 py-8 text-center text-xs text-gray-500">Belum ada data pada kategori ini.</td></tr>`
+          : filtered
+              .map((item) => {
+                const badgeClass =
+                  item.status === 'Active'
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    : 'bg-gray-100 text-gray-600 border-gray-200';
                 return `
                   <tr class="hover:bg-gray-50/70 transition-colors">
-                    <td class="px-5 py-3.5 font-mono text-xs font-semibold text-[#0077B6] whitespace-nowrap">${escapeHtml(r.id)}</td>
-                    <td class="px-5 py-3.5">
-                      <span class="inline-block px-2 py-0.5 rounded bg-blue-50 text-[#0077B6] text-[10.5px] font-semibold mb-1">${escapeHtml(r.kategori)}</span>
-                      <div class="text-xs font-bold text-[#1F2937] line-clamp-1">${escapeHtml(r.judul_id)}</div>
-                      <div class="text-[11px] text-[#6B7280] mt-0.5">${escapeHtml(r.koordinator || '')} • ${escapeHtml(r.tahun || '')}</div>
-                    </td>
-                    <td class="px-5 py-3.5 text-xs text-[#4B5563] max-w-[200px] truncate">${escapeHtml(r.tautan || '-')}</td>
-                    <td class="px-5 py-3.5 whitespace-nowrap">
-                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
-                        isAct ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-gray-100 text-gray-600'
-                      }">
-                        ${escapeHtml(r.status || 'Active')}
+                    <td class="px-4 py-3 text-xs font-mono font-semibold text-[#0077B6] whitespace-nowrap">${escapeHtml(item.id)}</td>
+                    <td class="px-4 py-3 whitespace-nowrap">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-blue-50 text-[#0077B6]">
+                        ${escapeHtml(item.kategori)}
                       </span>
                     </td>
-                    <td class="px-5 py-3.5 text-right whitespace-nowrap space-x-1.5">
-                      <button type="button" onclick="openRisetModal('edit', '${escapeHtml(r.id)}')" class="px-2.5 py-1 rounded border border-gray-300 bg-white hover:bg-blue-50 hover:text-[#0077B6] text-[11px] font-semibold">Edit</button>
-                      <button type="button" onclick="deleteRiset('${escapeHtml(r.id)}')" class="px-2.5 py-1 rounded border border-red-200 bg-red-50/60 hover:bg-red-100 text-red-700 text-[11px] font-semibold">Hapus</button>
+                    <td class="px-4 py-3">
+                      <div class="text-xs font-bold text-[#1F2937] line-clamp-1">${escapeHtml(item.judul_id)}</div>
+                      <div class="text-[11px] text-[#6B7280] mt-0.5">${escapeHtml(item.koordinator || '')} • ${escapeHtml(item.tahun || '')}</div>
                     </td>
-                  </tr>`;
+                    <td class="px-4 py-3 whitespace-nowrap">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${badgeClass}">
+                        ${escapeHtml(item.status)}
+                      </span>
+                    </td>
+                    <td class="px-4 py-3 text-right whitespace-nowrap space-x-1.5">
+                      <button type="button" onclick="openRisetModal('edit', '${escapeHtml(item.id)}')" class="px-2.5 py-1 rounded-md border border-gray-300 bg-white hover:border-[#0077B6] hover:text-[#0077B6] text-[11px] font-semibold transition-colors">Edit</button>
+                      <button type="button" onclick="deleteRisetItem('${escapeHtml(item.id)}')" class="px-2.5 py-1 rounded-md border border-red-200 bg-red-50/60 hover:bg-red-100 text-red-700 text-[11px] font-semibold transition-colors">Hapus</button>
+                    </td>
+                  </tr>
+                `;
               })
               .join('');
 
-      const galleryList = getProyekGalleryArray();
+      const galleryList = getProyekGalleryList();
       const galleryCardsHtml =
         galleryList.length === 0
-          ? `<div class="text-xs text-gray-500 py-3">Belum ada foto kegiatan di galeri Proyek Riset.</div>`
+          ? `<p class="text-xs text-gray-500 py-3">Belum ada foto kegiatan proyek. Klik tombol "+ Tambah Foto Kegiatan" di atas.</p>`
           : galleryList
               .map(
-                (g, idx) => `
-                <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3 p-3 rounded-lg border border-gray-200 bg-gray-50/60">
-                  <img src="${escapeHtml(g.url)}" onerror="this.onerror=null; this.src='${SVG_FALLBACK_AI}';" alt="" class="w-24 h-16 rounded object-cover border border-gray-200 shrink-0" />
-                  <div class="flex-1 min-w-0">
-                    <div class="text-xs font-semibold text-[#1F2937] line-clamp-1">${escapeHtml(g.caption_id || '(Tanpa keterangan)')}</div>
-                    <div class="text-[11px] font-mono text-gray-500 truncate mt-0.5">${escapeHtml(g.url)}</div>
+                (photo, idx) => `
+                <div class="p-3.5 rounded-xl border border-gray-200 bg-gray-50/60 flex flex-col sm:flex-row items-start gap-3.5">
+                  <div class="w-full sm:w-36 h-24 rounded-lg border border-gray-300 bg-white overflow-hidden shrink-0">
+                    <img
+                      src="${escapeHtml(photo.url || '')}"
+                      onerror="this.onerror=null; this.src='${SVG_FALLBACK_AI}';"
+                      alt="Foto Kegiatan #${idx + 1}"
+                      class="w-full h-full object-cover"
+                    />
                   </div>
-                  <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" onclick="moveProyekGalleryPhoto(${idx}, -1)" title="Geser Naik" class="px-2 py-1 rounded border border-gray-300 bg-white text-xs hover:bg-gray-100">↑</button>
-                    <button type="button" onclick="moveProyekGalleryPhoto(${idx}, 1)" title="Geser Turun" class="px-2 py-1 rounded border border-gray-300 bg-white text-xs hover:bg-gray-100">↓</button>
-                    <button type="button" onclick="removeProyekGalleryPhoto(${idx})" class="px-2.5 py-1 rounded border border-red-200 bg-red-50 text-red-700 text-[11px] font-semibold hover:bg-red-100">Hapus</button>
+                  <div class="flex-1 w-full space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[11px] font-bold text-[#0077B6]">Slide Foto #${idx + 1}</span>
+                      <div class="flex items-center gap-1">
+                        <button type="button" onclick="moveProyekGalleryPhoto(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="px-2 py-0.5 rounded border border-gray-300 bg-white text-[11px] font-semibold disabled:opacity-40" title="Geser Naik">↑</button>
+                        <button type="button" onclick="moveProyekGalleryPhoto(${idx}, 1)" ${idx === galleryList.length - 1 ? 'disabled' : ''} class="px-2 py-0.5 rounded border border-gray-300 bg-white text-[11px] font-semibold disabled:opacity-40" title="Geser Turun">↓</button>
+                        <button type="button" onclick="deleteProyekGalleryPhoto(${idx})" class="px-2 py-0.5 rounded border border-red-200 bg-red-50 text-red-700 text-[11px] font-semibold">Hapus</button>
+                      </div>
+                    </div>
+                    <input
+                      type="url"
+                      value="${escapeHtml(photo.url || '')}"
+                      onchange="updateProyekGalleryField(${idx}, 'url', this.value)"
+                      placeholder="https://images.unsplash.com/..."
+                      class="w-full px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-xs focus:outline-none focus:border-[#0077B6]"
+                    />
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <input
+                        type="text"
+                        value="${escapeHtml(photo.caption_id || '')}"
+                        onchange="updateProyekGalleryField(${idx}, 'caption_id', this.value)"
+                        placeholder="Keterangan foto (Bahasa Indonesia)"
+                        class="w-full px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-xs focus:outline-none focus:border-[#0077B6]"
+                      />
+                      <input
+                        type="text"
+                        value="${escapeHtml(photo.caption_en || '')}"
+                        onchange="updateProyekGalleryField(${idx}, 'caption_en', this.value)"
+                        placeholder="Photo caption (English)"
+                        class="w-full px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-xs focus:outline-none focus:border-[#0077B6]"
+                      />
+                    </div>
                   </div>
                 </div>`
               )
               .join('');
 
-      const p = cmsData.profil;
-
       container.innerHTML = `
         <div class="space-y-6 animate-panel">
           <div class="bg-white rounded-xl border border-gray-200 shadow-2xs overflow-hidden">
-            <div class="p-5 border-b border-gray-200 flex flex-wrap items-center justify-between gap-3">
+            <div class="p-5 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 class="text-base sm:text-lg font-bold text-[#1F2937]">Manajemen Riset, Layanan &amp; Pelatihan (Sheet: Riset)</h2>
-                <p class="text-xs text-[#6B7280] mt-0.5">Kelola publikasi ilmiah, proyek riset, penelitian terapan, layanan profesional, pelatihan, dan karir.</p>
+                <h2 class="text-base sm:text-lg font-bold text-[#1F2937]">Manajemen Riset, Layanan &amp; Pelatihan</h2>
+                <p class="text-xs text-[#6B7280] mt-0.5">Kelola konten seluruh menu <em>Riset</em>, <em>Penelitian Terapan</em>, <em>Layanan Profesional</em>, <em>Pelatihan</em>, dan <em>Bekerja di IPT</em> (Sheet: <code>Riset</code>).</p>
               </div>
-              <button type="button" onclick="openRisetModal('create')" class="px-4 py-2 rounded-lg bg-[#0077B6] hover:bg-[#0082C8] text-white text-xs font-semibold shadow-xs transition-colors">
-                + Tambah Item Baru
+              <button type="button" onclick="openRisetModal('create')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0077B6] hover:bg-[#0082C8] text-white text-xs font-semibold shadow-xs transition-colors shrink-0">
+                <span>+ Tambah Item Baru</span>
               </button>
             </div>
 
-            <div class="px-5 py-3 bg-gray-50 border-b border-gray-200 flex items-center gap-3">
-              <span class="text-xs font-semibold text-[#4B5563]">Filter Kategori:</span>
-              <select
-                onchange="risetCategoryFilter = this.value; renderRisetModule(document.getElementById('admin-workspace'));"
-                class="px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-medium focus:outline-none focus:border-[#0077B6]"
-              >
-                <option value="ALL" ${risetCategoryFilter === 'ALL' ? 'selected' : ''}>Semua Kategori (${cmsData.riset.length})</option>
-                ${categories
-                  .map((c) => `<option value="${escapeHtml(c)}" ${risetCategoryFilter === c ? 'selected' : ''}>${escapeHtml(c)}</option>`)
-                  .join('')}
-              </select>
+            <div class="p-4 bg-gray-50/70 border-b border-gray-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+              <input
+                type="text"
+                value="${escapeHtml(risetSearchQuery)}"
+                oninput="risetSearchQuery = this.value; renderRisetModule(document.getElementById('admin-workspace'));"
+                placeholder="Cari judul, koordinator, atau ID..."
+                class="w-full sm:w-80 px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-xs focus:outline-none focus:border-[#0077B6]"
+              />
+              <div class="flex items-center gap-2">
+                <label class="text-xs font-semibold text-gray-600 shrink-0">Kategori:</label>
+                <select
+                  onchange="risetFilterCategory = this.value; renderRisetModule(document.getElementById('admin-workspace'));"
+                  class="px-3 py-2 rounded-lg border border-gray-300 bg-white text-xs font-medium focus:outline-none focus:border-[#0077B6]"
+                >
+                  <option value="ALL" ${risetFilterCategory === 'ALL' ? 'selected' : ''}>Semua Kategori (${cmsData.riset.length})</option>
+                  ${categories.map((c) => `<option value="${c}" ${risetFilterCategory === c ? 'selected' : ''}>${c}</option>`).join('')}
+                </select>
+              </div>
             </div>
 
-            <div class="overflow-x-auto custom-scroll">
+            <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse">
                 <thead>
-                  <tr class="bg-gray-50 border-b border-gray-200 text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
-                    <th class="px-5 py-3">ID</th>
-                    <th class="px-5 py-3">Kategori &amp; Judul</th>
-                    <th class="px-5 py-3">Referensi / DOI</th>
-                    <th class="px-5 py-3">Status</th>
-                    <th class="px-5 py-3 text-right">Aksi</th>
+                  <tr class="border-b border-gray-200 text-[11px] font-bold uppercase tracking-wider text-[#6B7280] bg-gray-50/40">
+                    <th class="px-4 py-3">ID</th>
+                    <th class="px-4 py-3">Kategori</th>
+                    <th class="px-4 py-3">Judul &amp; Koordinator</th>
+                    <th class="px-4 py-3">Status</th>
+                    <th class="px-4 py-3 text-right">Aksi</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">${rowsHtml}</tbody>
@@ -2444,43 +2572,37 @@
             </div>
           </div>
 
-          <!-- Galeri Foto Kegiatan & Pengantar Halaman Riset -> Proyek Riset -->
+          <!-- Galeri Foto Kegiatan & Narasi Atas Halaman Proyek Riset -->
           <div class="bg-white rounded-xl border border-gray-200 shadow-2xs overflow-hidden">
-            <div class="p-5 border-b border-gray-200">
-              <h3 class="text-sm sm:text-base font-bold text-[#1F2937]">Galeri Foto Kegiatan &amp; Narasi Halaman Proyek Riset</h3>
-              <p class="text-xs text-[#6B7280] mt-0.5">Menampilkan galeri foto kegiatan riset pada bagian atas halaman <strong>Riset → Proyek Riset</strong>.</p>
+            <div class="p-5 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 class="text-sm sm:text-base font-bold text-[#1F2937]">Galeri Foto Kegiatan &amp; Narasi Atas Halaman Proyek Riset</h3>
+                <p class="text-xs text-[#6B7280] mt-0.5">Foto-foto ini tampil sebagai galeri utama di bagian atas halaman <em>Riset → Proyek Riset</em> (tersinkron ke <code>Profil_Web</code>).</p>
+              </div>
+              <button type="button" onclick="addProyekGalleryPhoto()" class="px-3.5 py-1.5 rounded-lg border border-[#0077B6] text-[#0077B6] hover:bg-blue-50 text-xs font-semibold shrink-0">
+                + Tambah Foto Kegiatan
+              </button>
             </div>
+
             <form onsubmit="saveProyekGalleryAndIntro(event)" class="p-5 space-y-4">
-              <div class="space-y-2.5">${galleryCardsHtml}</div>
+              <div class="space-y-3">${galleryCardsHtml}</div>
 
-              <div class="p-3.5 rounded-xl bg-blue-50/50 border border-blue-100 space-y-2.5">
-                <div class="text-xs font-bold text-[#0077B6]">+ Tambah Foto Kegiatan ke Galeri</div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                  <input type="url" id="new-proyek-photo-url" placeholder="URL Foto HTTPS (https://...)" class="px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-xs" />
-                  <input type="text" id="new-proyek-photo-cap-id" placeholder="Keterangan Foto (ID)" class="px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-xs" />
-                  <div class="flex gap-2">
-                    <input type="text" id="new-proyek-photo-cap-en" placeholder="Photo Caption (EN)" class="flex-1 px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-xs" />
-                    <button type="button" onclick="addProyekGalleryPhoto()" class="px-3 py-1.5 rounded-lg bg-[#0077B6] text-white text-xs font-semibold shrink-0">Tambah</button>
-                  </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                <div class="space-y-2.5">
+                  <div class="text-xs font-bold text-[#0077B6]">Paragraf Pengantar Proyek Riset (ID)</div>
+                  <textarea id="proyek-intro-1-id" rows="3" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs focus:outline-none focus:border-[#0077B6]">${escapeHtml(cmsData.profil.proyek_intro_1_id || '')}</textarea>
+                  <textarea id="proyek-intro-2-id" rows="3" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs focus:outline-none focus:border-[#0077B6]">${escapeHtml(cmsData.profil.proyek_intro_2_id || '')}</textarea>
+                </div>
+                <div class="space-y-2.5">
+                  <div class="text-xs font-bold text-[#0077B6]">Projects Introduction Paragraphs (EN)</div>
+                  <textarea id="proyek-intro-1-en" rows="3" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs focus:outline-none focus:border-[#0077B6]">${escapeHtml(cmsData.profil.proyek_intro_1_en || '')}</textarea>
+                  <textarea id="proyek-intro-2-en" rows="3" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs focus:outline-none focus:border-[#0077B6]">${escapeHtml(cmsData.profil.proyek_intro_2_en || '')}</textarea>
                 </div>
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                <div class="space-y-2">
-                  <label class="block text-xs font-semibold text-[#1F2937]">Paragraf Pengantar Proyek Riset (ID)</label>
-                  <textarea id="cfg-proyek-intro-1-id" rows="3" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs">${escapeHtml(p.proyek_intro_1_id || '')}</textarea>
-                  <textarea id="cfg-proyek-intro-2-id" rows="3" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs">${escapeHtml(p.proyek_intro_2_id || '')}</textarea>
-                </div>
-                <div class="space-y-2">
-                  <label class="block text-xs font-semibold text-[#1F2937]">Research Projects Intro Paragraphs (EN)</label>
-                  <textarea id="cfg-proyek-intro-1-en" rows="3" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs">${escapeHtml(p.proyek_intro_1_en || '')}</textarea>
-                  <textarea id="cfg-proyek-intro-2-en" rows="3" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs">${escapeHtml(p.proyek_intro_2_en || '')}</textarea>
-                </div>
-              </div>
-
-              <div class="pt-2 flex justify-end">
-                <button type="submit" class="px-5 py-2 rounded-lg bg-[#0077B6] hover:bg-[#0082C8] text-white text-xs font-semibold shadow-xs">
-                  Simpan Galeri &amp; Pengantar Proyek Riset
+              <div class="pt-3 border-t border-gray-100 flex justify-end">
+                <button type="submit" class="px-5 py-2 rounded-lg bg-[#0077B6] hover:bg-[#0082C8] text-white text-xs font-semibold shadow-xs transition-colors">
+                  Simpan Galeri &amp; Narasi Proyek Riset
                 </button>
               </div>
             </form>
@@ -2514,7 +2636,7 @@
         document.getElementById('riset-status').value = 'Active';
         document.getElementById('riset-judul-id').value = '';
         document.getElementById('riset-judul-en').value = '';
-        document.getElementById('riset-koordinator').value = 'Dr. Iman Paryudi, dkk.';
+        document.getElementById('riset-koordinator').value = 'Dr. Iman Paryudi';
         document.getElementById('riset-tahun').value = '2026';
         document.getElementById('riset-deskripsi').value = '';
         document.getElementById('riset-tautan').value = '';
@@ -2527,17 +2649,17 @@
     function updateRisetImgPreview(url) {
       const img = document.getElementById('riset-img-preview');
       if (!img) return;
-      img.src = url && url.trim() ? url.trim() : SVG_FALLBACK_AI;
       img.onerror = function () {
         this.onerror = null;
         this.src = SVG_FALLBACK_AI;
       };
+      img.src = url && url.trim() ? url.trim() : SVG_FALLBACK_AI;
     }
 
     async function saveRisetForm(e) {
       e.preventDefault();
       const mode = document.getElementById('riset-mode').value;
-      const item = {
+      const record = {
         id: document.getElementById('riset-id').value.trim(),
         kategori: document.getElementById('riset-kategori').value,
         judul_id: document.getElementById('riset-judul-id').value.trim(),
@@ -2551,69 +2673,130 @@
       };
 
       if (mode === 'edit') {
-        const idx = cmsData.riset.findIndex((r) => r.id === item.id);
-        if (idx !== -1) cmsData.riset[idx] = item;
+        const idx = cmsData.riset.findIndex((r) => r.id === record.id);
+        if (idx !== -1) cmsData.riset[idx] = record;
       } else {
-        cmsData.riset.unshift(item);
+        cmsData.riset.unshift(record);
       }
 
       persistCmsData();
       closeModal('modal-riset');
       renderRisetModule(document.getElementById('admin-workspace'));
-
-      const res = await SheetsAPI.mutate('Riset', mode === 'edit' ? 'update' : 'create', item);
-      if (res.ok) {
+      const syncRes = await SheetsAPI.mutate('Riset', mode === 'edit' ? 'update' : 'create', record);
+      if (syncRes.ok) {
         showToast(
-          res.mode === 'sheets' ? `Item ${item.id} tersimpan ke Google Sheets!` : `Item ${item.id} berhasil disimpan.`,
+          syncRes.mode === 'sheets'
+            ? `Item ${record.id} tersimpan ke Google Spreadsheets!`
+            : `Item ${record.id} tersimpan di browser lokal.`,
           'success'
         );
       }
     }
 
-    async function deleteRiset(id) {
+    async function deleteRisetItem(id) {
       cmsData.riset = cmsData.riset.filter((r) => r.id !== id);
       persistCmsData();
       renderRisetModule(document.getElementById('admin-workspace'));
-      const res = await SheetsAPI.mutate('Riset', 'delete', { id });
-      if (res.ok) showToast(`Item ${id} telah dihapus.`, 'info');
+      const syncRes = await SheetsAPI.mutate('Riset', 'delete', { id });
+      if (syncRes.ok) {
+        showToast(`Item ${id} berhasil dihapus.`, 'info');
+      }
+    }
+
+    function addProyekGalleryPhoto() {
+      const list = getProyekGalleryList();
+      list.push({
+        url: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1000&q=80',
+        caption_id: 'Dokumentasi Kegiatan Proyek Riset IPT Research',
+        caption_en: 'IPT Research Project Activity Documentation',
+      });
+      setProyekGalleryList(list);
+      renderRisetModule(document.getElementById('admin-workspace'));
+    }
+
+    function moveProyekGalleryPhoto(idx, dir) {
+      const list = getProyekGalleryList();
+      const target = idx + dir;
+      if (target < 0 || target >= list.length) return;
+      const tmp = list[idx];
+      list[idx] = list[target];
+      list[target] = tmp;
+      setProyekGalleryList(list);
+      renderRisetModule(document.getElementById('admin-workspace'));
+    }
+
+    function updateProyekGalleryField(idx, field, val) {
+      const list = getProyekGalleryList();
+      if (!list[idx]) return;
+      list[idx][field] = String(val || '').trim();
+      setProyekGalleryList(list);
+      if (field === 'url') {
+        renderRisetModule(document.getElementById('admin-workspace'));
+      }
+    }
+
+    function deleteProyekGalleryPhoto(idx) {
+      const list = getProyekGalleryList();
+      list.splice(idx, 1);
+      setProyekGalleryList(list);
+      renderRisetModule(document.getElementById('admin-workspace'));
+    }
+
+    async function saveProyekGalleryAndIntro(e) {
+      e.preventDefault();
+      cmsData.profil.proyek_intro_1_id = document.getElementById('proyek-intro-1-id').value.trim();
+      cmsData.profil.proyek_intro_2_id = document.getElementById('proyek-intro-2-id').value.trim();
+      cmsData.profil.proyek_intro_1_en = document.getElementById('proyek-intro-1-en').value.trim();
+      cmsData.profil.proyek_intro_2_en = document.getElementById('proyek-intro-2-en').value.trim();
+      persistCmsData();
+
+      const syncRes = await SheetsAPI.mutate('Profil_Web', 'saveProfile', cmsData.profil);
+      if (syncRes.ok) {
+        showToast(
+          syncRes.mode === 'sheets'
+            ? 'Galeri foto & narasi Proyek Riset tersimpan ke Google Spreadsheets!'
+            : 'Galeri foto & narasi Proyek Riset tersimpan di browser lokal.',
+          'success'
+        );
+      }
     }
 
     // -------------------------------------------------------------------------
-    // 9. MODULE 5: PROFIL & KONTEN UTAMA (SHEET: PROFIL_WEB)
+    // 10. MODULE 5: PROFIL & KONTEN UTAMA (SHEET: PROFIL_WEB)
     // -------------------------------------------------------------------------
     function renderProfilModule(container) {
       const p = cmsData.profil;
       container.innerHTML = `
         <div class="bg-white rounded-xl border border-gray-200 shadow-2xs overflow-hidden animate-panel">
           <div class="p-5 border-b border-gray-200">
-            <h2 class="text-base sm:text-lg font-bold text-[#1F2937]">Profil Institusi &amp; Konten Utama (Sheet: Profil_Web)</h2>
-            <p class="text-xs text-[#6B7280] mt-0.5">Ubah judul hero banner utama, teks "IPT Research sekilas", alamat kantor, kontak email/telepon, dan tautan sosial.</p>
+            <h2 class="text-base sm:text-lg font-bold text-[#1F2937]">Profil Institusi, Hero Banner &amp; Kontak</h2>
+            <p class="text-xs text-[#6B7280] mt-0.5">Ubah teks utama pada Hero Banner biru, kotak <em>IPT Research sekilas</em>, serta informasi kontak footer (Sheet: <code>Profil_Web</code>).</p>
           </div>
 
           <form onsubmit="saveProfilForm(event)" class="p-5 space-y-5">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label class="block text-xs font-semibold text-[#1F2937] mb-1">Judul Utama Hero Banner (ID)</label>
                 <input type="text" id="prof-hero-title-id" required value="${escapeHtml(p.hero_title_id || '')}" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs focus:outline-none focus:border-[#0077B6]" />
               </div>
               <div>
-                <label class="block text-xs font-semibold text-[#1F2937] mb-1">Main Hero Headline (EN)</label>
+                <label class="block text-xs font-semibold text-[#1F2937] mb-1">Hero Banner Main Headline (EN)</label>
                 <input type="text" id="prof-hero-title-en" required value="${escapeHtml(p.hero_title_en || '')}" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs focus:outline-none focus:border-[#0077B6]" />
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label class="block text-xs font-semibold text-[#1F2937] mb-1">Sub-Judul Hero Banner (ID)</label>
+                <label class="block text-xs font-semibold text-[#1F2937] mb-1">Sub-judul Hero Banner (ID)</label>
                 <input type="text" id="prof-hero-sub-id" value="${escapeHtml(p.hero_subtitle_id || '')}" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs focus:outline-none focus:border-[#0077B6]" />
               </div>
               <div>
-                <label class="block text-xs font-semibold text-[#1F2937] mb-1">Hero Subheadline (EN)</label>
+                <label class="block text-xs font-semibold text-[#1F2937] mb-1">Hero Banner Subtitle (EN)</label>
                 <input type="text" id="prof-hero-sub-en" value="${escapeHtml(p.hero_subtitle_en || '')}" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs focus:outline-none focus:border-[#0077B6]" />
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label class="block text-xs font-semibold text-[#1F2937] mb-1">Teks "IPT Research sekilas" (ID)</label>
                 <textarea id="prof-glance-id" rows="3" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs focus:outline-none focus:border-[#0077B6]">${escapeHtml(p.glance_id || '')}</textarea>
@@ -2626,7 +2809,7 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-gray-100">
               <div>
-                <label class="block text-xs font-semibold text-[#1F2937] mb-1">Alamat Topbar</label>
+                <label class="block text-xs font-semibold text-[#1F2937] mb-1">Alamat Top Utility Bar</label>
                 <input type="text" id="prof-addr-top" value="${escapeHtml(p.address_topbar || '')}" class="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs focus:outline-none focus:border-[#0077B6]" />
               </div>
               <div>
@@ -2665,8 +2848,8 @@
               </div>
             </div>
 
-            <div class="pt-3 border-t border-gray-100 flex justify-end">
-              <button type="submit" class="px-5 py-2.5 rounded-lg bg-[#0077B6] hover:bg-[#0082C8] text-white text-xs font-semibold shadow-xs transition-colors">
+            <div class="pt-3 border-t border-gray-200 flex justify-end">
+              <button type="submit" class="px-5 py-2 rounded-lg bg-[#0077B6] hover:bg-[#0082C8] text-white text-xs font-semibold shadow-xs transition-colors">
                 Simpan Profil &amp; Konten Utama
               </button>
             </div>
@@ -2693,19 +2876,19 @@
       cmsData.profil.github = document.getElementById('prof-github').value.trim();
 
       persistCmsData();
-      const res = await SheetsAPI.mutate('Profil_Web', 'saveProfile', cmsData.profil);
-      if (res.ok) {
+      const syncRes = await SheetsAPI.mutate('Profil_Web', 'saveProfile', cmsData.profil);
+      if (syncRes.ok) {
         showToast(
-          res.mode === 'sheets'
-            ? 'Profil website berhasil disimpan ke Google Sheets!'
-            : 'Profil website berhasil disimpan.',
+          syncRes.mode === 'sheets'
+            ? 'Profil website tersimpan ke Google Spreadsheets!'
+            : 'Profil website tersimpan di browser lokal.',
           'success'
         );
       }
     }
 
     // -------------------------------------------------------------------------
-    // 10. MODULE 6: KONEKSI GOOGLE SHEETS & APPS SCRIPT
+    // 11. MODULE 6: KONEKSI GOOGLE SHEETS & APPS SCRIPT
     // -------------------------------------------------------------------------
     function renderKoneksiModule(container) {
       const urlCheck = validateSheetsWebAppUrl(cmsConfig.sheetsUrl);
@@ -2727,6 +2910,10 @@
             <div class="mt-0.5">Data tersimpan di browser ini saja. Tempel URL Web App Google Apps Script (<code>/exec</code>) di bawah agar seluruh perubahan otomatis tersimpan ke Google Spreadsheets.</div>
           </div>`;
 
+      const publicIndexSnippet = urlCheck.valid
+        ? `const DEFAULT_SHEETS_API_URL = "${urlCheck.url}";`
+        : `const DEFAULT_SHEETS_API_URL = "https://script.google.com/macros/s/PASTE_URL_EXEC_ANDA/exec";`;
+
       container.innerHTML = `
         <div class="space-y-6 animate-panel">
           <div class="bg-white rounded-xl border border-gray-200 shadow-2xs overflow-hidden">
@@ -2740,7 +2927,7 @@
 
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div class="sm:col-span-2">
-                  <label class="block text-xs font-semibold text-[#1F2937] mb-1">Google Apps Script Web App URL (/exec)</label>
+                  <label class="block text-xs font-semibold text-[#1F2937] mb-1">1. Google Apps Script Web App URL (/exec) *</label>
                   <input
                     type="url"
                     id="cfg-sheets-url"
@@ -2762,6 +2949,18 @@
                 </div>
               </div>
 
+              <div>
+                <label class="block text-xs font-semibold text-[#1F2937] mb-1">2. Link atau ID Google Spreadsheet Target (Sangat Disarankan)</label>
+                <input
+                  type="text"
+                  id="cfg-spreadsheet-id"
+                  value="${escapeHtml(cmsConfig.spreadsheetId || '')}"
+                  placeholder="Tempel link Google Sheet (https://docs.google.com/spreadsheets/d/1AbC.../edit) atau ID-nya saja"
+                  class="w-full px-3.5 py-2 rounded-lg border border-gray-300 font-mono text-xs focus:outline-none focus:border-[#0077B6]"
+                />
+                <p class="text-[11px] text-[#6B7280] mt-1">Mengisi kolom ini memastikan skrip selalu menulis ke file Spreadsheet yang benar meskipun Apps Script dibuat secara terpisah.</p>
+              </div>
+
               <div class="flex items-center gap-2">
                 <input type="checkbox" id="cfg-auto-sync" ${cmsConfig.autoSyncOnLoad ? 'checked' : ''} class="w-4 h-4 rounded border-gray-300 text-[#0077B6]" />
                 <label for="cfg-auto-sync" class="text-xs text-[#374151] font-medium">Otomatis tarik data terbaru dari Google Sheets saat Admin CMS dibuka</label>
@@ -2769,10 +2968,10 @@
 
               <div class="pt-3 border-t border-gray-100 flex flex-wrap items-center gap-2.5">
                 <button type="submit" class="px-5 py-2 rounded-lg bg-[#0077B6] hover:bg-[#0082C8] text-white text-xs font-semibold shadow-xs transition-colors">
-                  Simpan &amp; Uji Koneksi
+                  Simpan &amp; Uji Baca/Tulis
                 </button>
                 <button type="button" onclick="testSheetsConnection()" class="px-4 py-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 text-xs font-semibold text-[#1F2937] transition-colors">
-                  Uji Koneksi (GET)
+                  Uji Baca &amp; Tulis Sekarang
                 </button>
                 <button type="button" onclick="pushAllToSheets()" class="px-4 py-2 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold text-emerald-800 transition-colors">
                   Kirim Semua Data ke Sheets (Push All)
@@ -2782,24 +2981,39 @@
             </form>
           </div>
 
+          <div class="bg-white rounded-xl border border-blue-200 shadow-2xs p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-[#0077B6]">Penting: Agar Halaman Publik (index.html) Ikut Berubah untuk Semua Pengunjung</h3>
+              <button type="button" onclick="copyPublicIndexSnippet()" class="px-3 py-1.5 rounded-lg bg-[#0077B6] hover:bg-[#0082C8] text-white text-xs font-semibold">
+                Salin Baris Kode index.html
+              </button>
+            </div>
+            <p class="text-xs text-[#4B5563] leading-relaxed">
+              Pada browser yang sama, <code>index.html</code> otomatis membaca perubahan dari <code>admin.html</code>. Namun agar pengunjung dari perangkat/browser lain melihat data terbaru dari Google Sheets, pastikan baris konfigurasi di bagian atas <code>&lt;script&gt;</code> pada file <strong><code>index.html</code></strong> di GitHub berisi URL <code>/exec</code> Anda:
+            </p>
+            <div class="p-3 rounded-lg bg-slate-900 text-emerald-300 font-mono text-[11.5px] overflow-x-auto">
+              <code id="public-index-snippet-box">${escapeHtml(publicIndexSnippet)}</code>
+            </div>
+          </div>
+
           <div class="bg-white rounded-xl border border-gray-200 shadow-2xs p-5 space-y-3">
             <h3 class="text-sm font-bold text-[#1F2937]">Checklist Wajib Agar Data Berhasil Tersimpan ke Google Sheets</h3>
             <ol class="list-decimal list-inside space-y-1.5 text-xs text-[#4B5563] leading-relaxed">
-              <li>Pastikan URL yang ditempel berawalan <code class="text-[#0077B6]">https://script.google.com/macros/s/...</code> dan berakhiran <code class="text-[#0077B6]">/exec</code> (bukan link <code>docs.google.com/spreadsheets</code> dan bukan <code>/dev</code>).</li>
-              <li>Di Google Apps Script, klik <strong>Deploy → New deployment</strong> (atau <strong>Manage deployments → ikon Pensil → Version: New version</strong>) setiap kali Anda mengubah kode <code>Code.gs</code>.</li>
-              <li>Pada bagian <strong>Execute as</strong> pilih <strong>Me (email Anda)</strong>, dan pada <strong>Who has access</strong> wajib pilih <strong>Anyone (Siapa saja)</strong>.</li>
-              <li>Saat pertama kali melakukan <em>Deploy</em>, klik <strong>Authorize access → Advanced → Go to ... (unsafe) → Allow</strong> agar skrip diizinkan menulis ke Spreadsheet Anda.</li>
+              <li>Salin kode <strong><code>Code.gs v3.0</code></strong> di bawah, tempelkan ke <strong>Extensions → Apps Script</strong> pada Google Spreadsheet Anda (hapus kode lama seluruhnya).</li>
+              <li>Setiap kali memperbarui <code>Code.gs</code>, klik <strong>Deploy → Manage deployments → ikon Pensil (Edit) → Version: New version → Deploy</strong>. (Jika hanya menekan Save tanpa New version, Google masih menjalankan kode lama!).</li>
+              <li>Pastikan <strong>Execute as: Me</strong> dan <strong>Who has access: Anyone (Siapa saja)</strong>.</li>
+              <li>Klik tombol hijau <strong>"Kirim Semua Data ke Sheets (Push All)"</strong> di atas untuk mengisi ke-5 tab spreadsheet secara otomatis.</li>
             </ol>
           </div>
 
           <div class="bg-white rounded-xl border border-gray-200 shadow-2xs overflow-hidden">
             <div class="p-5 border-b border-gray-200 flex items-center justify-between gap-3">
               <div>
-                <h3 class="text-sm font-bold text-[#1F2937]">Kode Backend Google Apps Script (Code.gs v2.0)</h3>
-                <p class="text-xs text-[#6B7280] mt-0.5">Salin kode ini ke <strong>Extensions → Apps Script</strong> pada Google Spreadsheet Anda, lalu Deploy sebagai Web App (Who has access: <em>Anyone</em>).</p>
+                <h3 class="text-sm font-bold text-[#1F2937]">Kode Backend Google Apps Script (Code.gs v3.0)</h3>
+                <p class="text-xs text-[#6B7280] mt-0.5">Mendukung pengiriman form-urlencoded &amp; JSON serta ID Spreadsheet otomatis agar 100% bebas error redirect/CORS.</p>
               </div>
               <button type="button" onclick="copyAppsScriptCode()" class="px-3.5 py-1.5 rounded-lg bg-[#0077B6] hover:bg-[#0082C8] text-white text-xs font-semibold shrink-0">
-                Salin Code.gs
+                Salin Code.gs v3.0
               </button>
             </div>
             <div class="p-4 bg-slate-900 text-slate-100 overflow-x-auto custom-scroll max-h-80">
@@ -2813,9 +3027,12 @@
     async function saveKoneksiForm(e) {
       e.preventDefault();
       const rawUrl = document.getElementById('cfg-sheets-url').value.trim();
+      const rawSheetId = document.getElementById('cfg-spreadsheet-id').value.trim();
       cmsConfig.sheetsUrl = rawUrl;
+      cmsConfig.spreadsheetId = extractSpreadsheetId(rawSheetId);
       cmsConfig.adminPin = document.getElementById('cfg-admin-pin').value.trim() || '2026';
       cmsConfig.autoSyncOnLoad = document.getElementById('cfg-auto-sync').checked;
+      cmsConfig.lastSyncError = '';
       persistCmsConfig();
 
       if (!rawUrl) {
@@ -2840,6 +3057,7 @@
 
     async function testSheetsConnection(reRenderAfter = false) {
       const urlInput = document.getElementById('cfg-sheets-url').value.trim();
+      const sheetIdInput = document.getElementById('cfg-spreadsheet-id').value.trim();
       const out = document.getElementById('koneksi-test-output');
       out.classList.remove('hidden');
 
@@ -2851,41 +3069,53 @@
       }
 
       cmsConfig.sheetsUrl = check.url;
+      cmsConfig.spreadsheetId = extractSpreadsheetId(sheetIdInput);
       persistCmsConfig();
 
       out.className = 'text-xs p-3.5 rounded-lg border border-blue-200 bg-blue-50 text-[#0077B6] leading-relaxed';
-      out.textContent = 'Menguji koneksi & izin baca/tulis ke Google Apps Script...';
+      out.textContent = 'Menguji izin BACA (GET) dan TULIS (POST) ke Google Spreadsheets...';
 
       const t0 = performance.now();
       try {
-        const res = await SheetsAPI.fetchAll();
-        const ms = Math.round(performance.now() - t0);
-        if (res.ok) {
-          const ssName = res.data && res.data.spreadsheetName ? res.data.spreadsheetName : 'Google Spreadsheet';
-          cmsConfig.lastSyncAt = formatTimeNow();
-          cmsConfig.lastSyncMode = 'Google Sheets Live';
-          cmsConfig.lastSyncDetail = `Terhubung ke "${ssName}" (${ms} ms)`;
-          persistCmsConfig();
+        const readRes = await SheetsAPI.fetchAll();
+        if (!readRes.ok) throw new Error(readRes.message || 'Gagal membaca spreadsheet');
 
-          if (reRenderAfter) {
-            renderKoneksiModule(document.getElementById('admin-workspace'));
-          }
-          const updatedOut = document.getElementById('koneksi-test-output');
-          updatedOut.classList.remove('hidden');
-          updatedOut.className = 'text-xs p-3.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 leading-relaxed';
-          updatedOut.innerHTML = `<strong>Berhasil terhubung (${ms} ms)!</strong><br/>Target file: <strong>${escapeHtml(ssName)}</strong>. Sekarang klik <strong>"Kirim Semua Data ke Sheets (Push All)"</strong> untuk mengisi tab Berita, Acara, Tim, Riset, dan Profil_Web, atau langsung simpan data dari menu sebelah kiri.`;
-          showToast('Koneksi Google Spreadsheets aktif & siap menyimpan data!', 'success');
+        const writeRes = await SheetsAPI.mutate('ALL', 'pingWrite', { ping: Date.now() });
+        if (!writeRes.ok) throw new Error(writeRes.error || 'Izin tulis (POST) gagal');
+
+        const ms = Math.round(performance.now() - t0);
+        const ssName =
+          (writeRes.response && writeRes.response.spreadsheetName) ||
+          (readRes.data && readRes.data.spreadsheetName) ||
+          'Google Spreadsheet';
+
+        cmsConfig.connectedSheetName = ssName;
+        cmsConfig.lastSyncAt = formatTimeNow();
+        cmsConfig.lastSyncMode = 'Google Sheets Live';
+        cmsConfig.lastSyncDetail = `Baca & Tulis Terverifikasi ke "${ssName}" (${ms} ms)`;
+        cmsConfig.lastSyncError = '';
+        persistCmsConfig();
+
+        if (reRenderAfter) {
+          renderKoneksiModule(document.getElementById('admin-workspace'));
         }
+        const updatedOut = document.getElementById('koneksi-test-output');
+        updatedOut.classList.remove('hidden');
+        updatedOut.className = 'text-xs p-3.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 leading-relaxed';
+        updatedOut.innerHTML = `<strong>Sukses! Izin Baca &amp; Tulis Terverifikasi (${ms} ms)!</strong><br/>Target Spreadsheet: <strong>${escapeHtml(ssName)}</strong>. Sekarang klik <strong>"Kirim Semua Data ke Sheets (Push All)"</strong> untuk mengisi tab Berita, Acara, Tim, Riset, dan Profil_Web.`;
+        showToast('Koneksi Baca & Tulis Google Spreadsheets aktif!', 'success');
       } catch (err) {
+        cmsConfig.lastSyncError = err.message;
         cmsConfig.lastSyncDetail = `Gagal uji koneksi: ${err.message}`;
         persistCmsConfig();
         out.className = 'text-xs p-3.5 rounded-lg border border-red-200 bg-red-50 text-red-700 leading-relaxed';
-        out.innerHTML = `<strong>Gagal terhubung:</strong> ${escapeHtml(err.message)}<br/>Periksa kembali apakah Deploy Web App sudah disetel ke <em>Who has access: Anyone</em> dan menggunakan versi terbaru.`;
+        out.innerHTML = `<strong>Gagal terhubung / menulis:</strong> ${escapeHtml(err.message)}<br/>Pastikan Anda sudah memasang <strong>Code.gs v3.0</strong>, melakukan <em>Deploy → Manage deployments → New version</em>, serta menyetel <em>Who has access: Anyone</em>.`;
       }
     }
 
     async function pushAllToSheets() {
       const urlInput = document.getElementById('cfg-sheets-url').value.trim();
+      const sheetIdInput = document.getElementById('cfg-spreadsheet-id').value.trim();
       const check = validateSheetsWebAppUrl(urlInput);
       if (!check.valid) {
         showToast(check.message, 'warn');
@@ -2898,6 +3128,7 @@
         return;
       }
       cmsConfig.sheetsUrl = check.url;
+      cmsConfig.spreadsheetId = extractSpreadsheetId(sheetIdInput);
       persistCmsConfig();
 
       showToast('Mengirim seluruh data Berita, Acara, Tim, Riset, dan Profil ke Google Spreadsheets...', 'info');
@@ -2917,6 +3148,22 @@
       }
     }
 
+    function copyPublicIndexSnippet() {
+      const box = document.getElementById('public-index-snippet-box');
+      if (!box) return;
+      const ta = document.createElement('textarea');
+      ta.value = box.textContent.trim();
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Baris kode DEFAULT_SHEETS_API_URL berhasil disalin!', 'success');
+      } catch (e) {
+        showToast('Gagal menyalin otomatis. Silakan blok teks dan tekan Ctrl+C.', 'warn');
+      }
+      document.body.removeChild(ta);
+    }
+
     function copyAppsScriptCode() {
       const ta = document.createElement('textarea');
       ta.value = GOOGLE_APPS_SCRIPT_CODE;
@@ -2924,15 +3171,56 @@
       ta.select();
       try {
         document.execCommand('copy');
-        showToast('Kode Code.gs berhasil disalin ke clipboard!', 'success');
+        showToast('Kode Code.gs v3.0 berhasil disalin ke clipboard!', 'success');
       } catch (e) {
         showToast('Gagal menyalin otomatis. Silakan blok teks kode dan tekan Ctrl+C.', 'warn');
       }
       document.body.removeChild(ta);
     }
 
+    async function pullFromSheets(silent = false) {
+      const check = validateSheetsWebAppUrl(cmsConfig.sheetsUrl);
+      if (!check.valid) {
+        if (!silent) {
+          showToast(check.message, 'warn');
+          switchAdminTab('koneksi');
+        }
+        return;
+      }
+
+      const icon = document.getElementById('pull-sync-icon');
+      if (icon) icon.classList.add('animate-spin');
+
+      try {
+        const res = await SheetsAPI.fetchAll();
+        if (res.ok && res.data) {
+          const payload = res.data;
+          if (Array.isArray(payload.berita) && payload.berita.length > 0) cmsData.berita = payload.berita;
+          if (Array.isArray(payload.acara) && payload.acara.length > 0) cmsData.acara = payload.acara;
+          if (Array.isArray(payload.tim) && payload.tim.length > 0) cmsData.tim = payload.tim;
+          if (Array.isArray(payload.riset) && payload.riset.length > 0) cmsData.riset = payload.riset;
+          if (payload.profil && Object.keys(payload.profil).length > 0) {
+            cmsData.profil = Object.assign({}, cmsData.profil, payload.profil);
+          }
+          cmsConfig.lastSyncAt = formatTimeNow();
+          cmsConfig.lastSyncMode = 'Google Sheets Live';
+          cmsConfig.lastSyncDetail = 'Data berhasil ditarik dari Google Spreadsheets.';
+          persistCmsData();
+          persistCmsConfig();
+          switchAdminTab(activeAdminTab);
+          if (!silent) showToast('Data terbaru berhasil ditarik dari Google Spreadsheets!', 'success');
+        }
+      } catch (err) {
+        cmsConfig.lastSyncError = err.message;
+        persistCmsConfig();
+        if (!silent) showToast(`Gagal menarik data: ${err.message}`, 'warn');
+      } finally {
+        if (icon) icon.classList.remove('animate-spin');
+      }
+    }
+
     // -------------------------------------------------------------------------
-    // 11. LIVE PUBLIC PREVIEW MODAL
+    // 12. LIVE PUBLIC PREVIEW MODAL
     // -------------------------------------------------------------------------
     function openPublicPreviewModal() {
       openModal('modal-public-preview');
@@ -2968,101 +3256,112 @@
       const heroSub = isId ? p.hero_subtitle_id : p.hero_subtitle_en;
 
       let bodyHtml = '';
-
       if (previewPage === 'home') {
-        const newsList = cmsData.berita
-          .filter((b) => String(b.status).toLowerCase() !== 'draft')
-          .map((b, idx) => {
-            const title = isId ? b.judul_id : b.judul_en;
-            const exc = isId ? b.excerpt_id : b.excerpt_en;
-            const thumb = b.gambar && b.gambar.trim() ? b.gambar : idx % 2 === 0 ? SVG_FALLBACK_CLOCK : SVG_FALLBACK_AI;
-            return `
-              <div class="py-4 border-b border-gray-200 flex items-start justify-between gap-4">
-                <div>
-                  <h4 class="text-sm font-bold text-[#0077B6]">${escapeHtml(title)}</h4>
-                  <div class="text-[11px] text-gray-500 mt-1">${escapeHtml(b.date || b.tanggal)}</div>
-                  <p class="text-xs text-gray-600 mt-1.5 leading-relaxed">${escapeHtml(exc)}</p>
-                </div>
-                <img src="${escapeHtml(thumb)}" onerror="this.onerror=null; this.src='${SVG_FALLBACK_AI}';" class="w-32 h-20 object-cover border border-gray-200 shrink-0" />
-              </div>`;
-          })
-          .join('');
-
-        const evtList = cmsData.acara
-          .filter((a) => String(a.status).toLowerCase() !== 'completed')
-          .map(
-            (a) => `
-            <div class="mb-3">
-              <div class="text-xs font-semibold text-[#0077B6]">${escapeHtml(isId ? a.judul_id : a.judul_en)}</div>
-              <div class="text-[11px] text-gray-500 mt-0.5">${escapeHtml(a.tanggal)}</div>
-            </div>`
-          )
-          .join('');
-
+        const pubBerita = cmsData.berita.filter((b) => b.status === 'Published');
+        const upAcara = cmsData.acara.filter((a) => a.status === 'Upcoming');
         bodyHtml = `
           <div class="grid grid-cols-1 md:grid-cols-12 gap-8">
             <div class="md:col-span-8">
-              <h3 class="text-sm font-bold text-[#1F2937] pb-2 border-b border-gray-200">${isId ? 'Berita Terkini:' : 'Recent News:'}</h3>
-              <div>${newsList}</div>
+              <h3 class="text-base font-bold text-[#1F2937] pb-2 border-b border-gray-200">${isId ? 'Berita Terkini:' : 'Recent News:'}</h3>
+              <div class="divide-y divide-gray-200">
+                ${pubBerita
+                  .map(
+                    (b) => `
+                  <div class="py-4 flex items-start justify-between gap-4">
+                    <div>
+                      <div class="text-sm font-bold text-[#0077B6]">${escapeHtml(isId ? b.judul_id : b.judul_en)}</div>
+                      <div class="text-[11px] text-gray-500 mt-1">${escapeHtml(b.tanggal)}</div>
+                      <p class="text-xs text-gray-600 mt-1.5">${escapeHtml(isId ? b.excerpt_id : b.excerpt_en)}</p>
+                    </div>
+                    <img src="${escapeHtml(b.gambar || SVG_FALLBACK_AI)}" onerror="this.onerror=null;this.src='${SVG_FALLBACK_AI}'" class="w-28 h-20 object-cover border border-gray-200 shrink-0" />
+                  </div>`
+                  )
+                  .join('')}
+              </div>
             </div>
-            <div class="md:col-span-4">
-              <h3 class="text-sm font-bold text-[#1F2937] pb-2 border-b border-gray-200 mb-3">${isId ? 'Acara mendatang @ IPT' : 'Upcoming events @ IPT'}</h3>
-              ${evtList}
-              <h3 class="text-sm font-bold text-[#1F2937] pb-2 border-b border-gray-200 mt-6 mb-2">${isId ? 'IPT Research sekilas' : 'IPT Research at a glance'}</h3>
-              <p class="text-xs text-gray-600 leading-relaxed">${escapeHtml(isId ? p.glance_id : p.glance_en)}</p>
+            <div class="md:col-span-4 space-y-6">
+              <div>
+                <h3 class="text-base font-bold text-[#1F2937] pb-2 border-b border-gray-200 mb-3">${isId ? 'Acara mendatang @ IPT' : 'Upcoming events @ IPT'}</h3>
+                ${upAcara
+                  .map(
+                    (a) => `
+                  <div class="mb-3">
+                    <div class="text-xs font-bold text-[#0077B6]">${escapeHtml(isId ? a.judul_id : a.judul_en)}</div>
+                    <div class="text-[11px] text-gray-500 mt-0.5">${escapeHtml(a.tanggal)}</div>
+                  </div>`
+                  )
+                  .join('')}
+              </div>
+              <div>
+                <h3 class="text-sm font-bold text-[#1F2937] pb-2 border-b border-gray-200 mb-2">${isId ? 'IPT Research sekilas' : 'IPT Research at a glance'}</h3>
+                <p class="text-xs text-gray-600">${escapeHtml(isId ? p.glance_id : p.glance_en)}</p>
+              </div>
             </div>
-          </div>`;
+          </div>
+        `;
       } else if (previewPage === 'tim') {
-        const cards = cmsData.tim
-          .filter((t) => String(t.status).toLowerCase() !== 'alumni')
-          .map((t) => {
-            const pic = t.foto && t.foto.trim() ? t.foto : SVG_FALLBACK_AVATAR;
-            return `
-              <div class="text-center">
-                <div class="aspect-[4/5] bg-slate-200 border border-gray-200 overflow-hidden mb-1.5">
-                  <img src="${escapeHtml(pic)}" onerror="this.onerror=null; this.src='${SVG_FALLBACK_AVATAR}';" class="w-full h-full object-cover object-top" />
-                </div>
-                <div class="text-xs font-semibold text-[#1F2937]">${escapeHtml(t.nama)}</div>
-                <div class="text-[10.5px] text-[#0077B6]">${escapeHtml(t.kategori)}</div>
-              </div>`;
-          })
-          .join('');
-        bodyHtml = `<div class="grid grid-cols-2 sm:grid-cols-4 gap-4">${cards}</div>`;
+        const activeTim = cmsData.tim.filter((t) => t.status === 'Active');
+        bodyHtml = `
+          <div class="space-y-6">
+            <img src="${escapeHtml(p.team_group_photo || SVG_FALLBACK_GROUP)}" onerror="this.onerror=null;this.src='${SVG_FALLBACK_GROUP}'" class="w-full h-56 object-cover border border-gray-200" />
+            <p class="text-xs text-gray-700 leading-relaxed">${escapeHtml(isId ? p.team_intro_1_id : p.team_intro_1_en)}</p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              ${activeTim
+                .map(
+                  (m) => `
+                <div class="text-center">
+                  <img src="${escapeHtml(m.foto || SVG_FALLBACK_AVATAR)}" onerror="this.onerror=null;this.src='${SVG_FALLBACK_AVATAR}'" class="w-full aspect-[4/5] object-cover object-top border border-gray-200 mb-1.5" />
+                  <div class="text-xs font-bold text-[#1F2937]">${escapeHtml(m.nama)}</div>
+                  <div class="text-[10.5px] text-gray-500">${escapeHtml(isId ? m.jabatan_id : m.jabatan_en)}</div>
+                </div>`
+                )
+                .join('')}
+            </div>
+          </div>
+        `;
       } else {
-        const items = cmsData.riset
-          .map(
-            (r) => `
-            <div class="py-3.5 border-b border-gray-200">
-              <span class="text-[10.5px] font-bold text-[#0077B6] uppercase">${escapeHtml(r.kategori)}</span>
-              <h4 class="text-sm font-bold text-[#1F2937] mt-0.5">${escapeHtml(isId ? r.judul_id : r.judul_en)}</h4>
-              <p class="text-xs text-gray-600 mt-1">${escapeHtml(r.deskripsi)}</p>
-            </div>`
-          )
-          .join('');
-        bodyHtml = `<div>${items}</div>`;
+        const items = cmsData.riset.filter((r) => r.status === 'Active');
+        bodyHtml = `
+          <div class="space-y-4">
+            <h3 class="text-base font-bold text-[#1F2937] pb-2 border-b border-gray-200">Data Aktif dari Sheet: Riset (${items.length} item)</h3>
+            ${items
+              .map(
+                (r) => `
+              <div class="py-3 border-b border-gray-200">
+                <span class="text-[10.5px] font-bold text-[#0077B6] uppercase">${escapeHtml(r.kategori)}</span>
+                <div class="text-sm font-bold text-[#1F2937] mt-0.5">${escapeHtml(isId ? r.judul_id : r.judul_en)}</div>
+                <div class="text-[11px] text-gray-500 mt-0.5">${escapeHtml(r.koordinator || '')} • ${escapeHtml(r.tahun || '')}</div>
+                <p class="text-xs text-gray-600 mt-1">${escapeHtml(r.deskripsi || '')}</p>
+              </div>`
+              )
+              .join('')}
+          </div>
+        `;
       }
 
       canvas.innerHTML = `
-        <div>
-          <div class="ipt-hero-matrix px-6 py-8 text-white">
-            <div class="max-w-5xl mx-auto">
-              <h2 class="text-xl sm:text-2xl font-bold">${escapeHtml(heroTitle)}</h2>
-              <p class="text-xs sm:text-sm text-blue-100 mt-1.5">${escapeHtml(heroSub)}</p>
-            </div>
+        <div class="ipt-hero-matrix px-6 py-10 text-white">
+          <div class="max-w-5xl mx-auto">
+            <h2 class="text-xl sm:text-2xl font-bold">${escapeHtml(heroTitle)}</h2>
+            <p class="text-xs text-blue-100 mt-1.5">${escapeHtml(heroSub)}</p>
           </div>
-          <div class="max-w-5xl mx-auto px-6 py-8">${bodyHtml}</div>
         </div>
+        <div class="max-w-5xl mx-auto px-6 py-8">${bodyHtml}</div>
       `;
     }
 
     // -------------------------------------------------------------------------
-    // 12. READY-TO-DEPLOY GOOGLE APPS SCRIPT BACKEND CODE (Code.gs v2.0)
+    // 13. READY-TO-DEPLOY GOOGLE APPS SCRIPT BACKEND CODE (Code.gs v3.0)
     // -------------------------------------------------------------------------
     const GOOGLE_APPS_SCRIPT_CODE = `/**
- * IPT Research (imanparyudi.com/research) — Google Spreadsheets Backend API v2.0
- * Pasang skrip ini di Extensions -> Apps Script pada Google Spreadsheet Anda,
- * lalu klik Deploy -> New deployment -> Web app (Execute as: Me, Who has access: Anyone).
+ * IPT Research (imanparyudi.com/research) — Google Spreadsheets Backend API v3.0
+ * 1. Buka Google Spreadsheet Anda -> Extensions -> Apps Script.
+ * 2. Hapus semua isi Code.gs lama, tempel kode ini, lalu simpan (Ctrl+S).
+ * 3. Klik Deploy -> Manage deployments -> ikon Pensil -> Version: New version -> Deploy.
+ *    (Atau Deploy -> New deployment -> Web app -> Execute as: Me -> Who has access: Anyone).
  */
+const DEFAULT_SPREADSHEET_ID = ''; // Opsional: isi ID Spreadsheet jika script berdiri sendiri
+
 const SHEET_HEADERS = {
   Berita: ['id', 'tanggal', 'judul_id', 'judul_en', 'excerpt_id', 'excerpt_en', 'konten_id', 'konten_en', 'gambar', 'status'],
   Acara: ['id', 'judul_id', 'judul_en', 'tanggal', 'lokasi', 'deskripsi', 'status'],
@@ -3071,14 +3370,36 @@ const SHEET_HEADERS = {
   Profil_Web: ['key', 'value']
 };
 
+function getTargetSpreadsheet(requestedId) {
+  var ss = null;
+  var idToUse = (requestedId && String(requestedId).trim()) || DEFAULT_SPREADSHEET_ID;
+  if (idToUse) {
+    try {
+      ss = SpreadsheetApp.openById(String(idToUse).trim());
+    } catch (e) {
+      throw new Error('Tidak dapat membuka Spreadsheet dengan ID "' + idToUse + '": ' + e.message);
+    }
+  }
+  if (!ss) {
+    try {
+      ss = SpreadsheetApp.getActiveSpreadsheet();
+    } catch (e) {}
+  }
+  if (!ss) {
+    throw new Error('Spreadsheet tidak terdeteksi. Buka Apps Script dari dalam Google Spreadsheet (Extensions -> Apps Script) atau isi ID Spreadsheet di Admin CMS.');
+  }
+  return ss;
+}
+
 function doGet(e) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    var reqId = (e && e.parameter && e.parameter.spreadsheetId) ? e.parameter.spreadsheetId : '';
+    var ss = getTargetSpreadsheet(reqId);
     ensureSheetsExist(ss);
 
-    const payload = {
+    var payload = {
       status: 'ok',
-      version: '2.0',
+      version: '3.0',
       spreadsheetName: ss.getName(),
       timestamp: new Date().toISOString(),
       berita: readSheetObjects(ss, 'Berita'),
@@ -3095,20 +3416,37 @@ function doGet(e) {
 }
 
 function doPost(e) {
-  const lock = LockService.getScriptLock();
-  lock.waitLock(20000);
+  var lock = LockService.getScriptLock();
+  lock.waitLock(25000);
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    ensureSheetsExist(ss);
-
-    if (!e || !e.postData || !e.postData.contents) {
-      throw new Error('Body POST kosong. Pastikan pengiriman data menggunakan JSON.');
+    var rawBody = '';
+    if (e && e.parameter && e.parameter.payload) {
+      rawBody = e.parameter.payload;
+    } else if (e && e.postData && e.postData.contents) {
+      rawBody = e.postData.contents;
     }
 
-    const req = JSON.parse(e.postData.contents);
-    const sheetName = req.sheet;
-    const operation = req.operation;
-    const data = req.payload || {};
+    if (!rawBody) {
+      throw new Error('Payload POST kosong. Pastikan menggunakan Admin CMS versi terbaru.');
+    }
+
+    var req = JSON.parse(rawBody);
+    var ss = getTargetSpreadsheet(req.spreadsheetId || '');
+    ensureSheetsExist(ss);
+
+    var sheetName = req.sheet;
+    var operation = req.operation;
+    var data = req.payload || {};
+
+    if (operation === 'pingWrite') {
+      SpreadsheetApp.flush();
+      return jsonResponse({
+        status: 'ok',
+        operation: 'pingWrite',
+        spreadsheetName: ss.getName(),
+        timestamp: new Date().toISOString()
+      });
+    }
 
     if (operation === 'syncAll') {
       overwriteSheet(ss, 'Berita', data.berita || []);
@@ -3117,56 +3455,60 @@ function doPost(e) {
       overwriteSheet(ss, 'Riset', data.riset || []);
       saveProfileObject(ss, data.profil || {});
       SpreadsheetApp.flush();
-      return jsonResponse({ status: 'ok', operation: 'syncAll', spreadsheetName: ss.getName() });
+      return jsonResponse({
+        status: 'ok',
+        operation: 'syncAll',
+        spreadsheetName: ss.getName()
+      });
     }
 
     if (sheetName === 'Profil_Web' && operation === 'saveProfile') {
       saveProfileObject(ss, data);
       SpreadsheetApp.flush();
-      return jsonResponse({ status: 'ok', sheet: 'Profil_Web' });
+      return jsonResponse({ status: 'ok', sheet: 'Profil_Web', spreadsheetName: ss.getName() });
     }
 
-    const sheet = getSheetCaseInsensitive(ss, sheetName);
-    const defaultHeaders = SHEET_HEADERS[sheetName];
+    var sheet = getSheetCaseInsensitive(ss, sheetName);
+    var defaultHeaders = SHEET_HEADERS[sheetName];
     if (!sheet || !defaultHeaders) {
       throw new Error('Sheet tidak dikenali: ' + sheetName);
     }
 
-    const activeHeaders = syncSheetHeaders(sheet, defaultHeaders);
-    const values = sheet.getDataRange().getValues();
-    const idColIndex = activeHeaders.findIndex(function(h) {
+    var activeHeaders = syncSheetHeaders(sheet, defaultHeaders);
+    var values = sheet.getDataRange().getValues();
+    var idColIndex = activeHeaders.findIndex(function(h) {
       return String(h).trim().toLowerCase() === 'id';
     });
-    const targetIdCol = idColIndex !== -1 ? idColIndex : 0;
+    var targetIdCol = idColIndex !== -1 ? idColIndex : 0;
 
     if (operation === 'create') {
-      const row = activeHeaders.map(function(h) { return data[h] !== undefined ? data[h] : ''; });
-      sheet.appendRow(row);
+      var newRow = activeHeaders.map(function(h) { return data[h] !== undefined ? data[h] : ''; });
+      sheet.appendRow(newRow);
     } else if (operation === 'update') {
-      let updated = false;
-      for (let i = 1; i < values.length; i++) {
+      var updated = false;
+      for (var i = 1; i < values.length; i++) {
         if (String(values[i][targetIdCol]).trim() === String(data.id).trim()) {
-          const row = activeHeaders.map(function(h) { return data[h] !== undefined ? data[h] : ''; });
-          sheet.getRange(i + 1, 1, 1, activeHeaders.length).setValues([row]);
+          var updRow = activeHeaders.map(function(h) { return data[h] !== undefined ? data[h] : ''; });
+          sheet.getRange(i + 1, 1, 1, activeHeaders.length).setValues([updRow]);
           updated = true;
           break;
         }
       }
       if (!updated) {
-        const row = activeHeaders.map(function(h) { return data[h] !== undefined ? data[h] : ''; });
-        sheet.appendRow(row);
+        var insRow = activeHeaders.map(function(h) { return data[h] !== undefined ? data[h] : ''; });
+        sheet.appendRow(insRow);
       }
     } else if (operation === 'delete') {
-      for (let i = values.length - 1; i >= 1; i--) {
-        if (String(values[i][targetIdCol]).trim() === String(data.id).trim()) {
-          sheet.deleteRow(i + 1);
+      for (var j = values.length - 1; j >= 1; j--) {
+        if (String(values[j][targetIdCol]).trim() === String(data.id).trim()) {
+          sheet.deleteRow(j + 1);
           break;
         }
       }
     }
 
     SpreadsheetApp.flush();
-    return jsonResponse({ status: 'ok', sheet: sheetName, operation: operation });
+    return jsonResponse({ status: 'ok', sheet: sheetName, operation: operation, spreadsheetName: ss.getName() });
   } catch (err) {
     return jsonResponse({ status: 'error', message: err.toString() });
   } finally {
@@ -3179,8 +3521,8 @@ function syncSheetHeaders(sheet, requiredHeaders) {
     sheet.appendRow(requiredHeaders);
     return requiredHeaders.slice();
   }
-  const lastCol = Math.max(sheet.getLastColumn(), 1);
-  const currentHeaders = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(function(h) {
+  var lastCol = Math.max(sheet.getLastColumn(), 1);
+  var currentHeaders = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(function(h) {
     return String(h).trim();
   });
   requiredHeaders.forEach(function(reqH) {
@@ -3193,11 +3535,11 @@ function syncSheetHeaders(sheet, requiredHeaders) {
 }
 
 function getSheetCaseInsensitive(ss, name) {
-  const exact = ss.getSheetByName(name);
+  var exact = ss.getSheetByName(name);
   if (exact) return exact;
-  const lower = String(name || '').toLowerCase();
-  const all = ss.getSheets();
-  for (let i = 0; i < all.length; i++) {
+  var lower = String(name || '').toLowerCase();
+  var all = ss.getSheets();
+  for (var i = 0; i < all.length; i++) {
     if (all[i].getName().toLowerCase() === lower) return all[i];
   }
   return null;
@@ -3205,7 +3547,7 @@ function getSheetCaseInsensitive(ss, name) {
 
 function ensureSheetsExist(ss) {
   Object.keys(SHEET_HEADERS).forEach(function(name) {
-    let sh = getSheetCaseInsensitive(ss, name);
+    var sh = getSheetCaseInsensitive(ss, name);
     if (!sh) {
       sh = ss.insertSheet(name);
       sh.appendRow(SHEET_HEADERS[name]);
@@ -3218,13 +3560,13 @@ function ensureSheetsExist(ss) {
 }
 
 function readSheetObjects(ss, sheetName) {
-  const sh = getSheetCaseInsensitive(ss, sheetName);
+  var sh = getSheetCaseInsensitive(ss, sheetName);
   if (!sh) return [];
-  const rows = sh.getDataRange().getValues();
+  var rows = sh.getDataRange().getDisplayValues();
   if (rows.length <= 1) return [];
-  const headers = rows[0].map(function(h) { return String(h).trim(); });
+  var headers = rows[0].map(function(h) { return String(h).trim(); });
   return rows.slice(1).map(function(r) {
-    const obj = {};
+    var obj = {};
     headers.forEach(function(h, idx) {
       if (h) obj[h] = r[idx];
     });
@@ -3233,12 +3575,12 @@ function readSheetObjects(ss, sheetName) {
 }
 
 function overwriteSheet(ss, sheetName, list) {
-  const sh = getSheetCaseInsensitive(ss, sheetName);
-  const headers = SHEET_HEADERS[sheetName];
+  var sh = getSheetCaseInsensitive(ss, sheetName);
+  var headers = SHEET_HEADERS[sheetName];
   sh.clearContents();
   sh.appendRow(headers);
   if (list.length > 0) {
-    const matrix = list.map(function(item) {
+    var matrix = list.map(function(item) {
       return headers.map(function(h) { return item[h] !== undefined ? item[h] : ''; });
     });
     sh.getRange(2, 1, matrix.length, headers.length).setValues(matrix);
@@ -3246,21 +3588,21 @@ function overwriteSheet(ss, sheetName, list) {
 }
 
 function readProfileSheet(ss) {
-  const sh = getSheetCaseInsensitive(ss, 'Profil_Web');
+  var sh = getSheetCaseInsensitive(ss, 'Profil_Web');
   if (!sh) return {};
-  const rows = sh.getDataRange().getValues();
-  const obj = {};
-  for (let i = 1; i < rows.length; i++) {
+  var rows = sh.getDataRange().getDisplayValues();
+  var obj = {};
+  for (var i = 1; i < rows.length; i++) {
     if (rows[i][0]) obj[String(rows[i][0]).trim()] = rows[i][1];
   }
   return obj;
 }
 
 function saveProfileObject(ss, profileObj) {
-  const sh = getSheetCaseInsensitive(ss, 'Profil_Web');
+  var sh = getSheetCaseInsensitive(ss, 'Profil_Web');
   sh.clearContents();
   sh.appendRow(['key', 'value']);
-  const entries = Object.keys(profileObj).map(function(k) { return [k, profileObj[k]]; });
+  var entries = Object.keys(profileObj).map(function(k) { return [k, profileObj[k]]; });
   if (entries.length > 0) {
     sh.getRange(2, 1, entries.length, 2).setValues(entries);
   }
@@ -3272,25 +3614,10 @@ function jsonResponse(obj) {
     .setMimeType(ContentService.MimeType.JSON);
 }`;
 
-    // -------------------------------------------------------------------------
-    // 13. BOOTSTRAP ON LOAD
-    // -------------------------------------------------------------------------
-    window.addEventListener('DOMContentLoaded', () => {
-      loadFromLocalStorage();
-
-      let isAuthed = false;
-      try {
-        isAuthed =
-          localStorage.getItem(STORAGE_AUTH_KEY) === 'authenticated' ||
-          sessionStorage.getItem(STORAGE_AUTH_KEY) === 'authenticated';
-      } catch (e) {}
-
-      if (isAuthed) {
-        document.getElementById('login-gate').classList.add('hidden');
-        document.getElementById('cms-app-shell').classList.remove('hidden');
-        initCmsWorkspace();
-      }
-    });
+    window.onload = function () {
+      loadCmsState();
+      checkAuthOnLoad();
+    };
   </script>
 </body>
 </html>
