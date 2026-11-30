@@ -316,8 +316,8 @@
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs flex items-start justify-between">
           <div>
             <p class="text-xs font-medium text-[#6B7280]">Total Tim &amp; Peneliti</p>
-            <p id="kpi-tim-count" class="text-2xl font-bold text-[#1F2937] mt-1">11</p>
-            <p id="kpi-tim-sub" class="text-[11px] text-[#0077B6] font-medium mt-1">11 peneliti aktif di 4 divisi</p>
+            <p id="kpi-tim-count" class="text-2xl font-bold text-[#1F2937] mt-1">12</p>
+            <p id="kpi-tim-sub" class="text-[11px] text-[#0077B6] font-medium mt-1">12 anggota di 4 bagian tim</p>
           </div>
           <div class="w-10 h-10 rounded-lg bg-blue-50 text-[#0077B6] flex items-center justify-center shrink-0">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
@@ -772,7 +772,7 @@
             <input type="text" id="tim-id" readonly class="w-full px-3 py-2 rounded-lg border border-gray-200 bg-gray-50 text-xs font-mono font-semibold text-[#0077B6]" />
           </div>
           <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-[#1F2937] mb-1">Divisi / Kategori Tim *</label>
+            <label class="block text-xs font-semibold text-[#1F2937] mb-1">Bagian / Kategori Tim *</label>
             <select id="tim-kategori" class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white text-xs font-medium focus:outline-none focus:border-[#0077B6]">
               <option value="Management">Management</option>
               <option value="Researcher">Researcher</option>
@@ -786,7 +786,7 @@
               <input type="number" id="tim-urutan" min="1" value="1" title="Urutan Tampil" class="w-16 px-2.5 py-2 rounded-lg border border-gray-300 text-xs text-center focus:outline-none focus:border-[#0077B6]" />
               <select id="tim-status" class="flex-1 px-2.5 py-2 rounded-lg border border-gray-300 bg-white text-xs font-medium focus:outline-none focus:border-[#0077B6]">
                 <option value="Active">Active</option>
-                <option value="Alumni">Alumni</option>
+                <option value="Hidden">Hidden</option>
               </select>
             </div>
           </div>
@@ -924,7 +924,7 @@
        ===================================================================== -->
   <script>
     const DEFAULT_SHEETS_API_URL = "https://script.google.com/macros/s/AKfycbw6i9CuqAMD82O-EPMonVYZ8-C_acvHu13yV7vdhfqbB-phzqcyp8zq3RpA0wSAuhkqyg/exec"; // Opsional: tempel URL /exec Google Apps Script Anda di sini
-    const APP_BUILD_VERSION = "2026.11.30.v4";
+    const APP_BUILD_VERSION = "2026.11.30.v5";
     const STORAGE_DATA_KEY = "ipt_research_cms_data_v1";
     const STORAGE_CONFIG_KEY = "ipt_research_cms_config_v1";
     const STORAGE_AUTH_KEY = "ipt_research_cms_auth_v1";
@@ -1115,10 +1115,10 @@
         },
         {
           id: 'TIM-005',
-          kategori: 'Scientific & Innovation Board',
+          kategori: 'Researcher',
           nama: 'Prof. Dr. Bambang Setiawan',
-          jabatan_id: 'Dewan Penasihat Ilmiah — Komputasi Cerdas',
-          jabatan_en: 'Scientific Advisory Board — Intelligent Computing',
+          jabatan_id: 'Peneliti Senior — Komputasi Cerdas',
+          jabatan_en: 'Senior Researcher — Intelligent Computing',
           keahlian: 'Computational Intelligence, Optimization, Big Data',
           bio_id: 'Memberikan arahan strategis pada roadmap riset jangka panjang dan penjaminan mutu akademik publikasi IPT Research.',
           bio_en: 'Provides strategic guidance on long-term research roadmaps and academic quality assurance at IPT Research.',
@@ -1131,13 +1131,13 @@
         },
         {
           id: 'TIM-006',
-          kategori: 'Scientific & Innovation Board',
+          kategori: 'Researcher',
           nama: 'Dr. Nadya Permatasari',
-          jabatan_id: 'Dewan Inovasi — Etika AI & Tata Kelola Data',
-          jabatan_en: 'Innovation Board — AI Ethics & Data Governance',
+          jabatan_id: 'Peneliti — Etika AI & Tata Kelola Data',
+          jabatan_en: 'Researcher — AI Ethics & Data Governance',
           keahlian: 'Trustworthy AI, Privacy-Preserving Analytics, ISO/IEC 42001',
-          bio_id: 'Penasihat bidang tata kelola AI yang bertanggung jawab, perlindungan privasi data, serta kepatuhan standar internasional.',
-          bio_en: 'Advisor on responsible AI governance, privacy-preserving data analytics, and international standard compliance.',
+          bio_id: 'Peneliti bidang tata kelola AI yang bertanggung jawab, perlindungan privasi data, serta kepatuhan standar internasional.',
+          bio_en: 'Researcher on responsible AI governance, privacy-preserving data analytics, and international standard compliance.',
           foto: SVG_FALLBACK_AVATAR,
           email: '',
           scholar: 'https://scholar.google.com',
@@ -1147,7 +1147,7 @@
         },
         {
           id: 'TIM-007',
-          kategori: 'Key Researchers',
+          kategori: 'Researcher',
           nama: 'Dr. Aditya Pratama',
           jabatan_id: 'Peneliti Utama — Computer Vision',
           jabatan_en: 'Lead Researcher — Computer Vision',
@@ -1163,7 +1163,7 @@
         },
         {
           id: 'TIM-008',
-          kategori: 'Key Researchers',
+          kategori: 'Researcher',
           nama: 'Dr. Farah Nabila',
           jabatan_id: 'Peneliti Utama — Natural Language Processing',
           jabatan_en: 'Lead Researcher — Natural Language Processing',
@@ -1179,7 +1179,7 @@
         },
         {
           id: 'TIM-009',
-          kategori: 'Key Researchers',
+          kategori: 'Researcher',
           nama: 'Dr. Reza Pahlevi',
           jabatan_id: 'Peneliti Utama — Keamanan Sistem AI',
           jabatan_en: 'Lead Researcher — AI Security & Robustness',
@@ -1195,10 +1195,10 @@
         },
         {
           id: 'TIM-010',
-          kategori: 'Senior Staff',
+          kategori: 'Staff',
           nama: 'Dimas Saputra, M.T.',
-          jabatan_id: 'Senior Data Scientist & ML Engineer',
-          jabatan_en: 'Senior Data Scientist & ML Engineer',
+          jabatan_id: 'Data Scientist & ML Engineer',
+          jabatan_en: 'Data Scientist & ML Engineer',
           keahlian: 'Time-Series Forecasting, Distributed Pipelines, PyTorch',
           bio_id: 'Merancang arsitektur pelatihan model skala besar dan pipeline analitik prediktif untuk proyek penelitian terapan.',
           bio_en: 'Designs large-scale model training pipelines and predictive analytics workflows for applied research projects.',
@@ -1211,10 +1211,10 @@
         },
         {
           id: 'TIM-011',
-          kategori: 'Senior Staff',
+          kategori: 'Staff',
           nama: 'Anisa Maharani, S.Kom., M.Cs.',
-          jabatan_id: 'Senior Research Analyst & Security Trainer',
-          jabatan_en: 'Senior Research Analyst & Security Trainer',
+          jabatan_id: 'Research Analyst & Security Trainer',
+          jabatan_en: 'Research Analyst & Security Trainer',
           keahlian: 'Data Governance, Applied Analytics, Technical Training',
           bio_id: 'Instruktur pelatihan teknis dan analis riset yang menjembatani hasil studi akademik menjadi modul pelatihan praktis.',
           bio_en: 'Technical training instructor and research analyst bridging academic findings into practical enterprise workshops.',
@@ -1223,6 +1223,22 @@
           scholar: '',
           linkedin: 'https://www.linkedin.com',
           urutan: 11,
+          status: 'Active',
+        },
+        {
+          id: 'TIM-012',
+          kategori: 'Alumni',
+          nama: 'Dr. Bagus Santoso',
+          jabatan_id: 'Alumni Peneliti — Applied Machine Learning',
+          jabatan_en: 'Research Alumni — Applied Machine Learning',
+          keahlian: 'Predictive Analytics, Statistical Learning',
+          bio_id: 'Alumni peneliti IPT Research yang berkontribusi dalam pengembangan kerangka kerja analitik data dan publikasi konferensi internasional.',
+          bio_en: 'IPT Research alumnus who contributed to data analytics frameworks and international conference publications.',
+          foto: SVG_FALLBACK_AVATAR,
+          email: '',
+          scholar: 'https://scholar.google.com',
+          linkedin: 'https://www.linkedin.com',
+          urutan: 12,
           status: 'Active',
         },
       ],
@@ -1377,6 +1393,28 @@
     // -------------------------------------------------------------------------
     // 1. STATE INITIALIZATION & PERSISTENCE
     // -------------------------------------------------------------------------
+    function normalizeTeamCategory(rawCat, rawStatus) {
+      const cat = String(rawCat || '').trim().toLowerCase();
+      const st = String(rawStatus || '').trim().toLowerCase();
+      if (cat === 'alumni' || st === 'alumni') return 'Alumni';
+      if (cat === 'management') return 'Management';
+      if (cat === 'researcher' || cat === 'key researchers' || cat === 'scientific & innovation board') return 'Researcher';
+      if (cat === 'staff' || cat === 'senior staff') return 'Staff';
+      return 'Researcher';
+    }
+
+    function normalizeTimList(list) {
+      return (Array.isArray(list) ? list : []).map((m, idx) => {
+        const normalizedCat = normalizeTeamCategory(m.kategori, m.status);
+        const normalizedStatus = String(m.status || '').toLowerCase() === 'hidden' ? 'Hidden' : 'Active';
+        return Object.assign({}, m, {
+          kategori: normalizedCat,
+          status: normalizedStatus,
+          urutan: Number(m.urutan) || idx + 1,
+        });
+      });
+    }
+
     function loadCmsState() {
       try {
         const rawCfg = localStorage.getItem(STORAGE_CONFIG_KEY);
@@ -1410,7 +1448,7 @@
 
       if (!Array.isArray(cmsData.berita)) cmsData.berita = DEFAULT_CMS_DATA.berita.slice();
       if (!Array.isArray(cmsData.acara)) cmsData.acara = DEFAULT_CMS_DATA.acara.slice();
-      if (!Array.isArray(cmsData.tim)) cmsData.tim = DEFAULT_CMS_DATA.tim.slice();
+      cmsData.tim = normalizeTimList(Array.isArray(cmsData.tim) ? cmsData.tim : DEFAULT_CMS_DATA.tim);
       if (!Array.isArray(cmsData.riset)) cmsData.riset = DEFAULT_CMS_DATA.riset.slice();
       cmsData.profil = Object.assign({}, DEFAULT_CMS_DATA.profil, cmsData.profil || {});
     }
@@ -1697,7 +1735,7 @@
       document.getElementById('kpi-acara-sub').textContent = `${upAcara} jadwal konferensi aktif`;
 
       document.getElementById('kpi-tim-count').textContent = cmsData.tim.length;
-      document.getElementById('kpi-tim-sub').textContent = `${activeTim} peneliti aktif di 4 divisi`;
+      document.getElementById('kpi-tim-sub').textContent = `${activeTim} anggota di 4 bagian tim`;
 
       document.getElementById('kpi-sync-time').textContent = cmsConfig.lastSyncAt || 'Baru saja';
       document.getElementById('kpi-sync-source').textContent = cmsConfig.lastSyncDetail || cmsConfig.lastSyncMode;
@@ -2309,16 +2347,16 @@
                 class="px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-xs focus:outline-none focus:border-[#0077B6] sm:w-72"
               />
               <div class="flex items-center gap-2 text-xs">
-                <span class="text-[#6B7280]">Divisi:</span>
+                <span class="text-[#6B7280]">Bagian:</span>
                 <select
                   onchange="timKategoriFilter = this.value; renderTimModule(document.getElementById('admin-workspace'));"
                   class="px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-medium focus:outline-none focus:border-[#0077B6]"
                 >
-                  <option value="ALL" ${timKategoriFilter === 'ALL' ? 'selected' : ''}>Semua Divisi (${cmsData.tim.length})</option>
+                  <option value="ALL" ${timKategoriFilter === 'ALL' ? 'selected' : ''}>Semua Bagian (${cmsData.tim.length})</option>
                   <option value="Management" ${timKategoriFilter === 'Management' ? 'selected' : ''}>Management</option>
-                  <option value="Scientific & Innovation Board" ${timKategoriFilter === 'Scientific & Innovation Board' ? 'selected' : ''}>Scientific &amp; Innovation Board</option>
-                  <option value="Key Researchers" ${timKategoriFilter === 'Key Researchers' ? 'selected' : ''}>Key Researchers</option>
-                  <option value="Senior Staff" ${timKategoriFilter === 'Senior Staff' ? 'selected' : ''}>Senior Staff</option>
+                  <option value="Researcher" ${timKategoriFilter === 'Researcher' ? 'selected' : ''}>Researcher</option>
+                  <option value="Staff" ${timKategoriFilter === 'Staff' ? 'selected' : ''}>Staff</option>
+                  <option value="Alumni" ${timKategoriFilter === 'Alumni' ? 'selected' : ''}>Alumni</option>
                 </select>
               </div>
             </div>
@@ -2406,7 +2444,7 @@
         heading.textContent = 'Tambah Anggota Tim / Peneliti';
         const nextNum = cmsData.tim.length + 1;
         document.getElementById('tim-id').value = `TIM-${String(nextNum).padStart(3, '0')}`;
-        document.getElementById('tim-kategori').value = 'Key Researchers';
+        document.getElementById('tim-kategori').value = 'Researcher';
         document.getElementById('tim-urutan').value = nextNum;
         document.getElementById('tim-status').value = 'Active';
         document.getElementById('tim-nama').value = '';
@@ -2425,9 +2463,9 @@
         if (!item) return;
         heading.textContent = `Edit Anggota Tim (${item.id})`;
         document.getElementById('tim-id').value = item.id;
-        document.getElementById('tim-kategori').value = item.kategori || 'Key Researchers';
+        document.getElementById('tim-kategori').value = normalizeTeamCategory(item.kategori, item.status);
         document.getElementById('tim-urutan').value = item.urutan || 1;
-        document.getElementById('tim-status').value = item.status || 'Active';
+        document.getElementById('tim-status').value = item.status === 'Hidden' ? 'Hidden' : 'Active';
         document.getElementById('tim-nama').value = item.nama || '';
         document.getElementById('tim-jabatan-id').value = item.jabatan_id || '';
         document.getElementById('tim-jabatan-en').value = item.jabatan_en || '';
@@ -3339,7 +3377,7 @@
           const payload = res.data;
           if (Array.isArray(payload.berita) && payload.berita.length > 0) cmsData.berita = payload.berita;
           if (Array.isArray(payload.acara) && payload.acara.length > 0) cmsData.acara = payload.acara;
-          if (Array.isArray(payload.tim) && payload.tim.length > 0) cmsData.tim = payload.tim;
+          if (Array.isArray(payload.tim) && payload.tim.length > 0) cmsData.tim = normalizeTimList(payload.tim);
           if (Array.isArray(payload.riset) && payload.riset.length > 0) cmsData.riset = payload.riset;
           if (payload.profil && Object.keys(payload.profil).length > 0) {
             cmsData.profil = Object.assign({}, cmsData.profil, payload.profil);
@@ -3443,22 +3481,34 @@
         `;
       } else if (previewPage === 'tim') {
         const activeTim = cmsData.tim.filter((t) => t.status === 'Active');
+        const sections = ['Management', 'Researcher', 'Staff', 'Alumni'];
+        const sectionsHtml = sections
+          .map((sec) => {
+            const members = activeTim.filter((m) => normalizeTeamCategory(m.kategori, m.status) === sec);
+            if (members.length === 0) return '';
+            return `
+              <div class="pt-4">
+                <h3 class="text-sm font-bold text-[#1F2937] pb-1.5 border-b border-gray-200 mb-3">${escapeHtml(sec)}</h3>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                  ${members
+                    .map(
+                      (m) => `
+                    <div class="text-center">
+                      <img src="${escapeHtml(m.foto || SVG_FALLBACK_AVATAR)}" onerror="this.onerror=null;this.src='${SVG_FALLBACK_AVATAR}'" class="w-full aspect-[4/5] object-cover object-top border border-gray-200 mb-1.5" />
+                      <div class="text-xs font-bold text-[#1F2937]">${escapeHtml(m.nama)}</div>
+                      <div class="text-[10.5px] text-gray-500">${escapeHtml(isId ? m.jabatan_id : m.jabatan_en)}</div>
+                    </div>`
+                    )
+                    .join('')}
+                </div>
+              </div>`;
+          })
+          .join('');
         bodyHtml = `
           <div class="space-y-6">
             <img src="${escapeHtml(p.team_group_photo || SVG_FALLBACK_GROUP)}" onerror="this.onerror=null;this.src='${SVG_FALLBACK_GROUP}'" class="w-full h-56 object-cover border border-gray-200" />
             <p class="text-xs text-gray-700 leading-relaxed">${escapeHtml(isId ? p.team_intro_1_id : p.team_intro_1_en)}</p>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              ${activeTim
-                .map(
-                  (m) => `
-                <div class="text-center">
-                  <img src="${escapeHtml(m.foto || SVG_FALLBACK_AVATAR)}" onerror="this.onerror=null;this.src='${SVG_FALLBACK_AVATAR}'" class="w-full aspect-[4/5] object-cover object-top border border-gray-200 mb-1.5" />
-                  <div class="text-xs font-bold text-[#1F2937]">${escapeHtml(m.nama)}</div>
-                  <div class="text-[10.5px] text-gray-500">${escapeHtml(isId ? m.jabatan_id : m.jabatan_en)}</div>
-                </div>`
-                )
-                .join('')}
-            </div>
+            ${sectionsHtml}
           </div>
         `;
       } else {
