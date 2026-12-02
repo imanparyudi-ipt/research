@@ -2116,14 +2116,14 @@
           <div class="lg:col-span-8 space-y-6">
             <!-- Top Multi-Photo Activity Gallery (Team Page Layout) -->
             <div>
-              <div class="relative w-full overflow-hidden border border-gray-600 bg-gray-900">
+              <div class="relative w-full overflow-hidden border border-gray-400 bg-gray-900">
                 <img
                   src="${escapeHtmlSafe(resolvedActivePhoto.src || SVG_GROUP_FALLBACK)}"
                   referrerpolicy="no-referrer"
                   data-fallbacks="${escapeHtmlSafe(encodeFallbacksAttr(resolvedActivePhoto.fallbacks))}"
                   onerror="handleSmartImageError(this, '${SVG_GROUP_FALLBACK}')"
                   alt="Dokumentasi Proyek Riset"
-                  class="w-full h-[240px] sm:h-[360px] object-cover"
+                  class="w-full h-[340px] sm:h-[460px] object-cover"
                 />
                 ${
                   photos.length > 1
