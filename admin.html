@@ -540,19 +540,25 @@
 
         <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200 flex flex-col sm:flex-row items-start sm:items-center gap-4">
           <div class="flex-1 w-full">
-            <label class="block text-xs font-semibold text-[#1F2937] mb-1">URL Gambar Thumbnail (165px × 105px)</label>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <label class="block text-xs font-semibold text-[#1F2937]">Gambar Thumbnail Berita (165px × 105px)</label>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#0077B6] hover:bg-[#0082C8] text-white text-[11px] font-semibold cursor-pointer transition-colors">
+                <span>Upload Foto dari Perangkat</span>
+                <input type="file" accept="image/*" class="hidden" onchange="handleDirectImageUpload(event, 'berita-gambar', 'berita-img-preview', 'berita-img-status', SVG_FALLBACK_AI)" />
+              </label>
+            </div>
             <input
               type="text"
               id="berita-gambar"
               oninput="updateBeritaImgPreview(this.value)"
-              placeholder="Tempel link Google Drive, GitHub, Unsplash, atau URL gambar langsung..."
+              placeholder="Upload foto di atas, atau tempel link Google Drive / HTTPS..."
               class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white text-xs focus:outline-none focus:border-[#0077B6]"
             />
-            <p class="text-[11px] text-[#6B7280] mt-1">Mendukung link berbagi Google Drive (pastikan akses disetel ke <em>Anyone with the link</em>), GitHub, maupun URL HTTPS.</p>
+            <p class="text-[11px] text-[#6B7280] mt-1">Upload langsung otomatis menyimpan foto ke Google Drive publik Anda, atau tempel link Google Drive (<em>Anyone with the link</em>).</p>
             <div id="berita-img-status" class="text-[11px] font-medium mt-1"></div>
           </div>
           <div class="w-[140px] h-[88px] rounded-lg border border-gray-300 bg-white overflow-hidden shrink-0">
-            <img id="berita-img-preview" src="" alt="Pratinjau Thumbnail" class="w-full h-full object-cover" />
+            <img id="berita-img-preview" src="" referrerpolicy="no-referrer" alt="Pratinjau Thumbnail" class="w-full h-full object-cover" />
           </div>
         </div>
 
@@ -722,19 +728,25 @@
 
         <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200 flex flex-col sm:flex-row items-start sm:items-center gap-4">
           <div class="flex-1 w-full">
-            <label class="block text-xs font-semibold text-[#1F2937] mb-1">URL Gambar Proyek / Kegiatan (Opsional)</label>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <label class="block text-xs font-semibold text-[#1F2937]">Gambar Proyek / Kegiatan (Opsional)</label>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#0077B6] hover:bg-[#0082C8] text-white text-[11px] font-semibold cursor-pointer transition-colors">
+                <span>Upload Foto</span>
+                <input type="file" accept="image/*" class="hidden" onchange="handleDirectImageUpload(event, 'riset-gambar', 'riset-img-preview', 'riset-img-status', SVG_FALLBACK_AI)" />
+              </label>
+            </div>
             <input
               type="text"
               id="riset-gambar"
               oninput="updateRisetImgPreview(this.value)"
-              placeholder="Tempel link Google Drive, GitHub, atau URL gambar langsung..."
+              placeholder="Upload foto di atas, atau tempel link Google Drive / HTTPS..."
               class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white text-xs focus:outline-none focus:border-[#0077B6]"
             />
             <p class="text-[11px] text-[#6B7280] mt-1">Jika diisi, foto akan tampil di samping kartu proyek riset pada halaman publik.</p>
             <div id="riset-img-status" class="text-[11px] font-medium mt-1"></div>
           </div>
           <div class="w-[120px] h-[78px] rounded-lg border border-gray-300 bg-white overflow-hidden shrink-0">
-            <img id="riset-img-preview" src="" alt="Pratinjau Gambar Proyek" class="w-full h-full object-cover" />
+            <img id="riset-img-preview" src="" referrerpolicy="no-referrer" alt="Pratinjau Gambar Proyek" class="w-full h-full object-cover" />
           </div>
         </div>
 
@@ -844,19 +856,25 @@
 
         <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200 flex flex-col sm:flex-row items-start sm:items-center gap-4">
           <div class="flex-1 w-full">
-            <label class="block text-xs font-semibold text-[#1F2937] mb-1">URL Foto Potret Peneliti (Rasio Potret 4:5)</label>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <label class="block text-xs font-semibold text-[#1F2937]">Foto Potret Peneliti (Rasio Potret 4:5)</label>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#0077B6] hover:bg-[#0082C8] text-white text-[11px] font-semibold cursor-pointer transition-colors">
+                <span>Upload Foto Potret</span>
+                <input type="file" accept="image/*" class="hidden" onchange="handleDirectImageUpload(event, 'tim-foto', 'tim-img-preview', 'tim-img-status', SVG_FALLBACK_AVATAR)" />
+              </label>
+            </div>
             <input
               type="text"
               id="tim-foto"
               oninput="updateTimImgPreview(this.value)"
-              placeholder="Tempel link Google Drive, GitHub, atau URL foto langsung..."
+              placeholder="Upload foto di atas, atau tempel link Google Drive / HTTPS..."
               class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white text-xs focus:outline-none focus:border-[#0077B6]"
             />
-            <p class="text-[11px] text-[#6B7280] mt-1">Mendukung link Google Drive (<em>Anyone with the link</em>) atau URL HTTPS. Jika kosong, memakai avatar institusional.</p>
+            <p class="text-[11px] text-[#6B7280] mt-1">Upload langsung otomatis menyimpan foto ke Google Drive publik Anda. Jika kosong, memakai avatar institusional.</p>
             <div id="tim-img-status" class="text-[11px] font-medium mt-1"></div>
           </div>
           <div class="w-[72px] h-[88px] rounded-lg border border-gray-300 bg-white overflow-hidden shrink-0">
-            <img id="tim-img-preview" src="" alt="Pratinjau Foto Potret" class="w-full h-full object-cover object-top" />
+            <img id="tim-img-preview" src="" referrerpolicy="no-referrer" alt="Pratinjau Foto Potret" class="w-full h-full object-cover object-top" />
           </div>
         </div>
 
@@ -927,26 +945,45 @@
        ===================================================================== -->
   <script>
     const DEFAULT_SHEETS_API_URL = "https://script.google.com/macros/s/AKfycbw6i9CuqAMD82O-EPMonVYZ8-C_acvHu13yV7vdhfqbB-phzqcyp8zq3RpA0wSAuhkqyg/exec"; // Opsional: tempel URL /exec Google Apps Script Anda di sini
-    const APP_BUILD_VERSION = "2026.12.02.v6";
+    const APP_BUILD_VERSION = "2026.12.02.v7";
     const STORAGE_DATA_KEY = "ipt_research_cms_data_v1";
     const STORAGE_CONFIG_KEY = "ipt_research_cms_config_v1";
     const STORAGE_AUTH_KEY = "ipt_research_cms_auth_v1";
     const STORAGE_BUILD_KEY = "ipt_research_admin_build_v";
-    const PUBLIC_CACHE_KEY = "ipt_research_public_sheets_cache_v4";
+    const PUBLIC_CACHE_KEY = "ipt_research_public_sheets_cache_v5";
+
+    function extractGoogleDriveFileId(url) {
+      if (!url) return '';
+      const fileMatch = url.match(/\/file\/d\/([a-zA-Z0-9_-]{10,})/);
+      if (fileMatch && fileMatch[1]) return fileMatch[1];
+      const dMatch = url.match(/googleusercontent\.com\/d\/([a-zA-Z0-9_-]{10,})/);
+      if (dMatch && dMatch[1]) return dMatch[1];
+      const idParamMatch = url.match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
+      if (idParamMatch && idParamMatch[1]) return idParamMatch[1];
+      return '';
+    }
 
     function resolveSmartImageUrl(rawUrl) {
       let url = String(rawUrl || '').trim().replace(/^["']+|["']+$/g, '');
-      if (!url) return { src: '', altSrc: '', isDrive: false, isConverted: false };
-      if (url.startsWith('data:')) return { src: url, altSrc: '', isDrive: false, isConverted: false };
+      const formulaMatch = url.match(/^=IMAGE\(\s*["']([^"']+)["']/i);
+      if (formulaMatch && formulaMatch[1]) {
+        url = formulaMatch[1].trim();
+      }
+      if (!url) return { src: '', fallbacks: [], isDrive: false, isConverted: false };
+      if (url.startsWith('data:')) return { src: url, fallbacks: [], isDrive: false, isConverted: false };
 
-      if (/drive\.google\.com|docs\.google\.com/i.test(url)) {
-        const fileMatch = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
-        const idParamMatch = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-        const fileId = (fileMatch && fileMatch[1]) || (idParamMatch && idParamMatch[1]) || '';
+      if (/drive\.google\.com|docs\.google\.com|googleusercontent\.com/i.test(url)) {
+        const fileId = extractGoogleDriveFileId(url);
         if (fileId) {
+          const candidates = [
+            `https://lh3.googleusercontent.com/d/${fileId}=w1200`,
+            `https://drive.google.com/thumbnail?id=${fileId}&sz=w1200`,
+            `https://drive.usercontent.google.com/download?id=${fileId}&export=view`,
+            `https://drive.google.com/uc?export=view&id=${fileId}`,
+          ];
           return {
-            src: `https://drive.google.com/thumbnail?id=${fileId}&sz=w1200`,
-            altSrc: `https://lh3.googleusercontent.com/d/${fileId}=w1200`,
+            src: candidates[0],
+            fallbacks: candidates.slice(1),
             isDrive: true,
             isConverted: true,
           };
@@ -957,7 +994,7 @@
       if (ghMatch) {
         return {
           src: `https://raw.githubusercontent.com/${ghMatch[1]}/${ghMatch[2]}/${ghMatch[3]}`,
-          altSrc: '',
+          fallbacks: [],
           isDrive: false,
           isConverted: true,
         };
@@ -967,7 +1004,7 @@
         const dbUrl = url.includes('dl=0')
           ? url.replace(/dl=0/g, 'raw=1')
           : url + (url.includes('?') ? '&raw=1' : '?raw=1');
-        return { src: dbUrl, altSrc: '', isDrive: false, isConverted: true };
+        return { src: dbUrl, fallbacks: [], isDrive: false, isConverted: true };
       }
 
       if (!/^https?:\/\//i.test(url) && !url.startsWith('/') && !url.startsWith('./') && !url.startsWith('../')) {
@@ -977,30 +1014,39 @@
       if (url.startsWith('http://')) {
         return {
           src: 'https://' + url.slice(7),
-          altSrc: url,
+          fallbacks: [url],
           isDrive: false,
           isConverted: true,
         };
       }
 
-      return { src: url, altSrc: '', isDrive: false, isConverted: false };
+      return { src: url, fallbacks: [], isDrive: false, isConverted: false };
+    }
+
+    function encodeFallbacksAttr(fallbacks) {
+      if (!Array.isArray(fallbacks) || fallbacks.length === 0) return '';
+      return fallbacks.join('|');
     }
 
     function handleSmartImageError(imgEl, fallbackSvg, statusElId = null) {
       if (!imgEl) return;
-      const altSrc = imgEl.getAttribute('data-alt-src');
-      if (altSrc && !imgEl.getAttribute('data-alt-tried')) {
-        imgEl.setAttribute('data-alt-tried', '1');
-        imgEl.src = altSrc;
+      const rawList = imgEl.getAttribute('data-fallbacks') || '';
+      const fallbacks = rawList ? rawList.split('|').filter(Boolean) : [];
+      const nextIdx = Number(imgEl.getAttribute('data-fb-idx') || '0');
+
+      if (nextIdx < fallbacks.length) {
+        imgEl.setAttribute('data-fb-idx', String(nextIdx + 1));
+        imgEl.src = fallbacks[nextIdx];
         return;
       }
+
       imgEl.onerror = null;
       imgEl.src = fallbackSvg;
       if (statusElId) {
         const stEl = document.getElementById(statusElId);
         if (stEl) {
           stEl.className = 'text-[11px] font-semibold text-red-600 mt-1';
-          stEl.textContent = '⚠ Gambar gagal dimuat. Jika memakai Google Drive, pastikan akses berbagi disetel ke "Anyone with the link (Siapa saja yang memiliki link)".';
+          stEl.textContent = '⚠ Gambar gagal dimuat. Jika memakai Google Drive, pastikan akses berbagi disetel ke "Anyone with the link" atau gunakan tombol Upload Foto di atas.';
         }
       }
     }
@@ -1011,26 +1057,28 @@
       if (!img) return;
 
       const trimmed = String(rawUrl || '').trim();
-      img.removeAttribute('data-alt-tried');
+      img.removeAttribute('data-fb-idx');
 
       if (!trimmed || trimmed.startsWith('data:')) {
-        img.removeAttribute('data-alt-src');
+        img.removeAttribute('data-fallbacks');
         img.onerror = null;
         img.onload = null;
         img.src = trimmed.startsWith('data:') ? trimmed : fallbackSvg;
         if (stEl) {
           stEl.className = 'text-[11px] text-gray-500 mt-1';
-          stEl.textContent = 'Menggunakan gambar ilustrasi default (belum ada URL foto khusus).';
+          stEl.textContent = trimmed.startsWith('data:')
+            ? 'Foto lokal terkompresi siap digunakan (hubungkan Google Sheets agar tersimpan permanen di cloud).'
+            : 'Menggunakan gambar ilustrasi default (belum ada URL foto khusus).';
         }
         return;
       }
 
       const resolved = resolveSmartImageUrl(trimmed);
-      img.setAttribute('data-alt-src', resolved.altSrc || '');
+      img.setAttribute('data-fallbacks', encodeFallbacksAttr(resolved.fallbacks));
       if (stEl) {
         stEl.className = 'text-[11px] text-[#0077B6] mt-1';
         stEl.textContent = resolved.isDrive
-          ? 'Memuat & mengonversi link Google Drive...'
+          ? 'Memuat & mengonversi link Google Drive (Incognito-safe)...'
           : 'Memeriksa tampilan gambar...';
       }
 
@@ -1038,7 +1086,7 @@
         if (stEl) {
           stEl.className = 'text-[11px] font-semibold text-emerald-700 mt-1';
           stEl.textContent = resolved.isDrive
-            ? '✓ Foto Google Drive berhasil dimuat & siap tampil di website!'
+            ? '✓ Foto Google Drive berhasil dimuat & siap tampil di Incognito maupun browser normal!'
             : '✓ Gambar berhasil dimuat & siap tampil di website!';
         }
       };
@@ -1046,6 +1094,101 @@
         handleSmartImageError(this, fallbackSvg, statusId);
       };
       img.src = resolved.src;
+    }
+
+    function compressImageFileToBase64(file, maxDim = 1100, quality = 0.84) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            resolve(dataUrl);
+          };
+          img.onerror = () => reject(new Error('File gambar tidak dapat dibaca.'));
+          img.src = ev.target.result;
+        };
+        reader.onerror = () => reject(new Error('Gagal membaca file dari perangkat.'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleDirectImageUpload(event, inputId, previewImgId, statusId, fallbackSvg) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const stEl = document.getElementById(statusId);
+      const urlInput = document.getElementById(inputId);
+
+      try {
+        if (stEl) {
+          stEl.className = 'text-[11px] text-[#0077B6] font-medium mt-1';
+          stEl.textContent = 'Mengompresi & memproses foto...';
+        }
+        const compressedDataUrl = await compressImageFileToBase64(file, 1100, 0.84);
+        bindLivePreviewImage(previewImgId, null, compressedDataUrl, fallbackSvg);
+
+        if (SheetsAPI.hasEndpoint()) {
+          if (stEl) {
+            stEl.className = 'text-[11px] text-[#0077B6] font-medium mt-1';
+            stEl.textContent = 'Mengunggah foto ke folder publik Google Drive (IPT_Research_Media)...';
+          }
+          const base64Body = compressedDataUrl.split(',')[1];
+          const uploadRes = await SheetsAPI.mutate('MEDIA', 'uploadImage', {
+            fileName: `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`,
+            mimeType: 'image/jpeg',
+            base64Data: base64Body,
+          });
+          if (uploadRes.ok && uploadRes.response && uploadRes.response.imageUrl) {
+            urlInput.value = uploadRes.response.imageUrl;
+            bindLivePreviewImage(previewImgId, statusId, uploadRes.response.imageUrl, fallbackSvg);
+            showToast('Foto berhasil diunggah ke Google Drive & siap tampil di semua browser!', 'success');
+            return;
+          }
+          throw new Error((uploadRes && uploadRes.error) || 'Apps Script belum mendukung uploadImage (perbarui ke Code.gs v3.1).');
+        } else {
+          urlInput.value = compressedDataUrl;
+          if (stEl) {
+            stEl.className = 'text-[11px] text-amber-700 font-medium mt-1';
+            stEl.textContent = 'Foto tersimpan di browser lokal. Hubungkan Google Sheets (Code.gs v3.1) agar foto otomatis terunggah ke Google Drive.';
+          }
+        }
+      } catch (err) {
+        if (stEl) {
+          stEl.className = 'text-[11px] text-red-600 font-semibold mt-1';
+          stEl.textContent = `Gagal mengunggah foto: ${err.message}`;
+        }
+        showToast(`Upload foto gagal: ${err.message}`, 'warn');
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    function nextEntityId(list, prefix) {
+      let maxNum = 0;
+      (Array.isArray(list) ? list : []).forEach((item) => {
+        const m = String(item.id || '').match(/(\d+)$/);
+        if (m) {
+          const n = parseInt(m[1], 10);
+          if (n > maxNum) maxNum = n;
+        }
+      });
+      return `${prefix}-${String(maxNum + 1).padStart(3, '0')}`;
     }
 
     const SVG_FALLBACK_CLOCK =
@@ -1984,7 +2127,8 @@
                 <div class="w-20 h-13 rounded-md overflow-hidden border border-gray-200 bg-gray-100">
                   <img
                     src="${escapeHtml(resolvedThumb.src || SVG_FALLBACK_AI)}"
-                    data-alt-src="${escapeHtml(resolvedThumb.altSrc)}"
+                    referrerpolicy="no-referrer"
+                    data-fallbacks="${escapeHtml(encodeFallbacksAttr(resolvedThumb.fallbacks))}"
                     onerror="handleSmartImageError(this, '${SVG_FALLBACK_AI}')"
                     alt=""
                     class="w-full h-full object-cover"
@@ -2100,8 +2244,7 @@
 
       if (mode === 'create') {
         heading.textContent = 'Tambah Berita Terkini';
-        const nextNum = cmsData.berita.length + 1;
-        document.getElementById('berita-id').value = `BRT-${String(nextNum).padStart(3, '0')}`;
+        document.getElementById('berita-id').value = nextEntityId(cmsData.berita, 'BRT');
         document.getElementById('berita-status').value = 'Published';
         document.getElementById('berita-tanggal').value = new Date().toString().split(' (')[0] + ' (Waktu Indonesia Barat)';
         document.getElementById('berita-judul-id').value = '';
@@ -2292,8 +2435,7 @@
 
       if (mode === 'create') {
         heading.textContent = 'Tambah Acara Mendatang @ IPT';
-        const nextNum = cmsData.acara.length + 1;
-        document.getElementById('acara-id').value = `ACR-${String(nextNum).padStart(3, '0')}`;
+        document.getElementById('acara-id').value = nextEntityId(cmsData.acara, 'ACR');
         document.getElementById('acara-status').value = 'Upcoming';
         document.getElementById('acara-judul-id').value = '';
         document.getElementById('acara-judul-en').value = '';
@@ -2395,7 +2537,8 @@
                 <div class="w-12 h-14 rounded-lg overflow-hidden border border-gray-200 bg-gray-100">
                   <img
                     src="${escapeHtml(resolvedAvatar.src || SVG_FALLBACK_AVATAR)}"
-                    data-alt-src="${escapeHtml(resolvedAvatar.altSrc)}"
+                    referrerpolicy="no-referrer"
+                    data-fallbacks="${escapeHtml(encodeFallbacksAttr(resolvedAvatar.fallbacks))}"
                     onerror="handleSmartImageError(this, '${SVG_FALLBACK_AVATAR}')"
                     alt="${escapeHtml(m.nama)}"
                     class="w-full h-full object-cover object-top"
@@ -2569,10 +2712,9 @@
 
       if (mode === 'create') {
         heading.textContent = 'Tambah Anggota Tim / Peneliti';
-        const nextNum = cmsData.tim.length + 1;
-        document.getElementById('tim-id').value = `TIM-${String(nextNum).padStart(3, '0')}`;
+        document.getElementById('tim-id').value = nextEntityId(cmsData.tim, 'TIM');
         document.getElementById('tim-kategori').value = 'Researcher';
-        document.getElementById('tim-urutan').value = nextNum;
+        document.getElementById('tim-urutan').value = cmsData.tim.length + 1;
         document.getElementById('tim-status').value = 'Active';
         document.getElementById('tim-nama').value = '';
         document.getElementById('tim-jabatan-id').value = '';
@@ -3014,8 +3156,7 @@
 
       if (mode === 'create') {
         heading.textContent = 'Tambah Item Riset / Layanan';
-        const nextNum = cmsData.riset.length + 1;
-        document.getElementById('riset-id').value = `RST-${String(nextNum).padStart(3, '0')}`;
+        document.getElementById('riset-id').value = nextEntityId(cmsData.riset, 'RST');
         document.getElementById('riset-kategori').value = 'Riset - Proyek Riset';
         document.getElementById('riset-status').value = 'Active';
         document.getElementById('riset-judul-id').value = '';
@@ -3307,11 +3448,11 @@
           <div class="bg-white rounded-xl border border-gray-200 shadow-2xs overflow-hidden">
             <div class="p-5 border-b border-gray-200 flex items-center justify-between gap-3">
               <div>
-                <h3 class="text-sm font-bold text-[#1F2937]">Kode Backend Google Apps Script (Code.gs v3.0)</h3>
-                <p class="text-xs text-[#6B7280] mt-0.5">Mendukung pengiriman form-urlencoded &amp; JSON serta ID Spreadsheet otomatis agar 100% bebas error redirect/CORS.</p>
+                <h3 class="text-sm font-bold text-[#1F2937]">Kode Backend Google Apps Script (Code.gs v3.1)</h3>
+                <p class="text-xs text-[#6B7280] mt-0.5">Mendukung upload foto otomatis ke Google Drive publik, pembacaan rumus =IMAGE(), serta sinkronisasi lintas browser.</p>
               </div>
               <button type="button" onclick="copyAppsScriptCode()" class="px-3.5 py-1.5 rounded-lg bg-[#0077B6] hover:bg-[#0082C8] text-white text-xs font-semibold shrink-0">
-                Salin Code.gs v3.0
+                Salin Code.gs v3.1
               </button>
             </div>
             <div class="p-4 bg-slate-900 text-slate-100 overflow-x-auto custom-scroll max-h-80">
@@ -3675,12 +3816,14 @@
     // -------------------------------------------------------------------------
     // 12. READY-TO-DEPLOY GOOGLE APPS SCRIPT BACKEND CODE (Code.gs v3.0)
     // -------------------------------------------------------------------------
+    // 12. READY-TO-DEPLOY GOOGLE APPS SCRIPT BACKEND CODE (Code.gs v3.1)
+    // -------------------------------------------------------------------------
     const GOOGLE_APPS_SCRIPT_CODE = `/**
- * IPT Research (imanparyudi.com/research) — Google Spreadsheets Backend API v3.0
+ * IPT Research (imanparyudi.com/research) — Google Spreadsheets Backend API v3.1
  * 1. Buka Google Spreadsheet Anda -> Extensions -> Apps Script.
  * 2. Hapus semua isi Code.gs lama, tempel kode ini, lalu simpan (Ctrl+S).
  * 3. Klik Deploy -> Manage deployments -> ikon Pensil -> Version: New version -> Deploy.
- *    (Atau Deploy -> New deployment -> Web app -> Execute as: Me -> Who has access: Anyone).
+ *    (Saat diminta otorisasi DriveApp / SpreadsheetApp, klik Review Permissions -> Allow).
  */
 const DEFAULT_SPREADSHEET_ID = ''; // Opsional: isi ID Spreadsheet jika script berdiri sendiri
 
@@ -3721,7 +3864,7 @@ function doGet(e) {
 
     var payload = {
       status: 'ok',
-      version: '3.0',
+      version: '3.1',
       spreadsheetName: ss.getName(),
       timestamp: new Date().toISOString(),
       berita: readSheetObjects(ss, 'Berita'),
@@ -3753,22 +3896,27 @@ function doPost(e) {
     }
 
     var req = JSON.parse(rawBody);
-    var ss = getTargetSpreadsheet(req.spreadsheetId || '');
-    ensureSheetsExist(ss);
-
     var sheetName = req.sheet;
     var operation = req.operation;
     var data = req.payload || {};
+
+    if (operation === 'uploadImage') {
+      var uploadedUrl = saveBase64ImageToPublicDrive(data.fileName, data.mimeType, data.base64Data);
+      return jsonResponse({ status: 'ok', operation: 'uploadImage', imageUrl: uploadedUrl });
+    }
+
+    var ss = getTargetSpreadsheet(req.spreadsheetId || '');
+    ensureSheetsExist(ss);
 
     if (operation === 'pingWrite') {
       return jsonResponse({ status: 'ok', operation: 'pingWrite', spreadsheetName: ss.getName() });
     }
 
     if (operation === 'syncAll') {
-      overwriteSheet(ss, 'Berita', data.berita || []);
+      overwriteSheet(ss, 'Berita', (data.berita || []).map(normalizeMediaFields));
       overwriteSheet(ss, 'Acara', data.acara || []);
-      overwriteSheet(ss, 'Tim', data.tim || []);
-      overwriteSheet(ss, 'Riset', data.riset || []);
+      overwriteSheet(ss, 'Tim', (data.tim || []).map(normalizeMediaFields));
+      overwriteSheet(ss, 'Riset', (data.riset || []).map(normalizeMediaFields));
       if (data.profil) saveProfileObject(ss, data.profil);
       SpreadsheetApp.flush();
       return jsonResponse({ status: 'ok', operation: 'syncAll', spreadsheetName: ss.getName() });
@@ -3779,6 +3927,8 @@ function doPost(e) {
       SpreadsheetApp.flush();
       return jsonResponse({ status: 'ok', sheet: 'Profil_Web', spreadsheetName: ss.getName() });
     }
+
+    data = normalizeMediaFields(data);
 
     var sheet = getSheetCaseInsensitive(ss, sheetName);
     var defaultHeaders = SHEET_HEADERS[sheetName];
@@ -3828,6 +3978,41 @@ function doPost(e) {
   }
 }
 
+function saveBase64ImageToPublicDrive(fileName, mimeType, base64Data) {
+  if (!base64Data) throw new Error('Data gambar kosong.');
+  var folderName = 'IPT_Research_Media';
+  var folders = DriveApp.getFoldersByName(folderName);
+  var folder = folders.hasNext() ? folders.next() : DriveApp.createFolder(folderName);
+  folder.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+
+  var bytes = Utilities.base64Decode(base64Data);
+  var blob = Utilities.newBlob(bytes, mimeType || 'image/jpeg', fileName || ('ipt_media_' + Date.now() + '.jpg'));
+  var file = folder.createFile(blob);
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  var fileId = file.getId();
+  return 'https://lh3.googleusercontent.com/d/' + fileId + '=w1200';
+}
+
+function normalizeMediaFields(obj) {
+  if (!obj || typeof obj !== 'object') return obj;
+  var copy = Object.assign({}, obj);
+  ['gambar', 'foto'].forEach(function(field) {
+    if (copy[field]) {
+      var raw = String(copy[field]).trim();
+      var m = raw.match(/\/file\/d\/([a-zA-Z0-9_-]{10,})/) ||
+              raw.match(/googleusercontent\.com\/d\/([a-zA-Z0-9_-]{10,})/) ||
+              raw.match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
+      if (m && m[1]) {
+        try {
+          DriveApp.getFileById(m[1]).setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+        } catch (e) {}
+        copy[field] = 'https://lh3.googleusercontent.com/d/' + m[1] + '=w1200';
+      }
+    }
+  });
+  return copy;
+}
+
 function syncSheetHeaders(sheet, requiredHeaders) {
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(requiredHeaders);
@@ -3874,13 +4059,22 @@ function ensureSheetsExist(ss) {
 function readSheetObjects(ss, sheetName) {
   var sh = getSheetCaseInsensitive(ss, sheetName);
   if (!sh) return [];
-  var rows = sh.getDataRange().getDisplayValues();
+  var range = sh.getDataRange();
+  var rows = range.getDisplayValues();
+  var formulas = range.getFormulas();
   if (rows.length <= 1) return [];
-  var headers = rows[0].map(function(h) { return String(h).trim(); });
-  return rows.slice(1).map(function(r) {
+  var headers = rows[0].map(function(h) { return String(h).trim().toLowerCase(); });
+  return rows.slice(1).map(function(r, rIdx) {
     var obj = {};
     headers.forEach(function(h, idx) {
-      if (h) obj[h] = r[idx];
+      if (!h) return;
+      var val = r[idx];
+      var f = formulas[rIdx + 1] ? formulas[rIdx + 1][idx] : '';
+      if (!val && f && /^=IMAGE\(/i.test(f)) {
+        var fm = f.match(/^=IMAGE\(\s*["']([^"']+)["']/i);
+        if (fm && fm[1]) val = fm[1];
+      }
+      obj[h] = val;
     });
     return obj;
   });
