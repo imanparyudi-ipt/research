@@ -39,6 +39,10 @@
   </script>
 
   <style>
+    html {
+      scroll-padding-top: 84px;
+    }
+
     body {
       font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
       background-color: #FFFFFF;
@@ -418,7 +422,7 @@
       <div class="p-6 overflow-y-auto space-y-4">
         <h2 id="modal-article-title" class="text-lg sm:text-xl font-bold text-[#0077B6] leading-snug"></h2>
         <div class="w-full h-56 sm:h-64 rounded-lg overflow-hidden border border-gray-200 bg-gray-100">
-          <img id="modal-article-img" src="" alt="" class="w-full h-full object-cover" />
+          <img id="modal-article-img" src="" referrerpolicy="no-referrer" alt="" class="w-full h-full object-cover" />
         </div>
         <div id="modal-article-body" class="space-y-3 text-sm text-[#374151] leading-relaxed"></div>
       </div>
@@ -459,7 +463,7 @@
         <div class="text-xs text-[#6B7280]">
           <span id="modal-prog-coord"></span> • <span id="modal-prog-year"></span>
         </div>
-        <img id="modal-prog-img" src="" alt="" class="hidden w-full h-48 object-cover rounded-lg border border-gray-200" />
+        <img id="modal-prog-img" src="" referrerpolicy="no-referrer" alt="" class="hidden w-full h-48 object-cover rounded-lg border border-gray-200" />
         <p id="modal-prog-desc" class="text-sm text-[#374151] leading-relaxed pt-2 border-t border-gray-100"></p>
         <div id="modal-prog-link-wrap" class="pt-2 text-xs text-[#0077B6] font-medium"></div>
       </div>
@@ -488,27 +492,48 @@
        ===================================================================== -->
   <script>
     const DEFAULT_SHEETS_API_URL = "https://script.google.com/macros/s/AKfycbw6i9CuqAMD82O-EPMonVYZ8-C_acvHu13yV7vdhfqbB-phzqcyp8zq3RpA0wSAuhkqyg/exec"; // <-- TEMPEL URL /exec GOOGLE APPS SCRIPT ANDA DI SINI
-    const APP_BUILD_VERSION = "2026.12.02.v6";
+    const APP_BUILD_VERSION = "2026.12.02.v7";
     const PUBLIC_BUILD_KEY = "ipt_research_public_build_v";
-    const PUBLIC_CACHE_KEY = "ipt_research_public_sheets_cache_v4";
+    const PUBLIC_CACHE_KEY = "ipt_research_public_sheets_cache_v5";
     const CMS_DATA_KEY = "ipt_research_cms_data_v1";
     const CMS_CONFIG_KEY = "ipt_research_cms_config_v1";
 
-    // Smart Image URL Resolver (Mendukung Google Drive share link, GitHub blob, Dropbox, & HTTPS langsung)
+    // Smart Image URL Resolver (Incognito-Safe Google Drive, GitHub, Dropbox & HTTPS)
+    function extractGoogleDriveFileId(url) {
+      if (!url) return '';
+      const fileMatch = url.match(/\/file\/d\/([a-zA-Z0-9_-]{10,})/);
+      if (fileMatch && fileMatch[1]) return fileMatch[1];
+      const dMatch = url.match(/googleusercontent\.com\/d\/([a-zA-Z0-9_-]{10,})/);
+      if (dMatch && dMatch[1]) return dMatch[1];
+      const idParamMatch = url.match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
+      if (idParamMatch && idParamMatch[1]) return idParamMatch[1];
+      return '';
+    }
+
     function resolveSmartImageUrl(rawUrl) {
       let url = String(rawUrl || '').trim().replace(/^["']+|["']+$/g, '');
-      if (!url) return { src: '', altSrc: '' };
-      if (url.startsWith('data:')) return { src: url, altSrc: '' };
+      // Ekstrak URL jika sel Google Sheets memakai rumus =IMAGE("https://...")
+      const formulaMatch = url.match(/^=IMAGE\(\s*["']([^"']+)["']/i);
+      if (formulaMatch && formulaMatch[1]) {
+        url = formulaMatch[1].trim();
+      }
 
-      // 1. Konversi otomatis semua format link Google Drive (/file/d/ID/view, open?id=ID, uc?id=ID)
-      if (/drive\.google\.com|docs\.google\.com/i.test(url)) {
-        const fileMatch = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
-        const idParamMatch = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-        const fileId = (fileMatch && fileMatch[1]) || (idParamMatch && idParamMatch[1]) || '';
+      if (!url) return { src: '', fallbacks: [] };
+      if (url.startsWith('data:')) return { src: url, fallbacks: [] };
+
+      // 1. Konversi otomatis semua format link Google Drive / GoogleUserContent (Incognito-safe)
+      if (/drive\.google\.com|docs\.google\.com|googleusercontent\.com/i.test(url)) {
+        const fileId = extractGoogleDriveFileId(url);
         if (fileId) {
+          const candidates = [
+            `https://lh3.googleusercontent.com/d/${fileId}=w1200`,
+            `https://drive.google.com/thumbnail?id=${fileId}&sz=w1200`,
+            `https://drive.usercontent.google.com/download?id=${fileId}&export=view`,
+            `https://drive.google.com/uc?export=view&id=${fileId}`,
+          ];
           return {
-            src: `https://drive.google.com/thumbnail?id=${fileId}&sz=w1200`,
-            altSrc: `https://lh3.googleusercontent.com/d/${fileId}=w1200`,
+            src: candidates[0],
+            fallbacks: candidates.slice(1),
           };
         }
       }
@@ -518,7 +543,7 @@
       if (ghMatch) {
         return {
           src: `https://raw.githubusercontent.com/${ghMatch[1]}/${ghMatch[2]}/${ghMatch[3]}`,
-          altSrc: '',
+          fallbacks: [],
         };
       }
 
@@ -527,7 +552,7 @@
         const dbUrl = url.includes('dl=0')
           ? url.replace(/dl=0/g, 'raw=1')
           : url + (url.includes('?') ? '&raw=1' : '?raw=1');
-        return { src: dbUrl, altSrc: '' };
+        return { src: dbUrl, fallbacks: [] };
       }
 
       // 4. Tambahkan https:// jika ditulis tanpa protokol
@@ -539,21 +564,30 @@
       if (url.startsWith('http://')) {
         return {
           src: 'https://' + url.slice(7),
-          altSrc: url,
+          fallbacks: [url],
         };
       }
 
-      return { src: url, altSrc: '' };
+      return { src: url, fallbacks: [] };
+    }
+
+    function encodeFallbacksAttr(fallbacks) {
+      if (!Array.isArray(fallbacks) || fallbacks.length === 0) return '';
+      return fallbacks.join('|');
     }
 
     function handleSmartImageError(imgEl, fallbackSvg) {
       if (!imgEl) return;
-      const altSrc = imgEl.getAttribute('data-alt-src');
-      if (altSrc && !imgEl.getAttribute('data-alt-tried')) {
-        imgEl.setAttribute('data-alt-tried', '1');
-        imgEl.src = altSrc;
+      const rawList = imgEl.getAttribute('data-fallbacks') || '';
+      const fallbacks = rawList ? rawList.split('|').filter(Boolean) : [];
+      const nextIdx = Number(imgEl.getAttribute('data-fb-idx') || '0');
+
+      if (nextIdx < fallbacks.length) {
+        imgEl.setAttribute('data-fb-idx', String(nextIdx + 1));
+        imgEl.src = fallbacks[nextIdx];
         return;
       }
+
       imgEl.onerror = null;
       if (fallbackSvg) {
         imgEl.src = fallbackSvg;
@@ -1140,16 +1174,18 @@
         .filter((r) => !r.status || !['draft', 'hidden'].includes(String(r.status).toLowerCase()))
         .map((r, idx) => {
           const rawImg = r.gambar || r.foto || r.image || r.thumbnail || r.url_gambar || '';
+          const judulId = r.judul_id || r.judul || 'Berita IPT Research';
+          const fallbackDefault = idx === 0 && !String(rawImg).trim() ? SVG_CLOCK_FALLBACK : SVG_AI_FALLBACK;
           return {
             id: r.id || `BRT-${idx + 1}`,
             tanggal: r.tanggal || '',
-            judul_id: r.judul_id || r.judul || 'Berita IPT Research',
-            judul_en: r.judul_en || r.judul_id || r.judul || 'IPT Research News',
+            judul_id: judulId,
+            judul_en: r.judul_en || judulId,
             excerpt_id: r.excerpt_id || r.ringkasan || '',
             excerpt_en: r.excerpt_en || r.excerpt_id || r.ringkasan || '',
             konten_id: r.konten_id || r.excerpt_id || '',
             konten_en: r.konten_en || r.konten_id || r.excerpt_en || '',
-            gambar: String(rawImg).trim() || SVG_AI_FALLBACK,
+            gambar: String(rawImg).trim() || fallbackDefault,
           };
         });
     }
@@ -1310,7 +1346,9 @@
       const cfg = getSheetsEndpointConfig();
       const indicator = document.getElementById('sheets-sync-indicator');
       if (!cfg.apiUrl || !cfg.apiUrl.startsWith('https://script.google.com/')) {
-        if (indicator) indicator.textContent = 'Dihubungkan dengan Google Sheets System.';
+        if (indicator) {
+          indicator.textContent = 'Mode Default Lokal (Tempel URL /exec pada index.html agar sinkron di semua browser).';
+        }
         return;
       }
 
@@ -1332,13 +1370,13 @@
             localStorage.setItem(PUBLIC_CACHE_KEY, JSON.stringify(data));
           } catch (e) {}
           if (indicator) {
-            indicator.textContent = `Tersinkronisasi dengan Google Sheets (${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} WIB).`;
+            indicator.textContent = `Database Google Sheets Live (${newsData.length} Berita • ${eventsData.length} Acara • ${teamData.length} Tim).`;
           }
           renderRouteView();
         }
       } catch (err) {
         if (!silent && indicator) {
-          indicator.textContent = 'Menampilkan data cache lokal (Google Sheets offline).';
+          indicator.textContent = 'Menampilkan cache lokal (Koneksi Google Sheets terganggu).';
         }
       }
     }
@@ -1745,7 +1783,8 @@
               <a href="#article-${escapeHtmlSafe(item.id)}" onclick="openArticleModal('${escapeHtmlSafe(item.id)}'); return false;" class="w-full sm:w-[165px] h-[105px] shrink-0 overflow-hidden border border-gray-200 bg-gray-50 block">
                 <img
                   src="${escapeHtmlSafe(resolvedImg.src || SVG_AI_FALLBACK)}"
-                  data-alt-src="${escapeHtmlSafe(resolvedImg.altSrc)}"
+                  referrerpolicy="no-referrer"
+                  data-fallbacks="${escapeHtmlSafe(encodeFallbacksAttr(resolvedImg.fallbacks))}"
                   onerror="handleSmartImageError(this, '${SVG_AI_FALLBACK}')"
                   alt="${escapeHtmlSafe(isId ? item.judul_id : item.judul_en)}"
                   class="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
@@ -1788,7 +1827,8 @@
                   <div class="w-full aspect-[4/5] bg-gray-100 border border-gray-200 overflow-hidden mb-2.5">
                     <img
                       src="${escapeHtmlSafe(resolvedFoto.src || SVG_AVATAR_FALLBACK)}"
-                      data-alt-src="${escapeHtmlSafe(resolvedFoto.altSrc)}"
+                      referrerpolicy="no-referrer"
+                      data-fallbacks="${escapeHtmlSafe(encodeFallbacksAttr(resolvedFoto.fallbacks))}"
                       onerror="handleSmartImageError(this, '${SVG_AVATAR_FALLBACK}')"
                       alt="${escapeHtmlSafe(m.nama)}"
                       class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
@@ -1826,7 +1866,8 @@
             <div class="w-full overflow-hidden border border-gray-200 bg-gray-100">
               <img
                 src="${escapeHtmlSafe(resolvedGroup.src || SVG_GROUP_FALLBACK)}"
-                data-alt-src="${escapeHtmlSafe(resolvedGroup.altSrc)}"
+                referrerpolicy="no-referrer"
+                data-fallbacks="${escapeHtmlSafe(encodeFallbacksAttr(resolvedGroup.fallbacks))}"
                 onerror="handleSmartImageError(this, '${SVG_GROUP_FALLBACK}')"
                 alt="Iman Paryudi Team"
                 class="w-full max-h-[360px] object-cover"
@@ -1892,7 +1933,8 @@
               <div class="w-48 sm:w-56 aspect-[4/5] bg-gray-100 border border-gray-200 overflow-hidden shrink-0">
                 <img
                   src="${escapeHtmlSafe(resolvedFoto.src || SVG_AVATAR_FALLBACK)}"
-                  data-alt-src="${escapeHtmlSafe(resolvedFoto.altSrc)}"
+                  referrerpolicy="no-referrer"
+                  data-fallbacks="${escapeHtmlSafe(encodeFallbacksAttr(resolvedFoto.fallbacks))}"
                   onerror="handleSmartImageError(this, '${SVG_AVATAR_FALLBACK}')"
                   alt="${escapeHtmlSafe(member.nama)}"
                   class="w-full h-full object-cover object-top"
@@ -2020,7 +2062,8 @@
                     >
                       <img
                         src="${escapeHtmlSafe(resolvedThumb.src || SVG_GROUP_FALLBACK)}"
-                        data-alt-src="${escapeHtmlSafe(resolvedThumb.altSrc)}"
+                        referrerpolicy="no-referrer"
+                        data-fallbacks="${escapeHtmlSafe(encodeFallbacksAttr(resolvedThumb.fallbacks))}"
                         onerror="handleSmartImageError(this, '${SVG_GROUP_FALLBACK}')"
                         alt=""
                         class="w-full h-full object-cover"
@@ -2058,7 +2101,7 @@
                     </div>
                     ${
                       resolvedProjImg.src
-                        ? `<img src="${escapeHtmlSafe(resolvedProjImg.src)}" data-alt-src="${escapeHtmlSafe(resolvedProjImg.altSrc)}" onerror="handleSmartImageError(this, '')" alt="" class="w-full sm:w-40 h-26 object-cover border border-gray-200 shrink-0" />`
+                        ? `<img src="${escapeHtmlSafe(resolvedProjImg.src)}" referrerpolicy="no-referrer" data-fallbacks="${escapeHtmlSafe(encodeFallbacksAttr(resolvedProjImg.fallbacks))}" onerror="handleSmartImageError(this, '')" alt="" class="w-full sm:w-40 h-26 object-cover border border-gray-200 shrink-0" />`
                         : ''
                     }
                   </article>
@@ -2073,10 +2116,11 @@
           <div class="lg:col-span-8 space-y-6">
             <!-- Top Multi-Photo Activity Gallery (Team Page Layout) -->
             <div>
-              <div class="relative w-full overflow-hidden border border-gray-600 bg-gray-900">
+              <div class="relative w-full overflow-hidden border border-gray-200 bg-gray-900">
                 <img
                   src="${escapeHtmlSafe(resolvedActivePhoto.src || SVG_GROUP_FALLBACK)}"
-                  data-alt-src="${escapeHtmlSafe(resolvedActivePhoto.altSrc)}"
+                  referrerpolicy="no-referrer"
+                  data-fallbacks="${escapeHtmlSafe(encodeFallbacksAttr(resolvedActivePhoto.fallbacks))}"
                   onerror="handleSmartImageError(this, '${SVG_GROUP_FALLBACK}')"
                   alt="Dokumentasi Proyek Riset"
                   class="w-full h-[240px] sm:h-[360px] object-cover"
@@ -2135,7 +2179,8 @@
                 <div class="w-full h-40 overflow-hidden border border-gray-200 bg-gray-100">
                   <img
                     src="${escapeHtmlSafe(resolvedGrpImg.src || SVG_GROUP_FALLBACK)}"
-                    data-alt-src="${escapeHtmlSafe(resolvedGrpImg.altSrc)}"
+                    referrerpolicy="no-referrer"
+                    data-fallbacks="${escapeHtmlSafe(encodeFallbacksAttr(resolvedGrpImg.fallbacks))}"
                     onerror="handleSmartImageError(this, '${SVG_GROUP_FALLBACK}')"
                     alt=""
                     class="w-full h-full object-cover"
@@ -2552,8 +2597,8 @@
       document.getElementById('modal-article-title').textContent = isId ? item.judul_id : item.judul_en;
       const img = document.getElementById('modal-article-img');
       const resolved = resolveSmartImageUrl(item.gambar || SVG_AI_FALLBACK);
-      img.removeAttribute('data-alt-tried');
-      img.setAttribute('data-alt-src', resolved.altSrc || '');
+      img.removeAttribute('data-fb-idx');
+      img.setAttribute('data-fallbacks', encodeFallbacksAttr(resolved.fallbacks));
       img.onerror = function () {
         handleSmartImageError(this, SVG_AI_FALLBACK);
       };
@@ -2594,8 +2639,8 @@
       const img = document.getElementById('modal-prog-img');
       const resolvedProg = resolveSmartImageUrl(item.gambar);
       if (resolvedProg.src) {
-        img.removeAttribute('data-alt-tried');
-        img.setAttribute('data-alt-src', resolvedProg.altSrc || '');
+        img.removeAttribute('data-fb-idx');
+        img.setAttribute('data-fallbacks', encodeFallbacksAttr(resolvedProg.fallbacks));
         img.onerror = function () {
           handleSmartImageError(this, '');
         };
@@ -2638,6 +2683,12 @@
       if (e.key === CMS_DATA_KEY || e.key === PUBLIC_CACHE_KEY) {
         hydrateFromLocalStorage();
         renderRouteView();
+      }
+    });
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') {
+        syncGoogleSheetsData(true);
       }
     });
 
