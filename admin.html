@@ -445,6 +445,7 @@
               <li>• Sheet: Acara</li>
               <li>• Sheet: Tim</li>
               <li>• Sheet: Riset</li>
+              <li>• Sheet: Galeri_Proyek</li>
               <li>• Sheet: Profil_Web</li>
             </ul>
           </div>
@@ -945,12 +946,12 @@
        ===================================================================== -->
   <script>
     const DEFAULT_SHEETS_API_URL = "https://script.google.com/macros/s/AKfycbw6i9CuqAMD82O-EPMonVYZ8-C_acvHu13yV7vdhfqbB-phzqcyp8zq3RpA0wSAuhkqyg/exec"; // Opsional: tempel URL /exec Google Apps Script Anda di sini
-    const APP_BUILD_VERSION = "2026.12.02.v9";
+    const APP_BUILD_VERSION = "2026.12.02.v10";
     const STORAGE_DATA_KEY = "ipt_research_cms_data_v1";
     const STORAGE_CONFIG_KEY = "ipt_research_cms_config_v1";
     const STORAGE_AUTH_KEY = "ipt_research_cms_auth_v1";
     const STORAGE_BUILD_KEY = "ipt_research_admin_build_v";
-    const PUBLIC_CACHE_KEY = "ipt_research_public_sheets_cache_v6";
+    const PUBLIC_CACHE_KEY = "ipt_research_public_sheets_cache_v7";
 
     const TEAM_CATEGORIES = ['Management', 'Researcher', 'Staff', 'Alumni'];
 
@@ -1411,6 +1412,7 @@
           status: 'Active',
         },
       ],
+      galeri_proyek: [],
       profil: {
         hero_title_id: 'IPT Research adalah pusat penelitian untuk aplikasi AI dan Data Science',
         hero_title_en: 'IPT Research is a research center for AI and Data Science applications',
@@ -1521,6 +1523,7 @@
           acara: cmsData.acara,
           tim: cmsData.tim,
           riset: cmsData.riset,
+          galeri_proyek: cmsData.galeri_proyek,
           profil: cmsData.profil,
           syncedAt: new Date().toISOString(),
         }));
@@ -1560,7 +1563,23 @@
               }));
             }
             if (Array.isArray(parsedData.riset)) cmsData.riset = parsedData.riset;
+            if (Array.isArray(parsedData.galeri_proyek)) cmsData.galeri_proyek = parsedData.galeri_proyek;
             if (parsedData.profil) cmsData.profil = Object.assign({}, cmsData.profil, parsedData.profil);
+
+            // Migrasi otomatis foto lama dari profil.project_gallery_photos ke tab Galeri_Proyek (1 baris per foto)
+            if ((!Array.isArray(cmsData.galeri_proyek) || cmsData.galeri_proyek.length === 0) &&
+                cmsData.profil && Array.isArray(cmsData.profil.project_gallery_photos)) {
+              const legacyPhotos = cmsData.profil.project_gallery_photos.filter((p) => p && String(p.url || '').trim() !== '');
+              if (legacyPhotos.length > 0) {
+                cmsData.galeri_proyek = legacyPhotos.map((p, idx) => ({
+                  id: p.id || `PGAL-${String(idx + 1).padStart(3, '0')}`,
+                  url: p.url,
+                  caption_id: p.caption_id || `Dokumentasi Kegiatan Penelitian IPT Research #${idx + 1}`,
+                  caption_en: p.caption_en || p.caption_id || `IPT Research Project Activity #${idx + 1}`,
+                  urutan: idx + 1,
+                }));
+              }
+            }
           }
         }
       } catch (e) {}
@@ -1648,6 +1667,9 @@
           }));
         }
         if (Array.isArray(res.riset) && res.riset.length > 0) cmsData.riset = res.riset;
+        if (Array.isArray(res.galeri_proyek) && res.galeri_proyek.length > 0) {
+          cmsData.galeri_proyek = res.galeri_proyek;
+        }
         if (res.profil && typeof res.profil === 'object') {
           Object.keys(res.profil).forEach((k) => {
             if (k === 'project_gallery_photos' && typeof res.profil[k] === 'string') {
@@ -1765,7 +1787,15 @@
 
     function openPublicSiteFresh(e) {
       if (e) e.preventDefault();
-      window.open(`index.html?v=${Date.now()}`, '_blank', 'noopener,noreferrer');
+      const targetUrl = new URL('index.html', window.location.href);
+      targetUrl.searchParams.set('v', String(Date.now()));
+      if (cmsConfig.apiUrl && cmsConfig.apiUrl.trim().startsWith('http')) {
+        targetUrl.searchParams.set('api', cmsConfig.apiUrl.trim());
+      }
+      if (cmsConfig.spreadsheetId && cmsConfig.spreadsheetId.trim()) {
+        targetUrl.searchParams.set('ss', cmsConfig.spreadsheetId.trim());
+      }
+      window.open(targetUrl.toString(), '_blank', 'noopener,noreferrer');
     }
 
     function openModal(id) {
@@ -2002,45 +2032,54 @@
 
       // TAB 4: RISET, LAYANAN & PELATIHAN + GALERI PROYEK RISET
       if (activeAdminTab === 'riset') {
-        const galleryPhotos = Array.isArray(cmsData.profil.project_gallery_photos) ? cmsData.profil.project_gallery_photos : [];
+        const galleryPhotos = Array.isArray(cmsData.galeri_proyek) ? cmsData.galeri_proyek : [];
         ws.innerHTML = `
           <div class="space-y-6 animate-panel">
-            <!-- Top Gallery Manager for Proyek Riset -->
+            <!-- Top Gallery Manager for Proyek Riset (Sheet: Galeri_Proyek, 1 baris per foto) -->
             <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-2xs space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 pb-3">
                 <div>
-                  <h3 class="text-sm font-bold text-[#1F2937]">Galeri Foto Kegiatan Penelitian (Halaman Riset → Proyek Riset)</h3>
-                  <p class="text-xs text-[#6B7280] mt-0.5">Foto-foto dokumentasi di bagian atas halaman <strong>Proyek Riset</strong> (mendukung banyak foto).</p>
+                  <h3 class="text-sm font-bold text-[#1F2937]">Galeri Foto Kegiatan Penelitian (Sheet: Galeri_Proyek)</h3>
+                  <p class="text-xs text-[#6B7280] mt-0.5">Setiap foto disimpan sebagai 1 baris mandiri di tab <strong>Galeri_Proyek</strong> (aman dari batas 50.000 karakter sel Google Sheets).</p>
                 </div>
-                <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0077B6] hover:bg-[#0082C8] text-white text-xs font-semibold cursor-pointer">
-                  <span>+ Upload Foto Kegiatan</span>
-                  <input type="file" accept="image/*" class="hidden" onchange="handleAddProjectGalleryPhoto(event)" />
-                </label>
+                <div class="flex flex-wrap items-center gap-2">
+                  ${galleryPhotos.length > 0 ? `
+                    <button type="button" onclick="syncGalleryPhotosToSheets()" class="px-3 py-2 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold">
+                      Sinkronkan ${galleryPhotos.length} Foto ke Sheets
+                    </button>
+                  ` : ''}
+                  <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0077B6] hover:bg-[#0082C8] text-white text-xs font-semibold cursor-pointer">
+                    <span>+ Upload Foto Kegiatan</span>
+                    <input type="file" accept="image/*" class="hidden" onchange="handleAddProjectGalleryPhoto(event)" />
+                  </label>
+                </div>
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                ${galleryPhotos.map((ph, idx) => {
-                  const res = resolveSmartImageUrl(ph.url);
-                  return `
-                    <div class="p-3 rounded-xl border border-gray-200 bg-gray-50 flex items-start gap-3">
-                      <img src="${escapeHtml(res.src || SVG_FALLBACK_AI)}" referrerpolicy="no-referrer" alt="" class="w-24 h-16 rounded-lg border border-gray-200 object-cover shrink-0 bg-white" />
-                      <div class="flex-1 min-w-0 space-y-1.5">
-                        <input
-                          type="text"
-                          value="${escapeHtml(ph.caption_id || '')}"
-                          onchange="updateProjectGalleryCaption(${idx}, this.value)"
-                          placeholder="Keterangan foto kegiatan..."
-                          class="w-full px-2.5 py-1.5 rounded border border-gray-300 bg-white text-xs"
-                        />
-                        <div class="flex items-center justify-between text-[11px]">
-                          <span class="text-gray-500">Slide #${idx + 1}</span>
-                          <button type="button" onclick="removeProjectGalleryPhoto(${idx})" class="text-red-600 hover:underline font-semibold">Hapus Foto</button>
+              ${galleryPhotos.length === 0
+                ? `<p class="text-xs text-[#6B7280]">Belum ada foto kegiatan di galeri Proyek Riset. Klik tombol <strong>+ Upload Foto Kegiatan</strong> di atas.</p>`
+                : `<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    ${galleryPhotos.map((ph, idx) => {
+                      const res = resolveSmartImageUrl(ph.url);
+                      return `
+                        <div class="p-3 rounded-xl border border-gray-200 bg-gray-50 flex items-start gap-3">
+                          <img src="${escapeHtml(res.src || SVG_FALLBACK_AI)}" referrerpolicy="no-referrer" alt="" class="w-24 h-16 rounded-lg border border-gray-200 object-cover shrink-0 bg-white" />
+                          <div class="flex-1 min-w-0 space-y-1.5">
+                            <input
+                              type="text"
+                              value="${escapeHtml(ph.caption_id || '')}"
+                              onchange="updateProjectGalleryCaption(${idx}, this.value)"
+                              placeholder="Keterangan foto kegiatan..."
+                              class="w-full px-2.5 py-1.5 rounded border border-gray-300 bg-white text-xs"
+                            />
+                            <div class="flex items-center justify-between text-[11px]">
+                              <span class="text-gray-500 font-mono">Slide #${idx + 1} (${escapeHtml(ph.id || '')})</span>
+                              <button type="button" onclick="removeProjectGalleryPhoto(${idx})" class="text-red-600 hover:underline font-semibold">Hapus Foto</button>
+                            </div>
+                          </div>
                         </div>
-                      </div>
-                    </div>
-                  `;
-                }).join('')}
-              </div>
+                      `;
+                    }).join('')}
+                  </div>`}
             </div>
 
             <!-- Riset & Layanan CRUD List -->
@@ -2148,6 +2187,10 @@
       }
 
       // TAB 6: KONEKSI GOOGLE SHEETS
+      const snippetLine = cmsConfig.apiUrl
+        ? `const DEFAULT_SHEETS_API_URL = "${cmsConfig.apiUrl.trim()}";`
+        : `const DEFAULT_SHEETS_API_URL = "https://script.google.com/macros/s/AKfycb.../exec";`;
+
       ws.innerHTML = `
         <div class="space-y-6 animate-panel">
           <form onsubmit="saveSheetsConnectionConfig(event)" class="bg-white rounded-xl border border-gray-200 p-6 shadow-2xs space-y-4">
@@ -2197,11 +2240,25 @@
             </div>
           </form>
 
+          <!-- Snippet untuk index.html agar Incognito / Pengunjung Umum otomatis terhubung -->
+          <div class="bg-blue-50/80 rounded-xl border border-blue-200 p-5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-xs font-bold text-[#0077B6]">Penting untuk Pengunjung Publik &amp; Mode Incognito (index.html)</h3>
+              <button type="button" onclick="copyIndexApiSnippet()" class="px-3 py-1 rounded-md bg-[#0077B6] text-white text-[11px] font-semibold">
+                Salin Baris Kode
+              </button>
+            </div>
+            <p class="text-xs text-[#374151] leading-relaxed">
+              Agar semua pengunjung publik (termasuk mode Incognito dan perangkat lain) yang membuka <code>imanparyudi.com</code> langsung melihat data Google Sheets tanpa perlu membuka <code>admin.html</code> lebih dulu, pastikan baris pertama di bagian <code>&lt;script&gt;</code> file <code>index.html</code> berisi URL Web App Anda:
+            </p>
+            <input id="index-api-snippet-box" readonly value="${escapeHtml(snippetLine)}" class="w-full px-3 py-2 rounded-lg bg-white border border-blue-200 font-mono text-xs text-[#1F2937]" />
+          </div>
+
           <!-- Copyable Code.gs Backend Script -->
           <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-2xs space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 class="text-sm font-bold text-[#1F2937]">Kode Backend Google Apps Script (Code.gs v3.5)</h3>
+                <h3 class="text-sm font-bold text-[#1F2937]">Kode Backend Google Apps Script (Code.gs v3.6)</h3>
                 <p class="text-xs text-[#6B7280]">Salin kode ini ke <em>Extensions → Apps Script</em> di Google Spreadsheet Anda, lalu Deploy sebagai Web App (Anyone).</p>
               </div>
               <button type="button" onclick="copyAppsScriptCode()" class="px-3.5 py-1.5 rounded-lg bg-[#0077B6] hover:bg-[#0082C8] text-white text-xs font-semibold">
@@ -2507,59 +2564,125 @@
       cmsData.profil.team_intro_3_id = document.getElementById('team-intro-3').value.trim();
       persistLocalState();
       try {
-        await SheetsAPI.mutate('Profil_Web', 'saveProfile', cmsData.profil);
+        const cleanProfil = Object.assign({}, cmsData.profil);
+        delete cleanProfil.project_gallery_photos;
+        await SheetsAPI.mutate('Profil_Web', 'saveProfile', cleanProfil);
         showToast('Pengaturan halaman Tim berhasil disimpan!', 'success');
       } catch (err) {
         showToast(`Tersimpan lokal (${err.message})`, 'warn');
       }
     }
 
-    // RISET & PROJECT GALLERY CRUD
+    // RISET & PROJECT GALLERY CRUD (1 ROW PER PHOTO IN SHEET: Galeri_Proyek)
     async function handleAddProjectGalleryPhoto(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
       try {
-        showToast('Memproses foto kegiatan proyek riset...', 'info');
-        const dataUrl = await compressImageToSheetSafeDataUrl(file, 44000);
-        if (!Array.isArray(cmsData.profil.project_gallery_photos)) {
-          cmsData.profil.project_gallery_photos = [];
+        showToast('Memproses & mengunggah foto kegiatan ke Google Sheets...', 'info');
+        let finalPhotoUrl = '';
+
+        // 1. Coba unggah HD ke Google Drive jika endpoint aktif & Drive diizinkan
+        if (SheetsAPI.hasEndpoint()) {
+          try {
+            const hdDataUrl = await compressImageFileToBase64(file, 1150, 0.84);
+            const base64Body = hdDataUrl.split(',')[1];
+            const upRes = await SheetsAPI.mutate('MEDIA', 'uploadImage', {
+              fileName: `galeri_${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`,
+              mimeType: 'image/jpeg',
+              base64Data: base64Body,
+            });
+            if (upRes.ok && upRes.response && upRes.response.imageUrl) {
+              finalPhotoUrl = upRes.response.imageUrl;
+            }
+          } catch (driveTryErr) {
+            // Lanjut ke kompresi aman sel Google Sheets (< 36 KB)
+          }
         }
-        cmsData.profil.project_gallery_photos.push({
+
+        // 2. Fallback: kompresi aman (< 36.000 karakter) agar muat di 1 sel Google Sheets
+        if (!finalPhotoUrl) {
+          finalPhotoUrl = await compressImageToSheetSafeDataUrl(file, 36000);
+        }
+
+        if (!Array.isArray(cmsData.galeri_proyek)) {
+          cmsData.galeri_proyek = [];
+        }
+        const nextIdx = cmsData.galeri_proyek.length + 1;
+        const newPhotoRecord = {
           id: `PGAL-${Date.now()}`,
-          url: dataUrl,
+          url: finalPhotoUrl,
           caption_id: `Dokumentasi Kegiatan Penelitian IPT Research (${new Date().toLocaleDateString('id-ID')})`,
           caption_en: `IPT Research Project Activity Documentation (${new Date().toLocaleDateString('en-US')})`,
-        });
+          urutan: nextIdx,
+        };
+
+        cmsData.galeri_proyek.push(newPhotoRecord);
         persistLocalState();
         renderActiveAdminModule();
-        await SheetsAPI.mutate('Profil_Web', 'saveProfile', cmsData.profil);
-        showToast('Foto kegiatan berhasil ditambahkan ke galeri Proyek Riset!', 'success');
+
+        if (SheetsAPI.hasEndpoint()) {
+          await SheetsAPI.mutate('Galeri_Proyek', 'create', newPhotoRecord);
+          cmsConfig.lastSyncOk = true;
+          cmsConfig.lastSyncText = `Hari ini, ${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`;
+          persistLocalState();
+          showToast('Foto kegiatan berhasil disimpan ke Google Spreadsheets!', 'success');
+        } else {
+          showToast('Foto kegiatan disimpan di browser lokal.', 'success');
+        }
       } catch (err) {
-        showToast(`Gagal menambah foto: ${err.message}`, 'warn');
+        showToast(`Foto tersimpan di daftar lokal, namun gagal kirim ke Sheets: ${err.message}`, 'warn');
       } finally {
         event.target.value = '';
       }
     }
 
+    async function syncGalleryPhotosToSheets() {
+      if (!SheetsAPI.hasEndpoint()) {
+        showToast('Hubungkan URL Web App Google Apps Script terlebih dahulu.', 'warn');
+        return;
+      }
+      const list = Array.isArray(cmsData.galeri_proyek) ? cmsData.galeri_proyek : [];
+      if (list.length === 0) return;
+      showToast(`Menyinkronkan ${list.length} foto galeri ke tab Galeri_Proyek...`, 'info');
+      try {
+        // Pastikan tiap item di bawah 45.000 karakter sebelum dikirim per baris
+        const safeRows = list.map((item, idx) => ({
+          id: item.id || `PGAL-${String(idx + 1).padStart(3, '0')}`,
+          url: String(item.url || '').slice(0, 48000),
+          caption_id: item.caption_id || `Dokumentasi Kegiatan #${idx + 1}`,
+          caption_en: item.caption_en || item.caption_id || `Project Activity #${idx + 1}`,
+          urutan: idx + 1,
+        }));
+        await SheetsAPI.mutate('Galeri_Proyek', 'replaceSheet', { rows: safeRows });
+        cmsConfig.lastSyncOk = true;
+        cmsConfig.lastSyncText = `Hari ini, ${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`;
+        persistLocalState();
+        showToast(`Berhasil menyimpan ${safeRows.length} foto galeri ke Google Sheets!`, 'success');
+      } catch (err) {
+        showToast(`Gagal sinkronisasi galeri: ${err.message}`, 'warn');
+      }
+    }
+
     async function updateProjectGalleryCaption(idx, val) {
-      if (!cmsData.profil.project_gallery_photos || !cmsData.profil.project_gallery_photos[idx]) return;
-      cmsData.profil.project_gallery_photos[idx].caption_id = val;
-      cmsData.profil.project_gallery_photos[idx].caption_en = val;
+      if (!cmsData.galeri_proyek || !cmsData.galeri_proyek[idx]) return;
+      cmsData.galeri_proyek[idx].caption_id = val;
+      cmsData.galeri_proyek[idx].caption_en = val;
       persistLocalState();
       try {
-        await SheetsAPI.mutate('Profil_Web', 'saveProfile', cmsData.profil);
-        showToast('Keterangan foto diperbarui.', 'success');
+        await SheetsAPI.mutate('Galeri_Proyek', 'update', cmsData.galeri_proyek[idx]);
+        showToast('Keterangan foto diperbarui di Sheets.', 'success');
       } catch (err) {}
     }
 
     async function removeProjectGalleryPhoto(idx) {
-      if (!cmsData.profil.project_gallery_photos) return;
-      cmsData.profil.project_gallery_photos.splice(idx, 1);
+      if (!cmsData.galeri_proyek || !cmsData.galeri_proyek[idx]) return;
+      const targetId = cmsData.galeri_proyek[idx].id;
+      cmsData.galeri_proyek.splice(idx, 1);
       persistLocalState();
       renderActiveAdminModule();
       try {
-        await SheetsAPI.mutate('Profil_Web', 'saveProfile', cmsData.profil);
-        showToast('Foto dihapus dari galeri.', 'info');
+        await SheetsAPI.mutate('Galeri_Proyek', 'delete', { id: targetId });
+        showToast('Foto dihapus dari galeri & Google Sheets.', 'info');
       } catch (err) {}
     }
 
@@ -2667,7 +2790,9 @@
 
       persistLocalState();
       try {
-        await SheetsAPI.mutate('Profil_Web', 'saveProfile', cmsData.profil);
+        const cleanProfil = Object.assign({}, cmsData.profil);
+        delete cleanProfil.project_gallery_photos;
+        await SheetsAPI.mutate('Profil_Web', 'saveProfile', cleanProfil);
         showToast('Profil & Konten Utama berhasil disimpan!', 'success');
       } catch (err) {
         showToast(`Tersimpan lokal (${err.message})`, 'warn');
@@ -2696,24 +2821,33 @@
         showToast('Masukkan URL Web App Google Apps Script (/exec) terlebih dahulu.', 'warn');
         return;
       }
-      showToast('Mengirim seluruh data Berita, Acara, Tim, Riset, dan Profil ke Google Spreadsheets...', 'info');
+      showToast('Mengirim data per tab ke Google Spreadsheets (Berita, Acara, Tim, Riset, Galeri, Profil)...', 'info');
       try {
-        const res = await SheetsAPI.mutate('ALL', 'syncAll', {
-          berita: cmsData.berita,
-          acara: cmsData.acara,
-          tim: cmsData.tim,
-          riset: cmsData.riset,
-          profil: cmsData.profil,
-        });
-        if (res.ok) {
-          cmsConfig.lastSyncOk = true;
-          cmsConfig.lastSyncText = `Hari ini, ${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} (Push OK)`;
-          persistLocalState();
-          showToast('Seluruh data berhasil dikirim (Push All) ke Google Spreadsheets!', 'success');
-        }
+        const cleanProfil = Object.assign({}, cmsData.profil);
+        delete cleanProfil.project_gallery_photos;
+
+        await SheetsAPI.mutate('Berita', 'replaceSheet', { rows: cmsData.berita });
+        await SheetsAPI.mutate('Acara', 'replaceSheet', { rows: cmsData.acara });
+        await SheetsAPI.mutate('Tim', 'replaceSheet', { rows: cmsData.tim });
+        await SheetsAPI.mutate('Riset', 'replaceSheet', { rows: cmsData.riset });
+        await SheetsAPI.mutate('Galeri_Proyek', 'replaceSheet', { rows: cmsData.galeri_proyek || [] });
+        await SheetsAPI.mutate('Profil_Web', 'saveProfile', cleanProfil);
+
+        cmsConfig.lastSyncOk = true;
+        cmsConfig.lastSyncText = `Hari ini, ${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} (Push OK)`;
+        persistLocalState();
+        showToast('Seluruh 6 tab data berhasil dikirim ke Google Spreadsheets!', 'success');
       } catch (err) {
         showToast(`Gagal Push All: ${err.message}`, 'warn');
       }
+    }
+
+    function copyIndexApiSnippet() {
+      const box = document.getElementById('index-api-snippet-box');
+      if (!box) return;
+      box.select();
+      document.execCommand('copy');
+      showToast('Baris kode DEFAULT_SHEETS_API_URL berhasil disalin!', 'success');
     }
 
     function copyAppsScriptCode() {
@@ -2725,111 +2859,13 @@
     }
 
     // -------------------------------------------------------------------------
-    // 7. LIVE PUBLIC PREVIEW MODAL
-    // -------------------------------------------------------------------------
-    function openPublicPreviewModal() {
-      openModal('modal-public-preview');
-      renderPublicPreviewCanvas();
-    }
-
-    function setPreviewLang(lang) {
-      previewLang = lang;
-      document.getElementById('preview-lang-id').className = lang === 'id' ? 'px-2.5 py-1 rounded-md bg-[#0077B6] text-white' : 'px-2.5 py-1 rounded-md text-gray-600';
-      document.getElementById('preview-lang-en').className = lang === 'en' ? 'px-2.5 py-1 rounded-md bg-[#0077B6] text-white' : 'px-2.5 py-1 rounded-md text-gray-600';
-      renderPublicPreviewCanvas();
-    }
-
-    function setPreviewPage(page) {
-      previewPage = page;
-      renderPublicPreviewCanvas();
-    }
-
-    function renderPublicPreviewCanvas() {
-      const canvas = document.getElementById('public-preview-canvas');
-      if (!canvas) return;
-      const p = cmsData.profil;
-      const heroTitle = previewLang === 'en' ? p.hero_title_en : p.hero_title_id;
-
-      let bodyHtml = '';
-      if (previewPage === 'tim') {
-        bodyHtml = `
-          <div class="space-y-6">
-            <h2 class="text-lg font-bold text-[#1F2937]">Tim — Iman Paryudi Team Research</h2>
-            <p class="text-xs text-[#374151] leading-relaxed">${escapeHtml(previewLang === 'en' ? p.team_intro_1_en : p.team_intro_1_id)}</p>
-            ${TEAM_CATEGORIES.map((cat) => {
-              const members = cmsData.tim.filter((m) => normalizeTeamCategory(m.kategori) === cat && m.status !== 'Hidden');
-              return `
-                <div>
-                  <h3 class="text-sm font-bold text-[#1F2937] pb-1.5 border-b border-gray-200 mb-3">${cat} (${members.length})</h3>
-                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    ${members.map((m) => `
-                      <div class="border border-gray-200 p-2">
-                        <img src="${escapeHtml(resolveSmartImageUrl(m.foto).src || SVG_FALLBACK_AVATAR)}" referrerpolicy="no-referrer" alt="" class="w-full aspect-[4/5] object-cover object-top mb-1.5 bg-gray-100" />
-                        <div class="text-xs font-bold text-[#1F2937]">${escapeHtml(m.nama)}</div>
-                        <div class="text-[11px] text-[#6B7280]">${escapeHtml(previewLang === 'en' ? m.jabatan_en : m.jabatan_id)}</div>
-                      </div>
-                    `).join('')}
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        `;
-      } else {
-        bodyHtml = `
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            <div class="lg:col-span-8 space-y-5">
-              <h2 class="text-sm font-bold text-[#1F2937] pb-2 border-b border-gray-200">${previewLang === 'en' ? 'Recent News:' : 'Berita Terkini:'}</h2>
-              ${cmsData.berita.filter((b) => b.status !== 'Draft').map((b) => `
-                <div class="flex items-start justify-between gap-4 pb-4 border-b border-gray-200">
-                  <div>
-                    <div class="text-sm font-bold text-[#0077B6]">${escapeHtml(previewLang === 'en' ? b.judul_en : b.judul_id)}</div>
-                    <div class="text-[11px] text-gray-500 mt-1">${escapeHtml(b.tanggal)}</div>
-                    <p class="text-xs text-[#374151] mt-1.5">${escapeHtml(previewLang === 'en' ? b.excerpt_en : b.excerpt_id)}</p>
-                  </div>
-                  <img src="${escapeHtml(resolveSmartImageUrl(b.gambar).src || SVG_FALLBACK_AI)}" referrerpolicy="no-referrer" alt="" class="w-32 h-20 object-cover border border-gray-200 shrink-0" />
-                </div>
-              `).join('')}
-            </div>
-            <div class="lg:col-span-4 space-y-6">
-              <div>
-                <h3 class="text-sm font-bold text-[#1F2937] pb-2 border-b border-gray-200 mb-3">${previewLang === 'en' ? 'Upcoming events @ IPT' : 'Acara mendatang @ IPT'}</h3>
-                ${cmsData.acara.map((a) => `
-                  <div class="mb-3">
-                    <div class="text-xs font-bold text-[#0077B6]">${escapeHtml(previewLang === 'en' ? a.judul_en : a.judul_id)}</div>
-                    <div class="text-[11px] text-gray-500 mt-0.5">${escapeHtml(a.tanggal)}</div>
-                  </div>
-                `).join('')}
-              </div>
-              <div>
-                <h3 class="text-sm font-bold text-[#1F2937] pb-2 border-b border-gray-200 mb-2">${previewLang === 'en' ? 'IPT Research at a glance' : 'IPT Research sekilas'}</h3>
-                <p class="text-xs text-[#4B5563]">${escapeHtml(previewLang === 'en' ? p.glance_en : p.glance_id)}</p>
-              </div>
-            </div>
-          </div>
-        `;
-      }
-
-      canvas.innerHTML = `
-        <div class="ipt-hero-matrix px-6 py-10 text-white">
-          <div class="max-w-5xl mx-auto">
-            <h1 class="text-xl sm:text-2xl font-bold max-w-xl">${escapeHtml(heroTitle)}</h1>
-          </div>
-        </div>
-        <div class="max-w-5xl mx-auto px-6 py-8">
-          ${bodyHtml}
-        </div>
-      `;
-    }
-
-    // -------------------------------------------------------------------------
-    // 8. READY-TO-DEPLOY GOOGLE APPS SCRIPT BACKEND CODE (Code.gs v3.5)
+    // 8. READY-TO-DEPLOY GOOGLE APPS SCRIPT BACKEND CODE (Code.gs v3.6)
     // -------------------------------------------------------------------------
     const GOOGLE_APPS_SCRIPT_CODE = `/**
- * IPT Research (imanparyudi.com/research) — Google Spreadsheets Backend API v3.5
+ * IPT Research (imanparyudi.com/research) — Google Spreadsheets Backend API v3.6
  * 1. Buka Google Spreadsheet Anda -> Extensions -> Apps Script.
  * 2. Tempel kode ini, simpan (Ctrl+S), lalu jalankan fungsi "authorizePermissions" sekali untuk izin Drive & Sheets.
- * 3. Klik Deploy -> New deployment (atau Manage deployments -> Edit -> New version) -> Web app -> Execute as: Me -> Who has access: Anyone.
+ * 3. Klik Deploy -> Manage deployments -> Edit (ikon pensil) -> Version: New version -> Deploy.
  */
 const DEFAULT_SPREADSHEET_ID = '';
 
@@ -2862,6 +2898,7 @@ function doGet(e) {
       acara: readSheetObjects(ss, 'Acara'),
       tim: readSheetObjects(ss, 'Tim'),
       riset: readSheetObjects(ss, 'Riset'),
+      galeri_proyek: readSheetObjects(ss, 'Galeri_Proyek'),
       profil: readProfileMap(ss, 'Profil_Web')
     });
   } catch (err) {
@@ -2888,11 +2925,17 @@ function doPost(e) {
 
     var ss = getTargetSpreadsheet(req.spreadsheetId || '');
 
+    if (operation === 'replaceSheet') {
+      overwriteSheetObjects(ss, sheetName, data.rows || []);
+      return jsonResponse({ status: 'ok', sheet: sheetName, operation: 'replaceSheet' });
+    }
+
     if (operation === 'syncAll') {
       if (Array.isArray(data.berita)) overwriteSheetObjects(ss, 'Berita', data.berita);
       if (Array.isArray(data.acara)) overwriteSheetObjects(ss, 'Acara', data.acara);
       if (Array.isArray(data.tim)) overwriteSheetObjects(ss, 'Tim', data.tim);
       if (Array.isArray(data.riset)) overwriteSheetObjects(ss, 'Riset', data.riset);
+      if (Array.isArray(data.galeri_proyek)) overwriteSheetObjects(ss, 'Galeri_Proyek', data.galeri_proyek);
       if (data.profil) writeProfileMap(ss, 'Profil_Web', data.profil);
       return jsonResponse({ status: 'ok', operation: 'syncAll' });
     }
@@ -2964,7 +3007,8 @@ function overwriteSheetObjects(ss, name, items) {
   items.forEach(function(item) {
     matrix.push(headers.map(function(h) {
       var v = item[h];
-      return typeof v === 'object' && v !== null ? JSON.stringify(v) : (v !== undefined ? v : '');
+      var s = typeof v === 'object' && v !== null ? JSON.stringify(v) : (v !== undefined ? String(v) : '');
+      return s.length > 49500 ? s.slice(0, 49500) : s;
     }));
   });
   sheet.getRange(1, 1, matrix.length, headers.length).setValues(matrix);
@@ -2978,7 +3022,10 @@ function appendSheetObject(ss, name, item) {
     return;
   }
   var headers = values[0].map(function(h) { return String(h).trim(); });
-  var row = headers.map(function(h) { return item[h] !== undefined ? item[h] : ''; });
+  var row = headers.map(function(h) {
+    var s = item[h] !== undefined ? String(item[h]) : '';
+    return s.length > 49500 ? s.slice(0, 49500) : s;
+  });
   sheet.appendRow(row);
 }
 
@@ -2994,7 +3041,10 @@ function updateSheetObjectById(ss, name, item) {
   if (idCol === -1) return;
   for (var i = 1; i < values.length; i++) {
     if (String(values[i][idCol]).trim() === String(item.id).trim()) {
-      var row = headers.map(function(h) { return item[h] !== undefined ? item[h] : values[i][headers.indexOf(h)]; });
+      var row = headers.map(function(h) {
+        var s = item[h] !== undefined ? String(item[h]) : String(values[i][headers.indexOf(h)]);
+        return s.length > 49500 ? s.slice(0, 49500) : s;
+      });
       sheet.getRange(i + 1, 1, 1, headers.length).setValues([row]);
       return;
     }
@@ -3036,7 +3086,8 @@ function writeProfileMap(ss, name, obj) {
   var rows = [['key', 'value']];
   Object.keys(obj).forEach(function(k) {
     var val = obj[k];
-    rows.push([k, typeof val === 'object' && val !== null ? JSON.stringify(val) : (val !== undefined ? val : '')]);
+    var s = typeof val === 'object' && val !== null ? JSON.stringify(val) : (val !== undefined ? String(val) : '');
+    if (s.length <= 49500) rows.push([k, s]);
   });
   sheet.getRange(1, 1, rows.length, 2).setValues(rows);
 }`;
