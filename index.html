@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>IPT Research | Iman Paryudi Team — Pusat Penelitian AI dan Data Science</title>
+  <title>IPT Research | Iman Paryudi Team Research</title>
   <meta name="description" content="IPT Research adalah pusat penelitian untuk aplikasi AI dan Data Science di Indonesia." />
 
   <!-- Google Fonts: Plus Jakarta Sans & Inter -->
@@ -30,6 +30,7 @@
               cerulean: '#0082C8',
               banner: '#007EC6',
               dark: '#005F94',
+              light: '#F0F9FF',
             },
           },
         },
@@ -45,32 +46,77 @@
       overflow-x: hidden;
     }
 
-    /* Dotted Cerulean Hero Banner (SBA Research / IPT Research signature look) */
+    /* Dotted-matrix & geometric node cerulean blue hero banner */
     .ipt-hero-matrix {
       background-color: #007EC6;
       background-image:
-        radial-gradient(rgba(255, 255, 255, 0.28) 1.25px, transparent 1.25px),
+        radial-gradient(rgba(255, 255, 255, 0.26) 1.25px, transparent 1.25px),
         linear-gradient(135deg, #0084CE 0%, #0072B5 100%);
       background-size: 16px 16px, 100% 100%;
       background-position: 0 0, 0 0;
     }
 
-    /* SBA-style Dropdown Menu Elevation */
-    .nav-dropdown-panel {
+    /* SBA Research style top navigation & elevation dropdowns */
+    .nav-link-item {
+      position: relative;
+      padding-bottom: 4px;
+    }
+    .nav-link-item.active {
+      color: #0077B6;
+      font-weight: 600;
+    }
+    .nav-link-item.active::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      height: 2px;
+      background-color: #0077B6;
+    }
+
+    .nav-dropdown-wrapper {
+      position: relative;
+    }
+    .nav-dropdown-menu {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      min-width: 265px;
+      background: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.14), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+      padding: 8px 0;
+      z-index: 50;
       opacity: 0;
       visibility: hidden;
       transform: translateY(6px);
       transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
     }
-    .nav-dropdown-group:hover .nav-dropdown-panel,
-    .nav-dropdown-group:focus-within .nav-dropdown-panel,
-    .nav-dropdown-group.is-open .nav-dropdown-panel {
+    .nav-dropdown-wrapper:hover .nav-dropdown-menu,
+    .nav-dropdown-wrapper:focus-within .nav-dropdown-menu {
       opacity: 1;
       visibility: visible;
       transform: translateY(0);
     }
+    .nav-dropdown-item {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 9px 18px;
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: #374151;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+    .nav-dropdown-item:hover,
+    .nav-dropdown-item.active-sub {
+      background-color: #F8FAFC;
+      color: #0077B6;
+      font-weight: 600;
+    }
 
-    @keyframes fadeSlideUp {
+    @keyframes fadeSlideIn {
       from {
         opacity: 0;
         transform: translateY(6px);
@@ -81,19 +127,7 @@
       }
     }
     .animate-view {
-      animation: fadeSlideUp 0.2s ease-out forwards;
-    }
-
-    .custom-scroll::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    .custom-scroll::-webkit-scrollbar-track {
-      background: #F1F5F9;
-    }
-    .custom-scroll::-webkit-scrollbar-thumb {
-      background: #CBD5E1;
-      border-radius: 9999px;
+      animation: fadeSlideIn 0.2s ease-out forwards;
     }
   </style>
 </head>
@@ -103,13 +137,12 @@
        1. TOP UTILITY BAR
        ===================================================================== -->
   <div class="bg-white border-b border-gray-100">
-    <div class="max-w-[1140px] mx-auto px-4 sm:px-6 h-8 flex items-center justify-between text-[11px] text-[#6B7280]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-8 flex items-center justify-between text-[11px] text-[#6B7280]">
       <div id="topbar-address" class="truncate">
         Jakarta – lantai 2, 12640 Indonesia
       </div>
-
       <div class="flex items-center gap-3.5 shrink-0">
-        <!-- Social & Academic Monochrome Icons -->
+        <!-- Social & Academic Links -->
         <div class="hidden sm:flex items-center gap-2.5 text-gray-400">
           <a id="topbar-linkedin" href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="hover:text-[#0077B6] transition-colors">
             <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
@@ -117,7 +150,7 @@
           <a id="topbar-scholar" href="https://scholar.google.com" target="_blank" rel="noopener noreferrer" aria-label="Google Scholar" class="hover:text-[#0077B6] transition-colors">
             <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z"/></svg>
           </a>
-          <a href="#riset" onclick="navigateTo('riset'); return false;" aria-label="RSS Publications" class="hover:text-[#0077B6] transition-colors">
+          <a href="#acara" onclick="navigateTo('acara'); return false;" aria-label="RSS Feed" class="hover:text-[#0077B6] transition-colors">
             <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M6.18 15.64a2.18 2.18 0 0 1 2.18 2.18C8.36 19 7.38 20 6.18 20C5 20 4 19 4 17.82a2.18 2.18 0 0 1 2.18-2.18M4 4.44A15.56 15.56 0 0 1 19.56 20h-2.83A12.73 12.73 0 0 0 4 7.27V4.44m0 5.66a9.9 9.9 0 0 1 9.9 9.9h-2.83A7.07 7.07 0 0 0 4 12.93V10.1z"/></svg>
           </a>
           <a id="topbar-github" href="https://github.com" target="_blank" rel="noopener noreferrer" aria-label="GitHub" class="hover:text-[#0077B6] transition-colors">
@@ -125,36 +158,23 @@
           </a>
         </div>
 
-        <span class="hidden sm:inline text-gray-200">|</span>
+        <span class="hidden sm:inline text-gray-300">|</span>
 
-        <!-- Bilingual ID / EN Flag Switcher -->
-        <div class="flex items-center gap-2">
-          <button
-            type="button"
-            id="btn-lang-id"
-            onclick="setLanguage('id')"
-            class="inline-flex items-center gap-1 font-bold text-[#1F2937] hover:text-[#0077B6] transition-colors"
-            title="Bahasa Indonesia"
-          >
-            <span class="inline-block w-3.5 h-2.5 rounded-[1px] overflow-hidden border border-gray-300 shrink-0">
-              <span class="block w-full h-1/2 bg-[#DC2626]"></span>
-              <span class="block w-full h-1/2 bg-white"></span>
+        <!-- Bilingual Switcher (ID / EN) -->
+        <div class="flex items-center gap-2 font-semibold">
+          <button type="button" id="lang-btn-id" onclick="setLanguage('id')" class="inline-flex items-center gap-1 text-[#1F2937] hover:text-[#0077B6]">
+            <span class="inline-block w-3.5 h-2.5 border border-gray-300 overflow-hidden rounded-[1px]">
+              <span class="block h-1/2 bg-[#CE1126]"></span>
+              <span class="block h-1/2 bg-white"></span>
             </span>
             <span>ID</span>
           </button>
-
-          <button
-            type="button"
-            id="btn-lang-en"
-            onclick="setLanguage('en')"
-            class="inline-flex items-center gap-1 font-medium text-[#6B7280] hover:text-[#0077B6] transition-colors"
-            title="English"
-          >
-            <span class="inline-flex items-center justify-center w-3.5 h-2.5 rounded-[1px] overflow-hidden border border-gray-300 bg-[#1E3A8A] relative shrink-0">
-              <span class="absolute inset-x-0 h-[1.5px] bg-white"></span>
-              <span class="absolute inset-y-0 w-[1.5px] bg-white"></span>
-              <span class="absolute inset-x-0 h-[0.8px] bg-[#DC2626]"></span>
-              <span class="absolute inset-y-0 w-[0.8px] bg-[#DC2626]"></span>
+          <button type="button" id="lang-btn-en" onclick="setLanguage('en')" class="inline-flex items-center gap-1 text-gray-400 hover:text-[#0077B6]">
+            <span class="inline-block w-3.5 h-2.5 border border-gray-300 overflow-hidden rounded-[1px] bg-[#012169] relative">
+              <span class="absolute inset-x-0 top-1/2 -translate-y-1/2 h-[2px] bg-white"></span>
+              <span class="absolute inset-y-0 left-1/2 -translate-x-1/2 w-[2px] bg-white"></span>
+              <span class="absolute inset-x-0 top-1/2 -translate-y-1/2 h-[1px] bg-[#C8102E]"></span>
+              <span class="absolute inset-y-0 left-1/2 -translate-x-1/2 w-[1px] bg-[#C8102E]"></span>
             </span>
             <span>EN</span>
           </button>
@@ -166,11 +186,11 @@
   <!-- =====================================================================
        2. MAIN HEADER & SBA-STYLE DROPDOWN NAVIGATION
        ===================================================================== -->
-  <header class="sticky top-0 z-40 bg-white border-b border-gray-200 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
-    <div class="max-w-[1140px] mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
+  <header class="sticky top-0 z-40 bg-white border-b border-gray-200/90">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
       <!-- Brand Lockup -->
-      <a href="#home" onclick="navigateTo('home'); return false;" class="flex items-center gap-3 group shrink-0">
-        <div class="w-[44px] h-[44px] rounded-xl bg-[#0077B6] group-hover:bg-[#0082C8] transition-colors flex items-center justify-center shadow-xs shrink-0">
+      <a href="#home" onclick="navigateTo('home'); return false;" class="flex items-center gap-3 shrink-0 group">
+        <div class="w-[44px] h-[44px] rounded-xl bg-[#0077B6] group-hover:bg-[#0082C8] transition-colors flex items-center justify-center shadow-xs">
           <svg class="w-7 h-7" viewBox="0 0 36 36" fill="none" aria-hidden="true">
             <circle cx="9" cy="9" r="1.8" fill="#BAE6FD"/>
             <circle cx="27" cy="9" r="1.8" fill="#BAE6FD"/>
@@ -183,106 +203,96 @@
           </svg>
         </div>
         <div class="flex flex-col leading-tight">
-          <span class="text-[17px] sm:text-[18px] font-bold text-[#0077B6] tracking-tight">
-            Iman Paryudi Team
-          </span>
-          <span class="text-[12px] font-semibold text-[#0082C8]">
-            Research
-          </span>
+          <span class="text-[17px] font-bold text-[#0077B6] tracking-tight">Iman Paryudi Team</span>
+          <span class="text-[11.5px] font-semibold text-[#0077B6]/90">Research</span>
         </div>
       </a>
 
-      <!-- Desktop Horizontal Menu -->
-      <nav class="hidden lg:flex items-center gap-5 xl:gap-6 text-[13px] font-medium text-[#374151]" aria-label="Navigasi Utama">
-        <a href="#home" data-nav="home" onclick="navigateTo('home'); return false;" class="main-nav-link py-2 border-b-2 border-[#0077B6] text-[#0077B6] font-semibold transition-colors" data-i18n="nav_home">Home</a>
+      <!-- Desktop Navigation -->
+      <nav class="hidden lg:flex items-center gap-6 text-[13px] text-[#374151]" aria-label="Navigasi Utama">
+        <a href="#home" data-nav="home" onclick="navigateTo('home'); return false;" class="nav-link-item active hover:text-[#0077B6] transition-colors" data-i18n="nav_home">Home</a>
 
         <!-- Riset Dropdown -->
-        <div class="relative nav-dropdown-group">
-          <button type="button" data-nav="riset" onclick="navigateTo('riset')" class="main-nav-link py-2 border-b-2 border-transparent hover:text-[#0077B6] transition-colors inline-flex items-center gap-1">
-            <span data-i18n="nav_research">Riset</span>
-          </button>
-          <div class="nav-dropdown-panel absolute left-0 top-full pt-1 w-64 z-50">
-            <div class="bg-white border border-gray-200 shadow-xl py-2 text-[12.5px]">
-              <button type="button" onclick="navigateTo('riset-publikasi')" class="w-full text-left px-4 py-2 text-[#374151] hover:bg-blue-50 hover:text-[#0077B6] transition-colors" data-i18n="sub_publications">Publikasi Ilmiah</button>
-              <button type="button" onclick="navigateTo('riset-pusat')" class="w-full text-left px-4 py-2 text-[#374151] hover:bg-blue-50 hover:text-[#0077B6] transition-colors" data-i18n="sub_center">Pusat Riset AI &amp; Data Science</button>
-              <button type="button" onclick="navigateTo('riset-proyek')" class="w-full text-left px-4 py-2 text-[#374151] hover:bg-blue-50 hover:text-[#0077B6] transition-colors" data-i18n="sub_projects">Proyek Riset</button>
-              <button type="button" onclick="navigateTo('riset-kelompok')" class="w-full text-left px-4 py-2 text-[#374151] hover:bg-blue-50 hover:text-[#0077B6] transition-colors" data-i18n="sub_groups">Kelompok Riset</button>
-              <button type="button" onclick="navigateTo('riset-advisori')" class="w-full text-left px-4 py-2 text-[#374151] hover:bg-blue-50 hover:text-[#0077B6] transition-colors" data-i18n="sub_advisories">Kajian &amp; Advisori AI</button>
-              <button type="button" onclick="navigateTo('riset-pengajaran')" class="w-full text-left px-4 py-2 text-[#374151] hover:bg-blue-50 hover:text-[#0077B6] transition-colors" data-i18n="sub_teaching">Pengajaran | Mata Kuliah</button>
-              <button type="button" onclick="navigateTo('riset-bimbingan')" class="w-full text-left px-4 py-2 text-[#374151] hover:bg-blue-50 hover:text-[#0077B6] transition-colors" data-i18n="sub_thesis">Bimbingan Skripsi | Tesis | Disertasi</button>
-              <button type="button" onclick="navigateTo('riset-konferensi')" class="w-full text-left px-4 py-2 text-[#374151] hover:bg-blue-50 hover:text-[#0077B6] transition-colors" data-i18n="sub_conferences">Konferensi Ilmiah</button>
-            </div>
+        <div class="nav-dropdown-wrapper py-2">
+          <a href="#riset" data-nav="riset" onclick="navigateTo('riset'); return false;" class="nav-link-item hover:text-[#0077B6] transition-colors inline-flex items-center gap-1">
+            <span data-i18n="nav_riset">Riset</span>
+          </a>
+          <div class="nav-dropdown-menu">
+            <button type="button" onclick="navigateTo('riset-publikasi')" class="nav-dropdown-item" data-i18n="sub_publikasi">Publikasi Ilmiah</button>
+            <button type="button" onclick="navigateTo('riset-pusat')" class="nav-dropdown-item" data-i18n="sub_pusat">Pusat Riset AI &amp; Data Science</button>
+            <button type="button" onclick="navigateTo('riset-proyek')" class="nav-dropdown-item" data-i18n="sub_proyek">Proyek Riset</button>
+            <button type="button" onclick="navigateTo('riset-kelompok')" class="nav-dropdown-item" data-i18n="sub_kelompok">Kelompok Riset</button>
+            <button type="button" onclick="navigateTo('riset-advisori')" class="nav-dropdown-item" data-i18n="sub_advisori">Kajian &amp; Advisori AI</button>
+            <button type="button" onclick="navigateTo('riset-pengajaran')" class="nav-dropdown-item" data-i18n="sub_pengajaran">Pengajaran &amp; Mata Kuliah</button>
+            <button type="button" onclick="navigateTo('riset-bimbingan')" class="nav-dropdown-item" data-i18n="sub_bimbingan">Bimbingan Skripsi | Tesis | Disertasi</button>
+            <button type="button" onclick="navigateTo('riset-konferensi')" class="nav-dropdown-item" data-i18n="sub_konferensi">Konferensi Ilmiah</button>
           </div>
         </div>
 
         <!-- Penelitian Terapan Dropdown -->
-        <div class="relative nav-dropdown-group">
-          <button type="button" data-nav="terapan" onclick="navigateTo('terapan')" class="main-nav-link py-2 border-b-2 border-transparent hover:text-[#0077B6] transition-colors">
-            <span data-i18n="nav_applied">Penelitian Terapan</span>
-          </button>
-          <div class="nav-dropdown-panel absolute left-0 top-full pt-1 w-72 z-50">
-            <div class="bg-white border border-gray-200 shadow-xl py-2 text-[12.5px]">
-              <button type="button" onclick="navigateTo('terapan')" class="w-full text-left px-4 py-2 text-[#0077B6] font-semibold hover:bg-blue-50 transition-colors" data-i18n="sub_applied_overview">Sekilas Penelitian Terapan</button>
-              <button type="button" onclick="navigateTo('terapan')" class="w-full text-left px-4 py-2 text-[#374151] hover:bg-blue-50 hover:text-[#0077B6] transition-colors" data-i18n="sub_applied_cv">Inspeksi Kualitas Visual Berbasis AI</button>
-              <button type="button" onclick="navigateTo('terapan')" class="w-full text-left px-4 py-2 text-[#374151] hover:bg-blue-50 hover:text-[#0077B6] transition-colors" data-i18n="sub_applied_rag">Asisten Pengetahuan RAG Terverifikasi</button>
-              <button type="button" onclick="navigateTo('terapan')" class="w-full text-left px-4 py-2 text-[#374151] hover:bg-blue-50 hover:text-[#0077B6] transition-colors" data-i18n="sub_applied_eval">Evaluasi &amp; Audit Ekosistem Model AI</button>
-            </div>
+        <div class="nav-dropdown-wrapper py-2">
+          <a href="#terapan" data-nav="terapan" onclick="navigateTo('terapan'); return false;" class="nav-link-item hover:text-[#0077B6] transition-colors" data-i18n="nav_terapan">Penelitian Terapan</a>
+          <div class="nav-dropdown-menu">
+            <button type="button" onclick="navigateTo('terapan')" class="nav-dropdown-item" data-i18n="sub_terapan_overview">Ringkasan Penelitian Terapan</button>
+            <button type="button" onclick="navigateTo('terapan')" class="nav-dropdown-item">Computer Vision &amp; Inspeksi Industri</button>
+            <button type="button" onclick="navigateTo('terapan')" class="nav-dropdown-item">Verified RAG &amp; Knowledge Systems</button>
+            <button type="button" onclick="navigateTo('terapan')" class="nav-dropdown-item">Evaluasi Ekosistem Perangkat Lunak AI</button>
           </div>
         </div>
 
-        <a href="#layanan" data-nav="layanan" onclick="navigateTo('layanan'); return false;" class="main-nav-link py-2 border-b-2 border-transparent hover:text-[#0077B6] transition-colors" data-i18n="nav_services">Layanan Profesional</a>
-        <a href="#pelatihan" data-nav="pelatihan" onclick="navigateTo('pelatihan'); return false;" class="main-nav-link py-2 border-b-2 border-transparent hover:text-[#0077B6] transition-colors" data-i18n="nav_trainings">Pelatihan</a>
-        <a href="#acara" data-nav="acara" onclick="navigateTo('acara'); return false;" class="main-nav-link py-2 border-b-2 border-transparent hover:text-[#0077B6] transition-colors" data-i18n="nav_events">Acara</a>
-        <a href="#karir" data-nav="karir" onclick="navigateTo('karir'); return false;" class="main-nav-link py-2 border-b-2 border-transparent hover:text-[#0077B6] transition-colors" data-i18n="nav_working">Bekerja di IPT</a>
-
-        <!-- Tentang Dropdown (SBA Research Style with Tim) -->
-        <div class="relative nav-dropdown-group">
-          <button type="button" data-nav="tentang" onclick="navigateTo('tentang')" class="main-nav-link py-2 border-b-2 border-transparent hover:text-[#0077B6] transition-colors">
-            <span data-i18n="nav_about">Tentang</span>
-          </button>
-          <div class="nav-dropdown-panel absolute right-0 top-full pt-1 w-64 z-50">
-            <div class="bg-white border border-gray-200 shadow-xl py-2 text-[12.5px]">
-              <button type="button" onclick="navigateTo('tim')" class="w-full text-left px-4 py-2 text-[#0077B6] font-semibold hover:bg-blue-50 transition-colors" data-i18n="sub_team">Tim</button>
-              <button type="button" onclick="navigateTo('tentang')" class="w-full text-left px-4 py-2 text-[#374151] hover:bg-blue-50 hover:text-[#0077B6] transition-colors" data-i18n="sub_center_profile">Pusat Riset AI &amp; Data Science</button>
-              <button type="button" onclick="navigateTo('tentang')" class="w-full text-left px-4 py-2 text-[#374151] hover:bg-blue-50 hover:text-[#0077B6] transition-colors" data-i18n="sub_partners">Mitra &amp; Kolaborasi</button>
-              <button type="button" onclick="navigateTo('tentang')" class="w-full text-left px-4 py-2 text-[#374151] hover:bg-blue-50 hover:text-[#0077B6] transition-colors" data-i18n="sub_networks">Asosiasi &amp; Jejaring</button>
-              <button type="button" onclick="navigateTo('tentang')" class="w-full text-left px-4 py-2 text-[#374151] hover:bg-blue-50 hover:text-[#0077B6] transition-colors" data-i18n="sub_sdg">Tujuan Pembangunan Berkelanjutan (SDG)</button>
-              <button type="button" onclick="navigateTo('tentang')" class="w-full text-left px-4 py-2 text-[#374151] hover:bg-blue-50 hover:text-[#0077B6] transition-colors" data-i18n="sub_contact">Kontak</button>
-            </div>
+        <!-- Layanan Profesional Dropdown -->
+        <div class="nav-dropdown-wrapper py-2">
+          <a href="#layanan" data-nav="layanan" onclick="navigateTo('layanan'); return false;" class="nav-link-item hover:text-[#0077B6] transition-colors" data-i18n="nav_layanan">Layanan Profesional</a>
+          <div class="nav-dropdown-menu">
+            <button type="button" onclick="navigateTo('layanan')" class="nav-dropdown-item">Konsultasi Strategi AI &amp; Data Science</button>
+            <button type="button" onclick="navigateTo('layanan')" class="nav-dropdown-item">Audit Model &amp; Tata Kelola Data</button>
+            <button type="button" onclick="navigateTo('layanan')" class="nav-dropdown-item">Asesmen Kedaulatan Digital &amp; Sistem Cerdas</button>
           </div>
         </div>
 
-        <!-- Global Search Button (🔍) -->
-        <button
-          type="button"
-          onclick="toggleGlobalSearchBar()"
-          aria-label="Pencarian"
-          class="p-1.5 text-[#374151] hover:text-[#0077B6] transition-colors"
-        >
+        <!-- Pelatihan Dropdown -->
+        <div class="nav-dropdown-wrapper py-2">
+          <a href="#pelatihan" data-nav="pelatihan" onclick="navigateTo('pelatihan'); return false;" class="nav-link-item hover:text-[#0077B6] transition-colors" data-i18n="nav_pelatihan">Pelatihan</a>
+          <div class="nav-dropdown-menu">
+            <button type="button" onclick="navigateTo('pelatihan')" class="nav-dropdown-item">Keamanan Sistem AI &amp; Privasi Data</button>
+            <button type="button" onclick="navigateTo('pelatihan')" class="nav-dropdown-item">Applied Machine Learning &amp; Deep Learning</button>
+            <button type="button" onclick="navigateTo('pelatihan')" class="nav-dropdown-item">Workshop Data Governance &amp; Risk</button>
+          </div>
+        </div>
+
+        <a href="#acara" data-nav="acara" onclick="navigateTo('acara'); return false;" class="nav-link-item hover:text-[#0077B6] transition-colors" data-i18n="nav_acara">Acara</a>
+        <a href="#karir" data-nav="karir" onclick="navigateTo('karir'); return false;" class="nav-link-item hover:text-[#0077B6] transition-colors" data-i18n="nav_karir">Bekerja di IPT</a>
+
+        <!-- Tentang Dropdown (Including Tim) -->
+        <div class="nav-dropdown-wrapper py-2">
+          <a href="#tentang" data-nav="tentang" onclick="navigateTo('tentang'); return false;" class="nav-link-item hover:text-[#0077B6] transition-colors" data-i18n="nav_tentang">Tentang</a>
+          <div class="nav-dropdown-menu right-0 left-auto">
+            <button type="button" onclick="navigateTo('tim')" class="nav-dropdown-item font-semibold text-[#0077B6]" data-i18n="sub_tim">Tim</button>
+            <button type="button" onclick="navigateTo('tentang')" class="nav-dropdown-item" data-i18n="sub_profil">Profil Pusat Riset IPT</button>
+            <button type="button" onclick="navigateTo('tentang')" class="nav-dropdown-item" data-i18n="sub_mitra">Mitra &amp; Kolaborasi</button>
+            <button type="button" onclick="navigateTo('tentang')" class="nav-dropdown-item" data-i18n="sub_asosiasi">Asosiasi &amp; Jejaring</button>
+            <button type="button" onclick="navigateTo('tentang')" class="nav-dropdown-item" data-i18n="sub_sdg">Tujuan Pembangunan Berkelanjutan (SDG)</button>
+            <button type="button" onclick="navigateTo('tentang')" class="nav-dropdown-item" data-i18n="sub_iso">Standar Mutu &amp; Keamanan Informasi</button>
+            <button type="button" onclick="navigateTo('tentang')" class="nav-dropdown-item" data-i18n="sub_kontak">Kontak</button>
+          </div>
+        </div>
+
+        <!-- Search Icon -->
+        <button type="button" onclick="toggleGlobalSearchBar()" aria-label="Pencarian" class="p-1.5 text-[#1F2937] hover:text-[#0077B6] transition-colors">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/>
+            <circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/>
           </svg>
         </button>
       </nav>
 
-      <!-- Mobile Controls -->
-      <div class="flex items-center gap-2 lg:hidden">
-        <button
-          type="button"
-          onclick="toggleGlobalSearchBar()"
-          aria-label="Pencarian"
-          class="p-2 rounded-lg text-[#374151] hover:bg-gray-100"
-        >
+      <!-- Mobile Buttons -->
+      <div class="flex lg:hidden items-center gap-2">
+        <button type="button" onclick="toggleGlobalSearchBar()" aria-label="Pencarian" class="p-2 text-gray-600 hover:text-[#0077B6]">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/>
+            <circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/>
           </svg>
         </button>
-        <button
-          type="button"
-          onclick="toggleMobileMenu()"
-          aria-label="Menu Navigasi"
-          class="p-2 rounded-lg text-[#374151] hover:bg-gray-100"
-        >
+        <button type="button" onclick="toggleMobileDrawer()" aria-label="Menu" class="p-2 text-gray-700 hover:text-[#0077B6]">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
           </svg>
@@ -290,180 +300,185 @@
       </div>
     </div>
 
-    <!-- Expandable Quick Search Bar -->
-    <div id="global-search-drawer" class="hidden border-t border-gray-100 bg-gray-50">
-      <div class="max-w-[1140px] mx-auto px-4 sm:px-6 py-3 flex items-center gap-3">
-        <input
-          type="text"
-          id="global-search-input"
-          oninput="runGlobalSearch(this.value)"
-          placeholder="Cari berita, proyek riset, publikasi, atau anggota tim..."
-          class="flex-1 px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-xs sm:text-sm focus:outline-none focus:border-[#0077B6]"
-        />
-        <button type="button" onclick="toggleGlobalSearchBar(false)" class="px-3 py-2 text-xs font-semibold text-gray-500 hover:text-gray-800">
-          Tutup
-        </button>
+    <!-- Collapsible Global Search Bar -->
+    <div id="global-search-bar" class="hidden border-t border-gray-200 bg-[#F8FAFC]">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3">
+        <div class="relative flex items-center gap-2">
+          <input
+            type="text"
+            id="global-search-input"
+            oninput="runGlobalSearch(this.value)"
+            placeholder="Cari berita, proyek riset, publikasi, atau anggota tim..."
+            class="w-full px-3.5 py-2 rounded-md border border-gray-300 bg-white text-xs sm:text-sm focus:outline-none focus:border-[#0077B6]"
+          />
+          <button type="button" onclick="toggleGlobalSearchBar()" class="px-3 py-2 text-xs font-semibold text-gray-500 hover:text-gray-800">
+            Tutup
+          </button>
+        </div>
+        <div id="global-search-results" class="mt-2 space-y-1.5 max-h-64 overflow-y-auto"></div>
       </div>
-      <div id="global-search-results" class="max-w-[1140px] mx-auto px-4 sm:px-6 pb-3 hidden"></div>
     </div>
 
     <!-- Mobile Navigation Drawer -->
-    <div id="mobile-nav-drawer" class="hidden lg:hidden border-t border-gray-200 bg-white px-4 py-3 space-y-1 text-sm">
-      <button type="button" onclick="navigateTo('home'); toggleMobileMenu(false);" class="block w-full text-left py-2 px-3 rounded-lg font-semibold text-[#0077B6] bg-blue-50/70" data-i18n="nav_home">Home</button>
-      <button type="button" onclick="navigateTo('riset'); toggleMobileMenu(false);" class="block w-full text-left py-2 px-3 rounded-lg text-gray-700 hover:bg-gray-50" data-i18n="nav_research">Riset</button>
-      <button type="button" onclick="navigateTo('riset-proyek'); toggleMobileMenu(false);" class="block w-full text-left py-1.5 pl-7 pr-3 rounded-lg text-xs text-gray-600 hover:bg-gray-50">↳ Proyek Riset</button>
-      <button type="button" onclick="navigateTo('riset-kelompok'); toggleMobileMenu(false);" class="block w-full text-left py-1.5 pl-7 pr-3 rounded-lg text-xs text-gray-600 hover:bg-gray-50">↳ Kelompok Riset</button>
-      <button type="button" onclick="navigateTo('riset-pengajaran'); toggleMobileMenu(false);" class="block w-full text-left py-1.5 pl-7 pr-3 rounded-lg text-xs text-gray-600 hover:bg-gray-50">↳ Pengajaran &amp; Mata Kuliah</button>
-      <button type="button" onclick="navigateTo('terapan'); toggleMobileMenu(false);" class="block w-full text-left py-2 px-3 rounded-lg text-gray-700 hover:bg-gray-50" data-i18n="nav_applied">Penelitian Terapan</button>
-      <button type="button" onclick="navigateTo('layanan'); toggleMobileMenu(false);" class="block w-full text-left py-2 px-3 rounded-lg text-gray-700 hover:bg-gray-50" data-i18n="nav_services">Layanan Profesional</button>
-      <button type="button" onclick="navigateTo('pelatihan'); toggleMobileMenu(false);" class="block w-full text-left py-2 px-3 rounded-lg text-gray-700 hover:bg-gray-50" data-i18n="nav_trainings">Pelatihan</button>
-      <button type="button" onclick="navigateTo('acara'); toggleMobileMenu(false);" class="block w-full text-left py-2 px-3 rounded-lg text-gray-700 hover:bg-gray-50" data-i18n="nav_events">Acara</button>
-      <button type="button" onclick="navigateTo('karir'); toggleMobileMenu(false);" class="block w-full text-left py-2 px-3 rounded-lg text-gray-700 hover:bg-gray-50" data-i18n="nav_working">Bekerja di IPT</button>
-      <button type="button" onclick="navigateTo('tim'); toggleMobileMenu(false);" class="block w-full text-left py-2 px-3 rounded-lg font-semibold text-[#0077B6] hover:bg-blue-50" data-i18n="sub_team">Tentang → Tim</button>
-      <button type="button" onclick="navigateTo('tentang'); toggleMobileMenu(false);" class="block w-full text-left py-2 px-3 rounded-lg text-gray-700 hover:bg-gray-50" data-i18n="nav_about">Tentang IPT Research</button>
+    <div id="mobile-nav-drawer" class="hidden lg:hidden border-t border-gray-200 bg-white px-4 py-4 space-y-2 text-sm">
+      <button type="button" onclick="navigateTo('home'); toggleMobileDrawer();" class="block w-full text-left py-1.5 font-semibold text-[#0077B6]">Home</button>
+      <button type="button" onclick="navigateTo('riset'); toggleMobileDrawer();" class="block w-full text-left py-1.5 text-gray-700">Riset &amp; Publikasi</button>
+      <button type="button" onclick="navigateTo('riset-proyek'); toggleMobileDrawer();" class="block w-full text-left py-1 pl-4 text-xs text-gray-600">↳ Proyek Riset</button>
+      <button type="button" onclick="navigateTo('riset-kelompok'); toggleMobileDrawer();" class="block w-full text-left py-1 pl-4 text-xs text-gray-600">↳ Kelompok Riset</button>
+      <button type="button" onclick="navigateTo('riset-pengajaran'); toggleMobileDrawer();" class="block w-full text-left py-1 pl-4 text-xs text-gray-600">↳ Pengajaran &amp; Mata Kuliah</button>
+      <button type="button" onclick="navigateTo('terapan'); toggleMobileDrawer();" class="block w-full text-left py-1.5 text-gray-700">Penelitian Terapan</button>
+      <button type="button" onclick="navigateTo('layanan'); toggleMobileDrawer();" class="block w-full text-left py-1.5 text-gray-700">Layanan Profesional</button>
+      <button type="button" onclick="navigateTo('pelatihan'); toggleMobileDrawer();" class="block w-full text-left py-1.5 text-gray-700">Pelatihan</button>
+      <button type="button" onclick="navigateTo('acara'); toggleMobileDrawer();" class="block w-full text-left py-1.5 text-gray-700">Acara</button>
+      <button type="button" onclick="navigateTo('karir'); toggleMobileDrawer();" class="block w-full text-left py-1.5 text-gray-700">Bekerja di IPT</button>
+      <button type="button" onclick="navigateTo('tim'); toggleMobileDrawer();" class="block w-full text-left py-1.5 font-semibold text-[#0077B6]">Tentang → Tim</button>
+      <button type="button" onclick="navigateTo('tentang'); toggleMobileDrawer();" class="block w-full text-left py-1.5 text-gray-700">Tentang IPT Research</button>
     </div>
   </header>
 
   <!-- =====================================================================
-       3. HERO BANNER (DOTTED MATRIX + BREADCRUMB FOR SUBPAGES)
+       3. HERO BANNER (HOME & SUBPAGE BREADCRUMB)
        ===================================================================== -->
-  <section class="ipt-hero-matrix text-white">
-    <div id="hero-banner-container" class="max-w-[1140px] mx-auto px-4 sm:px-6 py-11 sm:py-14">
-      <div class="max-w-3xl">
-        <h1 id="hero-title" class="text-2xl sm:text-[34px] font-bold leading-[1.24] tracking-tight">
+  <section id="hero-banner" class="ipt-hero-matrix text-white">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <!-- Home Hero -->
+      <div id="hero-home-content" class="py-12 sm:py-16">
+        <h1 id="hero-title" class="text-2xl sm:text-[31px] font-bold leading-snug max-w-2xl tracking-tight">
           IPT Research adalah pusat penelitian untuk aplikasi AI dan Data Science
         </h1>
-        <p id="hero-subtitle" class="text-[13.5px] sm:text-[15px] text-blue-50 mt-2.5">
+        <p id="hero-subtitle" class="text-xs sm:text-sm text-blue-100 mt-3 max-w-xl">
           Pusat Riset dan Inovasi aplikasi AI dan Data Science di Indonesia.
         </p>
+      </div>
+
+      <!-- Subpage Hero with Right Breadcrumb -->
+      <div id="hero-subpage-content" class="hidden py-9 sm:py-11 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <h1 id="hero-subpage-title" class="text-xl sm:text-[26px] font-bold tracking-tight">
+          Tim
+        </h1>
+        <nav id="hero-breadcrumb" aria-label="Breadcrumb" class="flex flex-wrap items-center gap-1.5 text-xs text-white/95">
+          <!-- Populated dynamically -->
+        </nav>
       </div>
     </div>
   </section>
 
   <!-- =====================================================================
-       4. DYNAMIC MAIN WORKSPACE
+       4. MAIN DYNAMIC VIEW CONTAINER
        ===================================================================== -->
-  <main id="main-content-area" class="flex-1 max-w-[1140px] w-full mx-auto px-4 sm:px-6 py-10 sm:py-12">
-    <!-- Rendered dynamically by router -->
+  <main id="main-view-container" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-10">
+    <!-- Rendered dynamically per route -->
   </main>
 
   <!-- =====================================================================
-       5. THREE-COLUMN INSTITUTIONAL FOOTER
+       5. INSTITUTIONAL 3-COLUMN FOOTER
        ===================================================================== -->
-  <footer class="bg-[#F3F4F6] border-t border-gray-200 py-9 mt-12 text-[12px] text-[#4B5563]">
-    <div class="max-w-[1140px] mx-auto px-4 sm:px-6 grid grid-cols-1 sm:grid-cols-3 gap-6 items-start">
+  <footer class="bg-[#F3F4F6] border-t border-gray-200 py-8 mt-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 sm:grid-cols-3 gap-6 text-xs text-gray-600">
       <div>
-        <div class="font-bold text-[#0077B6] text-[13px] mb-1">IPT Research</div>
+        <div class="font-bold text-[#0077B6] mb-1.5">IPT Research</div>
         <div id="footer-addr-1">Jakarta – lantai 2</div>
         <div id="footer-addr-2">12640 Jakarta, Indonesia</div>
       </div>
 
       <div>
-        <div class="font-bold text-[#0077B6] text-[13px] mb-1" data-i18n="footer_contact">Kontak</div>
-        <div>Email: <a id="footer-email" href="mailto:imanparyudi@gmail.com" class="hover:text-[#0077B6] underline">imanparyudi@gmail.com</a></div>
+        <div class="font-bold text-[#0077B6] mb-1.5" data-i18n="footer_contact">Kontak</div>
+        <div>Email: <a id="footer-email" href="mailto:imanparyudi@gmail.com" class="hover:text-[#0077B6]">imanparyudi@gmail.com</a></div>
         <div>Telp: <span id="footer-phone">+43 (1) 505 36 88</span></div>
       </div>
 
-      <div class="sm:text-right text-[#6B7280] space-y-1">
-        <div data-i18n="footer_copyright">© 2026 IPT Research. Seluruh hak cipta dilindungi.</div>
+      <div class="sm:text-right flex flex-col sm:items-end justify-between">
         <div>
-          <span data-i18n="footer_sheets">Dihubungkan dengan Google Sheets System.</span>
-          <button
-            type="button"
-            onclick="manualRefreshSheets()"
-            class="ml-1.5 text-[#0077B6] hover:underline font-semibold"
-            title="Tarik pembaruan data terbaru dari Google Spreadsheets"
-          >
-            ↻ <span data-i18n="footer_refresh">Segarkan Data</span>
+          <div>© 2026 IPT Research. <span data-i18n="footer_rights">Seluruh hak cipta dilindungi.</span></div>
+          <div id="sheets-sync-indicator" class="text-gray-400 mt-0.5">Dihubungkan dengan Google Sheets System.</div>
+        </div>
+        <div class="mt-2 inline-flex items-center gap-3 text-[11px]">
+          <button type="button" onclick="forceRefreshPublicData()" class="text-[#0077B6] hover:underline font-medium">
+            Segarkan Data
           </button>
+          <span class="text-gray-300">|</span>
+          <a href="admin.html" class="text-gray-400 hover:text-[#0077B6]">Admin CMS</a>
         </div>
       </div>
     </div>
   </footer>
 
   <!-- =====================================================================
-       6. MODALS (ARTICLE READER, EVENT DETAIL, PROGRAM DETAIL, GROUP INFO)
+       6. MODALS (ARTICLE, EVENT, PROGRAM DETAIL, RESEARCH GROUP)
        ===================================================================== -->
   <!-- Article Reader Modal -->
   <div id="article-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-gray-900/60 backdrop-blur-[1px]" role="dialog" aria-modal="true">
-    <div class="bg-white rounded-xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-gray-200 animate-view">
-      <div class="px-6 py-4 border-b border-gray-200 flex items-start justify-between gap-4">
-        <div>
-          <div id="modal-article-date" class="text-[11px] text-[#6B7280]"></div>
-          <h3 id="modal-article-title" class="text-lg font-bold text-[#0077B6] mt-1 leading-snug"></h3>
-        </div>
-        <button type="button" onclick="closePublicModal('article-modal')" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100">
+    <div class="bg-white rounded-xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-gray-200 overflow-hidden animate-view">
+      <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+        <span id="modal-article-date" class="text-[11px] text-[#6B7280]"></span>
+        <button type="button" onclick="closePublicModal('article-modal')" class="p-1 rounded-md text-gray-400 hover:text-gray-700 hover:bg-gray-100">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
-      <div class="p-6 overflow-y-auto custom-scroll space-y-4">
-        <img id="modal-article-img" src="" alt="" class="w-full h-136 object-cover rounded-lg border border-gray-200" />
-        <div id="modal-article-body" class="text-[13.5px] text-[#374151] leading-relaxed space-y-3"></div>
+      <div class="p-6 overflow-y-auto space-y-4">
+        <h2 id="modal-article-title" class="text-lg sm:text-xl font-bold text-[#0077B6] leading-snug"></h2>
+        <div class="w-full h-56 sm:h-64 rounded-lg overflow-hidden border border-gray-200 bg-gray-100">
+          <img id="modal-article-img" src="" alt="" class="w-full h-full object-cover" />
+        </div>
+        <div id="modal-article-body" class="space-y-3 text-sm text-[#374151] leading-relaxed"></div>
       </div>
     </div>
   </div>
 
   <!-- Event Detail Modal -->
   <div id="event-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-gray-900/60 backdrop-blur-[1px]" role="dialog" aria-modal="true">
-    <div class="bg-white rounded-xl max-w-xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-gray-200 animate-view">
-      <div class="px-6 py-4 border-b border-gray-200 flex items-start justify-between gap-4">
-        <div>
-          <span class="text-[11px] font-bold uppercase tracking-wider text-[#0077B6]">Acara @ IPT Research</span>
-          <h3 id="modal-event-title" class="text-base sm:text-lg font-bold text-[#1F2937] mt-1 leading-snug"></h3>
-        </div>
-        <button type="button" onclick="closePublicModal('event-modal')" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100">
+    <div class="bg-white rounded-xl max-w-xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-gray-200 overflow-hidden animate-view">
+      <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-[#0077B6]">Acara @ IPT Research</span>
+        <button type="button" onclick="closePublicModal('event-modal')" class="p-1 rounded-md text-gray-400 hover:text-gray-700 hover:bg-gray-100">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
-      <div class="p-6 overflow-y-auto custom-scroll space-y-3 text-[13px] text-[#374151]">
-        <div class="p-3 rounded-lg bg-blue-50/70 border border-blue-100 space-y-1">
+      <div class="p-6 overflow-y-auto space-y-3.5">
+        <h2 id="modal-event-title" class="text-lg font-bold text-[#0077B6] leading-snug"></h2>
+        <div class="text-xs text-[#6B7280] space-y-1">
           <div><strong>Tanggal:</strong> <span id="modal-event-date"></span></div>
           <div><strong>Lokasi:</strong> <span id="modal-event-location"></span></div>
         </div>
-        <p id="modal-event-desc" class="leading-relaxed"></p>
+        <p id="modal-event-desc" class="text-sm text-[#374151] leading-relaxed pt-2 border-t border-gray-100"></p>
       </div>
     </div>
   </div>
 
-  <!-- Program / Research Item Detail Modal -->
+  <!-- Program / Riset Detail Modal -->
   <div id="program-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-gray-900/60 backdrop-blur-[1px]" role="dialog" aria-modal="true">
-    <div class="bg-white rounded-xl max-w-xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-gray-200 animate-view">
-      <div class="px-6 py-4 border-b border-gray-200 flex items-start justify-between gap-4">
-        <div>
-          <span id="modal-prog-cat" class="text-[11px] font-bold uppercase tracking-wider text-[#0077B6]"></span>
-          <h3 id="modal-prog-title" class="text-base sm:text-lg font-bold text-[#1F2937] mt-1 leading-snug"></h3>
-        </div>
-        <button type="button" onclick="closePublicModal('program-detail-modal')" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100">
+    <div class="bg-white rounded-xl max-w-xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-gray-200 overflow-hidden animate-view">
+      <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+        <span id="modal-prog-cat" class="text-[11px] font-bold uppercase tracking-wider text-[#0077B6]"></span>
+        <button type="button" onclick="closePublicModal('program-detail-modal')" class="p-1 rounded-md text-gray-400 hover:text-gray-700 hover:bg-gray-100">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
-      <div class="p-6 overflow-y-auto custom-scroll space-y-3 text-[13px] text-[#374151]">
+      <div class="p-6 overflow-y-auto space-y-3.5">
+        <h2 id="modal-prog-title" class="text-lg font-bold text-[#1F2937] leading-snug"></h2>
+        <div class="text-xs text-[#6B7280]">
+          <span id="modal-prog-coord"></span> • <span id="modal-prog-year"></span>
+        </div>
         <img id="modal-prog-img" src="" alt="" class="hidden w-full h-48 object-cover rounded-lg border border-gray-200" />
-        <div class="text-xs text-[#6B7280]" id="modal-prog-meta"></div>
-        <p id="modal-prog-desc" class="leading-relaxed"></p>
-        <div id="modal-prog-link-box" class="pt-2 border-t border-gray-100 text-xs text-[#0077B6] font-medium"></div>
+        <p id="modal-prog-desc" class="text-sm text-[#374151] leading-relaxed pt-2 border-t border-gray-100"></p>
+        <div id="modal-prog-link-wrap" class="pt-2 text-xs text-[#0077B6] font-medium"></div>
       </div>
     </div>
   </div>
 
-  <!-- Research Group Detail Modal -->
+  <!-- Research Group Information Modal -->
   <div id="group-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-gray-900/60 backdrop-blur-[1px]" role="dialog" aria-modal="true">
-    <div class="bg-white rounded-xl max-w-xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-gray-200 animate-view">
-      <div class="px-6 py-4 border-b border-gray-200 flex items-start justify-between gap-4">
-        <div>
-          <span class="text-[11px] font-bold uppercase tracking-wider text-[#0077B6]">Kelompok Riset IPT</span>
-          <h3 id="modal-grp-title" class="text-base sm:text-lg font-bold text-[#1F2937] mt-1 leading-snug"></h3>
-        </div>
-        <button type="button" onclick="closePublicModal('group-detail-modal')" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100">
+    <div class="bg-white rounded-xl max-w-xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-gray-200 overflow-hidden animate-view">
+      <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-[#0077B6]">Research Group Information</span>
+        <button type="button" onclick="closePublicModal('group-detail-modal')" class="p-1 rounded-md text-gray-400 hover:text-gray-700 hover:bg-gray-100">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
-      <div class="p-6 overflow-y-auto custom-scroll space-y-3 text-[13px] text-[#374151]">
-        <p id="modal-grp-p1" class="leading-relaxed"></p>
-        <p id="modal-grp-p2" class="leading-relaxed"></p>
-        <div class="pt-2 border-t border-gray-100 text-xs">
-          <strong>Ketua Kelompok Riset:</strong> <span id="modal-grp-lead" class="text-[#0077B6] font-semibold"></span>
-        </div>
+      <div class="p-6 overflow-y-auto space-y-3.5">
+        <h2 id="modal-group-title" class="text-lg font-bold text-[#1F2937]"></h2>
+        <div class="text-xs text-[#6B7280]">Ketua Kelompok Riset: <strong id="modal-group-lead" class="text-[#0077B6]"></strong></div>
+        <p id="modal-group-desc" class="text-sm text-[#374151] leading-relaxed"></p>
       </div>
     </div>
   </div>
@@ -473,13 +488,81 @@
        ===================================================================== -->
   <script>
     const DEFAULT_SHEETS_API_URL = "https://script.google.com/macros/s/AKfycbw6i9CuqAMD82O-EPMonVYZ8-C_acvHu13yV7vdhfqbB-phzqcyp8zq3RpA0wSAuhkqyg/exec"; // <-- TEMPEL URL /exec GOOGLE APPS SCRIPT ANDA DI SINI
-    const APP_BUILD_VERSION = "2026.11.30.v5";
+    const APP_BUILD_VERSION = "2026.12.02.v6";
     const PUBLIC_BUILD_KEY = "ipt_research_public_build_v";
     const PUBLIC_CACHE_KEY = "ipt_research_public_sheets_cache_v4";
     const CMS_DATA_KEY = "ipt_research_cms_data_v1";
     const CMS_CONFIG_KEY = "ipt_research_cms_config_v1";
 
-    // Resilient Inline SVG Fallbacks (Never break on offline/CORS)
+    // Smart Image URL Resolver (Mendukung Google Drive share link, GitHub blob, Dropbox, & HTTPS langsung)
+    function resolveSmartImageUrl(rawUrl) {
+      let url = String(rawUrl || '').trim().replace(/^["']+|["']+$/g, '');
+      if (!url) return { src: '', altSrc: '' };
+      if (url.startsWith('data:')) return { src: url, altSrc: '' };
+
+      // 1. Konversi otomatis semua format link Google Drive (/file/d/ID/view, open?id=ID, uc?id=ID)
+      if (/drive\.google\.com|docs\.google\.com/i.test(url)) {
+        const fileMatch = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+        const idParamMatch = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+        const fileId = (fileMatch && fileMatch[1]) || (idParamMatch && idParamMatch[1]) || '';
+        if (fileId) {
+          return {
+            src: `https://drive.google.com/thumbnail?id=${fileId}&sz=w1200`,
+            altSrc: `https://lh3.googleusercontent.com/d/${fileId}=w1200`,
+          };
+        }
+      }
+
+      // 2. Konversi otomatis link GitHub (/blob/branch/path -> raw.githubusercontent.com)
+      const ghMatch = url.match(/^https?:\/\/github\.com\/([^\/]+)\/([^\/]+)\/blob\/(.+)$/i);
+      if (ghMatch) {
+        return {
+          src: `https://raw.githubusercontent.com/${ghMatch[1]}/${ghMatch[2]}/${ghMatch[3]}`,
+          altSrc: '',
+        };
+      }
+
+      // 3. Konversi otomatis link Dropbox (?dl=0 -> ?raw=1)
+      if (/dropbox\.com/i.test(url)) {
+        const dbUrl = url.includes('dl=0')
+          ? url.replace(/dl=0/g, 'raw=1')
+          : url + (url.includes('?') ? '&raw=1' : '?raw=1');
+        return { src: dbUrl, altSrc: '' };
+      }
+
+      // 4. Tambahkan https:// jika ditulis tanpa protokol
+      if (!/^https?:\/\//i.test(url) && !url.startsWith('/') && !url.startsWith('./') && !url.startsWith('../')) {
+        url = 'https://' + url;
+      }
+
+      // 5. Upgrade http:// ke https://
+      if (url.startsWith('http://')) {
+        return {
+          src: 'https://' + url.slice(7),
+          altSrc: url,
+        };
+      }
+
+      return { src: url, altSrc: '' };
+    }
+
+    function handleSmartImageError(imgEl, fallbackSvg) {
+      if (!imgEl) return;
+      const altSrc = imgEl.getAttribute('data-alt-src');
+      if (altSrc && !imgEl.getAttribute('data-alt-tried')) {
+        imgEl.setAttribute('data-alt-tried', '1');
+        imgEl.src = altSrc;
+        return;
+      }
+      imgEl.onerror = null;
+      if (fallbackSvg) {
+        imgEl.src = fallbackSvg;
+      } else {
+        imgEl.style.display = 'none';
+      }
+    }
+
+    // Resilient Inline SVG Fallbacks
     const SVG_CLOCK_FALLBACK =
       "data:image/svg+xml;charset=UTF-8," +
       encodeURIComponent(
@@ -550,10 +633,76 @@
         </svg>`
       );
 
-    // -------------------------------------------------------------------------
-    // DEFAULT INSTITUTIONAL DATASETS
-    // -------------------------------------------------------------------------
-    const DEFAULT_NEWS = [
+    // Bilingual Dictionary
+    const i18n = {
+      id: {
+        nav_home: 'Home',
+        nav_riset: 'Riset',
+        nav_terapan: 'Penelitian Terapan',
+        nav_layanan: 'Layanan Profesional',
+        nav_pelatihan: 'Pelatihan',
+        nav_acara: 'Acara',
+        nav_karir: 'Bekerja di IPT',
+        nav_tentang: 'Tentang',
+        sub_publikasi: 'Publikasi Ilmiah',
+        sub_pusat: 'Pusat Riset AI & Data Science',
+        sub_proyek: 'Proyek Riset',
+        sub_kelompok: 'Kelompok Riset',
+        sub_advisori: 'Kajian & Advisori AI',
+        sub_pengajaran: 'Pengajaran & Mata Kuliah',
+        sub_bimbingan: 'Bimbingan Skripsi | Tesis | Disertasi',
+        sub_konferensi: 'Konferensi Ilmiah',
+        sub_terapan_overview: 'Ringkasan Penelitian Terapan',
+        sub_tim: 'Tim',
+        sub_profil: 'Profil Pusat Riset IPT',
+        sub_mitra: 'Mitra & Kolaborasi',
+        sub_asosiasi: 'Asosiasi & Jejaring',
+        sub_sdg: 'Tujuan Pembangunan Berkelanjutan (SDG)',
+        sub_iso: 'Standar Mutu & Keamanan Informasi',
+        sub_kontak: 'Kontak',
+        recent_news: 'Berita Terkini:',
+        upcoming_events: 'Acara mendatang @ IPT',
+        at_a_glance: 'IPT Research sekilas',
+        read_more: 'Read More',
+        footer_contact: 'Kontak',
+        footer_rights: 'Seluruh hak cipta dilindungi.',
+      },
+      en: {
+        nav_home: 'Home',
+        nav_riset: 'Research',
+        nav_terapan: 'Applied Research',
+        nav_layanan: 'Professional Services',
+        nav_pelatihan: 'Security Trainings',
+        nav_acara: 'Events',
+        nav_karir: 'Working at IPT',
+        nav_tentang: 'About',
+        sub_publikasi: 'Publications',
+        sub_pusat: 'AI & Data Science Research Center',
+        sub_proyek: 'Projects',
+        sub_kelompok: 'Research Groups',
+        sub_advisori: 'IPT AI & Security Advisories',
+        sub_pengajaran: 'Teaching | Courses',
+        sub_bimbingan: 'Bachelor | Master | PhD - Thesis Supervision',
+        sub_konferensi: 'Conferences',
+        sub_terapan_overview: 'Applied Research Overview',
+        sub_tim: 'Team',
+        sub_profil: 'IPT Research Profile',
+        sub_mitra: 'Partners',
+        sub_asosiasi: 'Associations & Networks',
+        sub_sdg: 'Sustainable Development Goals (SDG)',
+        sub_iso: 'Quality & Information Security Standards',
+        sub_kontak: 'Contact',
+        recent_news: 'Recent News:',
+        upcoming_events: 'Upcoming events @ IPT',
+        at_a_glance: 'IPT Research at a glance',
+        read_more: 'Read More',
+        footer_contact: 'Contact',
+        footer_rights: 'All rights reserved.',
+      },
+    };
+
+    // Initial Default Datasets (Synced & Overridden by Google Spreadsheets / Admin CMS)
+    let newsData = [
       {
         id: 'BRT-001',
         tanggal: 'Tue Sep 15 2026 00:00:00 GMT+0700 (Waktu Indonesia Barat)',
@@ -566,7 +715,7 @@
         konten_id:
           'JAKARTA - Penelitian terbaru dalam pemodelan persepsi kognitif dan ilmu data neuro-komputasi menunjukkan bahwa sekadar mendengar stimulus suara yang mendekat secara cepat dapat memicu mekanisme atensi tinggi pada otak.\n\nMelalui eksperimen psikofisika dan analisis sinyal temporal oleh tim peneliti IPT Research, ditemukan bahwa sistem saraf manusia mengalokasikan resolusi pemrosesan informasi yang lebih rapat saat mendeteksi potensi bahaya. Temuan ini memiliki implikasi penting bagi perancangan sistem peringatan dini berbasis Kecerdasan Buatan (AI) pada kendaraan otonom dan antarmuka keselamatan industri.',
         konten_en:
-          'JAKARTA - Recent research in cognitive perception modeling and neuro-computational data science demonstrates that hearing a rapidly approaching acoustic stimulus triggers heightened temporal attention in the human brain.\n\nThrough psychophysical experiments and temporal signal modeling analyzed by IPT Research, researchers found that neural processing allocates finer temporal resolution when anticipating potential hazards.',
+          'JAKARTA - Recent research in cognitive perception modeling and neuro-computational data science demonstrates that hearing a rapidly approaching acoustic stimulus triggers heightened temporal attention in the human brain.\n\nThrough psychophysical experiments and temporal signal modeling analyzed by IPT Research, researchers found that neural processing allocates finer temporal resolution when anticipating potential hazards. These insights directly inform the design of AI-assisted early-warning interfaces in autonomous mobility and industrial safety systems.',
         gambar: SVG_CLOCK_FALLBACK,
       },
       {
@@ -579,14 +728,14 @@
         excerpt_en:
           'KOMPAS.com - Frequent daily interaction with generative artificial intelligence (AI) systems has the potential to reshape how humans structure language, reasoning, and self-presentation...',
         konten_id:
-          'KOMPAS.com - Terlalu sering berinteraksi dengan kecerdasan buatan (AI) ternyata berpotensi mengubah cara manusia berkomunikasi, menyusun argumen, dan menampilkan dirinya di ruang digital. Hal tersebut diungkapkan para peneliti interaksi manusia-AI serta ilmuwan data.\n\nKajian linguistik komputasional IPT Research menyoroti fenomena konvergensi gaya bahasa: di satu sisi model bahasa besar (LLM) dilatih agar semakin empatik dan alami seperti manusia, sementara di sisi lain pengguna manusia mulai mengadopsi pola struktur kalimat dan kosakata khas keluaran AI.',
+          'KOMPAS.com - Terlalu sering berinteraksi dengan kecerdasan buatan (AI) ternyata berpotensi mengubah cara manusia berkomunikasi, menyusun argumen, dan menampilkan dirinya di ruang digital. Hal tersebut diungkapkan para peneliti interaksi manusia-AI serta ilmuwan data.\n\nKajian linguistik komputasional IPT Research menyoroti fenomena konvergensi gaya bahasa: di satu sisi model bahasa besar (LLM) dilatih agar semakin empatik dan alami seperti manusia, sementara di sisi lain pengguna manusia mulai mengadopsi pola struktur kalimat dan kosakata khas keluaran AI dalam penulisan akademik maupun profesional.',
         konten_en:
-          'KOMPAS.com - Frequent interaction with generative artificial intelligence (AI) increasingly shapes how humans communicate, structure arguments, and present ideas in digital environments.',
+          'KOMPAS.com - Frequent interaction with generative artificial intelligence (AI) increasingly shapes how humans communicate, structure arguments, and present ideas in digital environments.\n\nComputational linguistics studies at IPT Research highlight a bidirectional convergence: while large language models (LLMs) are fine-tuned to sound more natural and empathetic, human writers subtly adopt syntactic patterns and phrasing characteristic of AI-generated text.',
         gambar: SVG_AI_FALLBACK,
       },
     ];
 
-    const DEFAULT_EVENTS = [
+    let eventsData = [
       {
         id: 'ACR-001',
         judul_id: 'Data Science Conferences in Indonesia October 2026 (International Conference on AI-driven Image Recognition and Data Science (ICIIRDS))',
@@ -598,7 +747,7 @@
       },
     ];
 
-    const DEFAULT_TEAM = [
+    let teamData = [
       {
         id: 'TIM-001',
         kategori: 'Management',
@@ -606,14 +755,15 @@
         jabatan_id: 'Direktur & Peneliti Utama',
         jabatan_en: 'Director & Principal Investigator',
         keahlian: 'Applied AI, Data Science, Image Recognition, Decision Support Systems',
-        bio_id: 'Pendiri dan Direktur IPT Research yang memimpin arah penelitian strategis di bidang aplikasi Kecerdasan Buatan, Data Science, dan rekayasa sistem cerdas di Indonesia.',
-        bio_en: 'Founder and Director of IPT Research leading strategic research initiatives in Applied Artificial Intelligence, Data Science, and intelligent software systems in Indonesia.',
+        bio_id:
+          'Pendiri dan Direktur IPT Research yang memimpin arah penelitian strategis di bidang aplikasi Kecerdasan Buatan, Data Science, dan rekayasa sistem cerdas di Indonesia. Dr. Iman Paryudi menyelesaikan pendidikan Sarjana Teknik Geologi di Universitas Gadjah Mada, Magister Computer Science di University of Pune (India), serta meraih gelar Doktor (S3) Ilmu Komputer dari Universitas Gadjah Mada.',
+        bio_en:
+          'Founder and Director of IPT Research leading strategic research initiatives in Applied Artificial Intelligence, Data Science, and intelligent software systems in Indonesia. Dr. Iman Paryudi holds an M.Sc. in Computer Science from the University of Pune and a Ph.D. in Computer Science from Universitas Gadjah Mada.',
         foto: SVG_AVATAR_FALLBACK,
         email: 'imanparyudi@gmail.com',
         scholar: 'https://scholar.google.com',
         linkedin: 'https://www.linkedin.com',
         urutan: 1,
-        status: 'Active',
       },
       {
         id: 'TIM-002',
@@ -629,7 +779,6 @@
         scholar: 'https://scholar.google.com',
         linkedin: 'https://www.linkedin.com',
         urutan: 2,
-        status: 'Active',
       },
       {
         id: 'TIM-003',
@@ -645,7 +794,6 @@
         scholar: '',
         linkedin: 'https://www.linkedin.com',
         urutan: 3,
-        status: 'Active',
       },
       {
         id: 'TIM-004',
@@ -661,7 +809,6 @@
         scholar: '',
         linkedin: 'https://www.linkedin.com',
         urutan: 4,
-        status: 'Active',
       },
       {
         id: 'TIM-005',
@@ -677,7 +824,6 @@
         scholar: 'https://scholar.google.com',
         linkedin: '',
         urutan: 5,
-        status: 'Active',
       },
       {
         id: 'TIM-006',
@@ -693,7 +839,6 @@
         scholar: 'https://scholar.google.com',
         linkedin: 'https://www.linkedin.com',
         urutan: 6,
-        status: 'Active',
       },
       {
         id: 'TIM-007',
@@ -709,7 +854,6 @@
         scholar: 'https://scholar.google.com',
         linkedin: 'https://www.linkedin.com',
         urutan: 7,
-        status: 'Active',
       },
       {
         id: 'TIM-008',
@@ -725,7 +869,6 @@
         scholar: 'https://scholar.google.com',
         linkedin: 'https://www.linkedin.com',
         urutan: 8,
-        status: 'Active',
       },
       {
         id: 'TIM-009',
@@ -741,7 +884,6 @@
         scholar: 'https://scholar.google.com',
         linkedin: 'https://www.linkedin.com',
         urutan: 9,
-        status: 'Active',
       },
       {
         id: 'TIM-010',
@@ -757,7 +899,6 @@
         scholar: '',
         linkedin: 'https://www.linkedin.com',
         urutan: 10,
-        status: 'Active',
       },
       {
         id: 'TIM-011',
@@ -773,7 +914,6 @@
         scholar: '',
         linkedin: 'https://www.linkedin.com',
         urutan: 11,
-        status: 'Active',
       },
       {
         id: 'TIM-012',
@@ -789,11 +929,10 @@
         scholar: 'https://scholar.google.com',
         linkedin: 'https://www.linkedin.com',
         urutan: 12,
-        status: 'Active',
       },
     ];
 
-    const DEFAULT_RISET = [
+    let risetData = [
       {
         id: 'RST-001',
         kategori: 'Riset - Proyek Riset',
@@ -804,7 +943,6 @@
         deskripsi: 'Pengembangan arsitektur Vision Transformer dan CNN ringan untuk inspeksi kualitas visual secara real-time dengan latensi rendah.',
         tautan: 'IEEE ICIP / ICIIRDS 2026',
         gambar: SVG_AI_FALLBACK,
-        status: 'Active',
       },
       {
         id: 'RST-002',
@@ -816,7 +954,6 @@
         deskripsi: 'Riset pemodelan bahasa berbasis dokumen terverifikasi untuk meminimalkan halusinasi AI pada dokumen teknis dan regulasi nasional.',
         tautan: 'IPT NLP Lab • 2026',
         gambar: SVG_CLOCK_FALLBACK,
-        status: 'Active',
       },
       {
         id: 'RST-003',
@@ -828,7 +965,6 @@
         deskripsi: 'Hilirisasi model Computer Vision dan Retrieval-Augmented Generation (RAG) domain tertutup untuk lini manufaktur dan dokumen teknis.',
         tautan: 'Applied AI Lab IPT',
         gambar: '',
-        status: 'Active',
       },
       {
         id: 'RST-004',
@@ -840,7 +976,6 @@
         deskripsi: 'Pendampingan independen bagi perusahaan dan lembaga dalam merancang arsitektur AI, audit bias & akurasi model, serta kesiapan infrastruktur data.',
         tautan: 'imanparyudi@gmail.com',
         gambar: '',
-        status: 'Active',
       },
       {
         id: 'RST-005',
@@ -852,7 +987,6 @@
         deskripsi: 'Pelatihan intensif mengenai perlindungan data sensitif, keamanan pipeline Machine Learning dari serangan adversarial, dan ketahanan siber.',
         tautan: 'Batch Q4 2026',
         gambar: '',
-        status: 'Active',
       },
       {
         id: 'RST-006',
@@ -864,11 +998,10 @@
         deskripsi: 'Terbuka bagi lulusan S1/S2/S3 Ilmu Komputer, Matematika, atau Statistika yang memiliki minat kuat pada publikasi ilmiah dan pengembangan prototipe AI.',
         tautan: 'imanparyudi@gmail.com',
         gambar: '',
-        status: 'Active',
       },
     ];
 
-    const DEFAULT_PROFIL = {
+    let profilData = {
       address_topbar: 'Jakarta – lantai 2, 12640 Indonesia',
       hero_title_id: 'IPT Research adalah pusat penelitian untuk aplikasi AI dan Data Science',
       hero_title_en: 'IPT Research is a research center for AI and Data Science applications',
@@ -923,143 +1056,67 @@
       social_github: 'https://github.com',
     };
 
-    const RESEARCH_GROUPS_DATA = [
+    const researchGroupsCatalog = [
       {
-        id: 'GRP-01',
+        id: 'rg-aiml',
         title_id: 'Applied Artificial Intelligence & Machine Learning',
         title_en: 'Applied Artificial Intelligence & Machine Learning',
-        p1_id: 'Kelompok riset ini berfokus pada pengembangan algoritma pembelajaran mesin terapan, pemodelan prediktif, dan optimasi keputusan berbasis data skala besar.',
-        p1_en: 'This research group focuses on applied machine learning algorithms, predictive modeling, and data-driven decision optimization at scale.',
-        p2_id: 'Penelitian mencakup arsitektur pembelajaran terawasi dan tanpa pengawasan, pembelajaran transfer, serta evaluasi ketahanan model di lingkungan industri.',
-        p2_en: 'Research spans supervised and unsupervised learning architectures, transfer learning, and model robustness evaluation in industrial settings.',
-        lead_id: 'TIM-001',
-        lead_name: 'Dr. Iman Paryudi',
-        image: SVG_AI_FALLBACK,
+        leadId: 'TIM-001',
+        leadName: 'Dr. Iman Paryudi',
+        image: SVG_GROUP_FALLBACK,
+        p1_id: 'Kelompok riset Applied AI & Machine Learning berfokus pada perancangan model prediktif, sistem pendukung keputusan, serta algoritma pembelajaran mesin yang adaptif dan dapat dijelaskan (Explainable AI).',
+        p1_en: 'The Applied AI & Machine Learning group conducts fundamental and applied research in predictive modeling, decision support systems, and explainable machine learning algorithms.',
+        p2_id: 'Aktivitas riset kami mencakup optimasi model statistik, integrasi pengetahuan domain, serta validasi sistem cerdas pada sektor industri, kesehatan, dan lingkungan.',
+        p2_en: 'Our research spans statistical model optimization, domain knowledge integration, and intelligent system validation across industrial, healthcare, and environmental sectors.',
       },
       {
-        id: 'GRP-02',
+        id: 'rg-cv',
         title_id: 'Computer Vision & Intelligent Image Recognition',
         title_en: 'Computer Vision & Intelligent Image Recognition',
-        p1_id: 'Mengembangkan metode pengenalan citra dan video berbasis Deep Learning dan Vision Transformers untuk inspeksi kualitas otomatis maupun analisis citra medis.',
-        p1_en: 'Develops deep learning and Vision Transformer methods for automated visual inspection, remote sensing, and scientific image analysis.',
-        p2_id: 'Berperan aktif dalam konferensi internasional ICIIRDS dengan fokus pada efisiensi komputasi real-time.',
-        p2_en: 'Actively contributes to the ICIIRDS international conference with a focus on real-time computational efficiency.',
-        lead_id: 'TIM-007',
-        lead_name: 'Dr. Aditya Pratama',
-        image: SVG_CLOCK_FALLBACK,
+        leadId: 'TIM-007',
+        leadName: 'Dr. Aditya Pratama',
+        image: SVG_AI_FALLBACK,
+        p1_id: 'Kelompok riset Computer Vision mengembangkan metode pengenalan citra berbasis Deep Learning dan Vision Transformer untuk deteksi objek, segmentasi citra medis, serta inspeksi kualitas otomatis.',
+        p1_en: 'The Computer Vision group develops deep learning and Vision Transformer image recognition methods for object detection, biomedical imaging, and automated industrial quality inspection.',
+        p2_id: 'Penelitian diarahkan untuk menghasilkan inferensi berlatensi rendah dan akurasi tinggi pada kondisi pencahayaan maupun sensor yang beragam.',
+        p2_en: 'Research focuses on low-latency, high-precision visual inference under diverse sensor and environmental conditions.',
       },
       {
-        id: 'GRP-03',
-        title_id: 'Natural Language Processing & Knowledge Graphs',
-        title_en: 'Natural Language Processing & Knowledge Graphs',
-        p1_id: 'Meneliti pemrosesan bahasa alami berbahasa Indonesia, Retrieval-Augmented Generation (RAG) terverifikasi, serta ekstraksi pengetahuan dari dokumen teknis.',
-        p1_en: 'Investigates Indonesian Natural Language Processing, verifiable Retrieval-Augmented Generation (RAG), and structured knowledge extraction.',
-        p2_id: 'Menghasilkan sistem asisten dokumen yang dapat diaudit sumber rujukannya untuk lembaga pendidikan dan industri.',
-        p2_en: 'Delivers source-auditable document assistants for academic institutions and regulated enterprises.',
-        lead_id: 'TIM-008',
-        lead_name: 'Dr. Farah Nabila',
-        image: SVG_GROUP_FALLBACK,
+        id: 'rg-nlp',
+        title_id: 'Natural Language Processing & Knowledge Systems',
+        title_en: 'Natural Language Processing & Knowledge Systems',
+        leadId: 'TIM-008',
+        leadName: 'Dr. Farah Nabila',
+        image: SVG_CLOCK_FALLBACK,
+        p1_id: 'Fokus penelitian kelompok ini meliputi pemrosesan bahasa alami berbahasa Indonesia, grafik pengetahuan, dan arsitektur Retrieval-Augmented Generation (RAG) yang terverifikasi.',
+        p1_en: 'This group focuses on Indonesian natural language processing, knowledge graphs, and verifiable Retrieval-Augmented Generation (RAG) architectures.',
+        p2_id: 'Kami memastikan setiap keluaran model bahasa memiliki rujukan dokumen sumber yang dapat diaudit secara transparan.',
+        p2_en: 'We ensure every language model output is grounded in auditable, verifiable source documents.',
+      },
+      {
+        id: 'rg-sec',
+        title_id: 'Information Security & AI System Resilience',
+        title_en: 'Information Security & AI System Resilience',
+        leadId: 'TIM-009',
+        leadName: 'Dr. Reza Pahlevi',
+        image: SVG_AI_FALLBACK,
+        p1_id: 'Kelompok riset ini meneliti keamanan siber berbasis data, ketahanan model AI terhadap manipulasi adversarial, serta analitik privasi data.',
+        p1_en: 'This research group investigates data-driven cybersecurity, AI model robustness against adversarial manipulation, and privacy-preserving analytics.',
+        p2_id: 'Melalui pendekatan pengujian sistematis dan pemodelan ancaman, kami membantu institusi melindungi infrastruktur digital kritis.',
+        p2_en: 'Through systematic security testing and threat modeling, we help institutions protect critical digital infrastructures.',
       },
     ];
 
-    // Bilingual Dictionary
-    const i18n = {
-      id: {
-        nav_home: 'Home',
-        nav_research: 'Riset',
-        nav_applied: 'Penelitian Terapan',
-        nav_services: 'Layanan Profesional',
-        nav_trainings: 'Pelatihan',
-        nav_events: 'Acara',
-        nav_working: 'Bekerja di IPT',
-        nav_about: 'Tentang',
-        sub_publications: 'Publikasi Ilmiah',
-        sub_center: 'Pusat Riset AI & Data Science',
-        sub_projects: 'Proyek Riset',
-        sub_groups: 'Kelompok Riset',
-        sub_advisories: 'Kajian & Advisori AI',
-        sub_teaching: 'Pengajaran | Mata Kuliah',
-        sub_thesis: 'Bimbingan Skripsi | Tesis | Disertasi',
-        sub_conferences: 'Konferensi Ilmiah',
-        sub_applied_overview: 'Sekilas Penelitian Terapan',
-        sub_applied_cv: 'Inspeksi Kualitas Visual Berbasis AI',
-        sub_applied_rag: 'Asisten Pengetahuan RAG Terverifikasi',
-        sub_applied_eval: 'Evaluasi & Audit Ekosistem Model AI',
-        sub_team: 'Tim',
-        sub_center_profile: 'Pusat Riset AI & Data Science',
-        sub_partners: 'Mitra & Kolaborasi',
-        sub_networks: 'Asosiasi & Jejaring',
-        sub_sdg: 'Tujuan Pembangunan Berkelanjutan (SDG)',
-        sub_contact: 'Kontak',
-        recent_news_heading: 'Berita Terkini:',
-        upcoming_events_heading: 'Acara mendatang @ IPT',
-        at_a_glance_heading: 'IPT Research sekilas',
-        read_more: 'Read More',
-        team_cat_management: 'Management',
-        team_cat_researcher: 'Researcher',
-        team_cat_staff: 'Staff',
-        team_cat_alumni: 'Alumni',
-        team_dir_sidebar: 'Tim',
-        footer_contact: 'Kontak',
-        footer_copyright: '© 2026 IPT Research. Seluruh hak cipta dilindungi.',
-        footer_sheets: 'Dihubungkan dengan Google Sheets System.',
-        footer_refresh: 'Segarkan Data',
-      },
-      en: {
-        nav_home: 'Home',
-        nav_research: 'Research',
-        nav_applied: 'Applied Research',
-        nav_services: 'Professional Services',
-        nav_trainings: 'Security Trainings',
-        nav_events: 'Events',
-        nav_working: 'Working at IPT',
-        nav_about: 'About',
-        sub_publications: 'Publications',
-        sub_center: 'AI & Data Science Research Center',
-        sub_projects: 'Research Projects',
-        sub_groups: 'Research Groups',
-        sub_advisories: 'AI Advisories & Studies',
-        sub_teaching: 'Teaching | Courses',
-        sub_thesis: 'Bachelor | Master | PhD - Thesis Supervision',
-        sub_conferences: 'Conferences',
-        sub_applied_overview: 'Applied Research Overview',
-        sub_applied_cv: 'AI-Driven Visual Quality Inspection',
-        sub_applied_rag: 'Verified RAG Knowledge Assistant',
-        sub_applied_eval: 'AI Model Ecosystem Evaluation',
-        sub_team: 'Team',
-        sub_center_profile: 'AI & Data Science Research Center',
-        sub_partners: 'Partners',
-        sub_networks: 'Associations & Networks',
-        sub_sdg: 'Sustainable Development Goals (SDG)',
-        sub_contact: 'Contact',
-        recent_news_heading: 'Recent News:',
-        upcoming_events_heading: 'Upcoming events @ IPT',
-        at_a_glance_heading: 'IPT Research at a glance',
-        read_more: 'Read More',
-        team_cat_management: 'Management',
-        team_cat_researcher: 'Researcher',
-        team_cat_staff: 'Staff',
-        team_cat_alumni: 'Alumni',
-        team_dir_sidebar: 'Team',
-        footer_contact: 'Contact',
-        footer_copyright: '© 2026 IPT Research. All rights reserved.',
-        footer_sheets: 'Connected to Google Sheets System.',
-        footer_refresh: 'Refresh Data',
-      },
-    };
-
-    // Mutable Runtime State
     let currentLang = 'id';
     let currentRoute = 'home';
-    let selectedMemberId = null;
+    let currentMemberId = null;
     let currentProjectSlide = 0;
+    let risetFilterQuery = '';
+    let openTeamAccordion = { Management: true, Researcher: true, Staff: false, Alumni: false };
 
-    let newsData = DEFAULT_NEWS.slice();
-    let eventsData = DEFAULT_EVENTS.slice();
-    let teamMembersData = DEFAULT_TEAM.slice();
-    let risetData = DEFAULT_RISET.slice();
-    let profilData = Object.assign({}, DEFAULT_PROFIL);
-
+    // -------------------------------------------------------------------------
+    // 1. DATA NORMALIZATION & LOCAL / GOOGLE SHEETS HYDRATION
+    // -------------------------------------------------------------------------
     function escapeHtmlSafe(str) {
       return String(str || '')
         .replace(/&/g, '&amp;')
@@ -1068,9 +1125,6 @@
         .replace(/"/g, '&quot;');
     }
 
-    // -------------------------------------------------------------------------
-    // DATA NORMALIZERS & CACHE HYDRATION
-    // -------------------------------------------------------------------------
     function normalizeTeamCategory(rawCat, rawStatus) {
       const cat = String(rawCat || '').trim().toLowerCase();
       const st = String(rawStatus || '').trim().toLowerCase();
@@ -1084,121 +1138,154 @@
     function normalizeBeritaRows(rows) {
       return rows
         .filter((r) => !r.status || !['draft', 'hidden'].includes(String(r.status).toLowerCase()))
-        .map((r, idx) => ({
-          id: r.id || `BRT-${idx + 1}`,
-          tanggal: r.tanggal || '',
-          judul_id: r.judul_id || r.judul || 'Berita IPT Research',
-          judul_en: r.judul_en || r.judul_id || r.judul || 'IPT Research News',
-          excerpt_id: r.excerpt_id || r.ringkasan || '',
-          excerpt_en: r.excerpt_en || r.excerpt_id || r.ringkasan || '',
-          konten_id: r.konten_id || r.excerpt_id || '',
-          konten_en: r.konten_en || r.konten_id || r.excerpt_en || '',
-          gambar: r.gambar || SVG_AI_FALLBACK,
-        }));
+        .map((r, idx) => {
+          const rawImg = r.gambar || r.foto || r.image || r.thumbnail || r.url_gambar || '';
+          return {
+            id: r.id || `BRT-${idx + 1}`,
+            tanggal: r.tanggal || '',
+            judul_id: r.judul_id || r.judul || 'Berita IPT Research',
+            judul_en: r.judul_en || r.judul_id || r.judul || 'IPT Research News',
+            excerpt_id: r.excerpt_id || r.ringkasan || '',
+            excerpt_en: r.excerpt_en || r.excerpt_id || r.ringkasan || '',
+            konten_id: r.konten_id || r.excerpt_id || '',
+            konten_en: r.konten_en || r.konten_id || r.excerpt_en || '',
+            gambar: String(rawImg).trim() || SVG_AI_FALLBACK,
+          };
+        });
     }
 
     function normalizeAcaraRows(rows) {
-      return rows.map((r, idx) => ({
-        id: r.id || `ACR-${idx + 1}`,
-        judul_id: r.judul_id || r.judul || 'Acara IPT Research',
-        judul_en: r.judul_en || r.judul_id || r.judul || 'IPT Research Event',
-        tanggal: r.tanggal || '',
-        lokasi: r.lokasi || 'Jakarta – lantai 2, 12640 Indonesia',
-        deskripsi: r.deskripsi || '',
-      }));
+      return rows
+        .filter((r) => !r.status || !['hidden', 'draft'].includes(String(r.status).toLowerCase()))
+        .map((r, idx) => ({
+          id: r.id || `ACR-${idx + 1}`,
+          judul_id: r.judul_id || r.judul || 'Acara IPT Research',
+          judul_en: r.judul_en || r.judul_id || r.judul || 'IPT Research Event',
+          tanggal: r.tanggal || '',
+          lokasi: r.lokasi || 'Jakarta – lantai 2, 12640 Indonesia',
+          deskripsi: r.deskripsi || r.ringkasan || '',
+        }));
     }
 
     function normalizeTimRows(rows) {
       return rows
         .filter((r) => !r.status || !['hidden', 'draft', 'inactive'].includes(String(r.status).toLowerCase()))
-        .map((r, idx) => ({
-          id: r.id || `TIM-${idx + 1}`,
-          kategori: normalizeTeamCategory(r.kategori, r.status),
-          nama: r.nama || 'Peneliti IPT',
-          jabatan_id: r.jabatan_id || 'Peneliti',
-          jabatan_en: r.jabatan_en || r.jabatan_id || 'Researcher',
-          keahlian: r.keahlian || '',
-          bio_id: r.bio_id || '',
-          bio_en: r.bio_en || r.bio_id || '',
-          foto: r.foto || SVG_AVATAR_FALLBACK,
-          email: r.email || '',
-          scholar: r.scholar || '',
-          linkedin: r.linkedin || '',
-          urutan: Number(r.urutan) || idx + 1,
-          status: 'Active',
-        }))
+        .map((r, idx) => {
+          const rawFoto = r.foto || r.gambar || r.image || '';
+          return {
+            id: r.id || `TIM-${idx + 1}`,
+            kategori: normalizeTeamCategory(r.kategori, r.status),
+            nama: r.nama || 'Peneliti IPT',
+            jabatan_id: r.jabatan_id || 'Peneliti',
+            jabatan_en: r.jabatan_en || r.jabatan_id || 'Researcher',
+            keahlian: r.keahlian || '',
+            bio_id: r.bio_id || '',
+            bio_en: r.bio_en || r.bio_id || '',
+            foto: String(rawFoto).trim() || SVG_AVATAR_FALLBACK,
+            email: r.email || '',
+            scholar: r.scholar || '',
+            linkedin: r.linkedin || '',
+            urutan: Number(r.urutan) || idx + 1,
+          };
+        })
         .sort((a, b) => a.urutan - b.urutan);
     }
 
     function normalizeRisetRows(rows) {
       return rows
         .filter((r) => !r.status || !['archived', 'hidden', 'draft'].includes(String(r.status).toLowerCase()))
-        .map((r, idx) => ({
-          id: r.id || `RST-${idx + 1}`,
-          kategori: r.kategori || 'Riset',
-          judul_id: r.judul_id || r.judul || 'Program Riset IPT',
-          judul_en: r.judul_en || r.judul_id || r.judul || 'IPT Research Program',
-          koordinator: r.koordinator || r.penulis || 'Dr. Iman Paryudi',
-          tahun: r.tahun || '2026',
-          deskripsi: r.deskripsi || r.ringkasan || '',
-          tautan: r.tautan || r.link || '',
-          gambar: r.gambar || '',
-          status: 'Active',
-        }));
+        .map((r, idx) => {
+          const rawImg = r.gambar || r.foto || r.image || '';
+          return {
+            id: r.id || `RST-${idx + 1}`,
+            kategori: r.kategori || 'Riset',
+            judul_id: r.judul_id || r.judul || 'Program Riset IPT',
+            judul_en: r.judul_en || r.judul_id || r.judul || 'IPT Research Program',
+            koordinator: r.koordinator || r.penulis || 'Dr. Iman Paryudi',
+            tahun: r.tahun || '2026',
+            deskripsi: r.deskripsi || r.ringkasan || '',
+            tautan: r.tautan || r.link || '',
+            gambar: String(rawImg).trim(),
+          };
+        });
     }
 
-    function getSheetsEndpointUrl() {
-      const qsUrl = new URLSearchParams(window.location.search).get('api');
-      if (qsUrl && qsUrl.startsWith('https://')) return qsUrl.trim();
-      if (DEFAULT_SHEETS_API_URL && DEFAULT_SHEETS_API_URL.startsWith('https://')) {
-        return DEFAULT_SHEETS_API_URL.trim();
+    function applyParsedPayload(parsed) {
+      if (!parsed || typeof parsed !== 'object') return;
+      if (Array.isArray(parsed.berita) && parsed.berita.length > 0) {
+        newsData = normalizeBeritaRows(parsed.berita);
       }
+      if (Array.isArray(parsed.acara) && parsed.acara.length > 0) {
+        eventsData = normalizeAcaraRows(parsed.acara);
+      }
+      if (Array.isArray(parsed.tim) && parsed.tim.length > 0) {
+        teamData = normalizeTimRows(parsed.tim);
+      }
+      if (Array.isArray(parsed.riset) && parsed.riset.length > 0) {
+        risetData = normalizeRisetRows(parsed.riset);
+      }
+      if (parsed.profil && typeof parsed.profil === 'object') {
+        profilData = Object.assign({}, profilData, parsed.profil);
+      }
+      applyStaticProfileBindings();
+    }
+
+    function applyStaticProfileBindings() {
+      const isId = currentLang === 'id';
+      const topAddr = document.getElementById('topbar-address');
+      if (topAddr) topAddr.textContent = profilData.address_topbar || 'Jakarta – lantai 2, 12640 Indonesia';
+
+      const heroTitle = document.getElementById('hero-title');
+      if (heroTitle) heroTitle.textContent = isId ? profilData.hero_title_id : profilData.hero_title_en;
+
+      const heroSub = document.getElementById('hero-subtitle');
+      if (heroSub) heroSub.textContent = isId ? profilData.hero_subtitle_id : profilData.hero_subtitle_en;
+
+      const fAddr1 = document.getElementById('footer-addr-1');
+      if (fAddr1) fAddr1.textContent = profilData.footer_addr_1 || 'Jakarta – lantai 2';
+      const fAddr2 = document.getElementById('footer-addr-2');
+      if (fAddr2) fAddr2.textContent = profilData.footer_addr_2 || '12640 Jakarta, Indonesia';
+
+      const fEmail = document.getElementById('footer-email');
+      if (fEmail) {
+        fEmail.textContent = profilData.contact_email || 'imanparyudi@gmail.com';
+        fEmail.href = `mailto:${profilData.contact_email || 'imanparyudi@gmail.com'}`;
+      }
+      const fPhone = document.getElementById('footer-phone');
+      if (fPhone) fPhone.textContent = profilData.contact_phone || '+43 (1) 505 36 88';
+    }
+
+    function getSheetsEndpointConfig() {
+      let apiUrl = (DEFAULT_SHEETS_API_URL || '').trim();
+      let spreadsheetId = '';
+
       try {
-        const direct = localStorage.getItem('ipt_sheets_api_url');
-        if (direct && direct.startsWith('https://')) return direct.trim();
-        const cfgRaw = localStorage.getItem(CMS_CONFIG_KEY);
-        if (cfgRaw) {
-          const cfg = JSON.parse(cfgRaw);
-          if (cfg && cfg.sheetsUrl && cfg.sheetsUrl.startsWith('https://')) {
-            return cfg.sheetsUrl.trim();
+        const params = new URLSearchParams(window.location.search);
+        const qApi = params.get('api');
+        if (qApi && qApi.startsWith('https://')) apiUrl = qApi.trim();
+        const qSheet = params.get('spreadsheetId');
+        if (qSheet) spreadsheetId = qSheet.trim();
+      } catch (e) {}
+
+      try {
+        const savedUrl = localStorage.getItem('ipt_sheets_api_url');
+        if (!apiUrl && savedUrl && savedUrl.startsWith('https://')) apiUrl = savedUrl.trim();
+        const rawCfg = localStorage.getItem(CMS_CONFIG_KEY);
+        if (rawCfg) {
+          const parsedCfg = JSON.parse(rawCfg);
+          if (!apiUrl && parsedCfg.sheetsUrl && parsedCfg.sheetsUrl.startsWith('https://')) {
+            apiUrl = parsedCfg.sheetsUrl.trim();
+          }
+          if (!spreadsheetId && parsedCfg.spreadsheetId) {
+            spreadsheetId = parsedCfg.spreadsheetId.trim();
           }
         }
       } catch (e) {}
-      return '';
+
+      return { apiUrl, spreadsheetId };
     }
 
-    function getStoredSpreadsheetId() {
-      try {
-        const cfgRaw = localStorage.getItem(CMS_CONFIG_KEY);
-        if (cfgRaw) {
-          const cfg = JSON.parse(cfgRaw);
-          if (cfg && cfg.spreadsheetId) return String(cfg.spreadsheetId).trim();
-        }
-      } catch (e) {}
-      return '';
-    }
-
-    function applyDatasetPayload(payload) {
-      if (!payload || typeof payload !== 'object') return;
-      if (Array.isArray(payload.berita) && payload.berita.length > 0) {
-        newsData = normalizeBeritaRows(payload.berita);
-      }
-      if (Array.isArray(payload.acara) && payload.acara.length > 0) {
-        eventsData = normalizeAcaraRows(payload.acara);
-      }
-      if (Array.isArray(payload.tim) && payload.tim.length > 0) {
-        teamMembersData = normalizeTimRows(payload.tim);
-      }
-      if (Array.isArray(payload.riset) && payload.riset.length > 0) {
-        risetData = normalizeRisetRows(payload.riset);
-      }
-      if (payload.profil && typeof payload.profil === 'object') {
-        profilData = Object.assign({}, profilData, payload.profil);
-      }
-      applyProfileChrome();
-    }
-
-    function hydrateFromCache() {
+    function hydrateFromLocalStorage() {
       try {
         if (localStorage.getItem(PUBLIC_BUILD_KEY) !== APP_BUILD_VERSION) {
           localStorage.setItem(PUBLIC_BUILD_KEY, APP_BUILD_VERSION);
@@ -1207,126 +1294,114 @@
       } catch (e) {}
 
       try {
-        const cmsRaw = localStorage.getItem(CMS_DATA_KEY);
-        const pubRaw = localStorage.getItem(PUBLIC_CACHE_KEY);
-        const cmsObj = cmsRaw ? JSON.parse(cmsRaw) : null;
-        const pubObj = pubRaw ? JSON.parse(pubRaw) : null;
-
-        if (cmsObj && pubObj) {
-          applyDatasetPayload((cmsObj.updatedAt || 0) >= (pubObj.updatedAt || 0) ? cmsObj : pubObj);
-        } else if (cmsObj) {
-          applyDatasetPayload(cmsObj);
-        } else if (pubObj) {
-          applyDatasetPayload(pubObj);
+        const rawCms = localStorage.getItem(CMS_DATA_KEY);
+        if (rawCms) {
+          applyParsedPayload(JSON.parse(rawCms));
+          return;
+        }
+        const rawCache = localStorage.getItem(PUBLIC_CACHE_KEY);
+        if (rawCache) {
+          applyParsedPayload(JSON.parse(rawCache));
         }
       } catch (e) {}
     }
 
-    async function syncGoogleSheetsData(forceRender = false) {
-      const endpoint = getSheetsEndpointUrl();
-      if (!endpoint) return false;
+    async function syncGoogleSheetsData(silent = true) {
+      const cfg = getSheetsEndpointConfig();
+      const indicator = document.getElementById('sheets-sync-indicator');
+      if (!cfg.apiUrl || !cfg.apiUrl.startsWith('https://script.google.com/')) {
+        if (indicator) indicator.textContent = 'Dihubungkan dengan Google Sheets System.';
+        return;
+      }
+
       try {
-        const sep = endpoint.includes('?') ? '&' : '?';
-        const ssId = getStoredSpreadsheetId();
-        const url = `${endpoint}${sep}_t=${Date.now()}${ssId ? `&spreadsheetId=${encodeURIComponent(ssId)}` : ''}`;
-        const res = await fetch(url, { method: 'GET', cache: 'no-store' });
-        if (!res.ok) return false;
-        const json = await res.json();
-        if (json && json.status !== 'error') {
-          applyDatasetPayload(json);
+        const sep = cfg.apiUrl.includes('?') ? '&' : '?';
+        const qs = new URLSearchParams();
+        qs.set('_t', String(Date.now()));
+        if (cfg.spreadsheetId) qs.set('spreadsheetId', cfg.spreadsheetId);
+
+        const res = await fetch(`${cfg.apiUrl}${sep}${qs.toString()}`, {
+          method: 'GET',
+          cache: 'no-store',
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (data && data.status === 'ok') {
+          applyParsedPayload(data);
           try {
-            localStorage.setItem(PUBLIC_CACHE_KEY, JSON.stringify(Object.assign({}, json, { updatedAt: Date.now() })));
+            localStorage.setItem(PUBLIC_CACHE_KEY, JSON.stringify(data));
           } catch (e) {}
-          if (forceRender) renderRouteView();
-          return true;
+          if (indicator) {
+            indicator.textContent = `Tersinkronisasi dengan Google Sheets (${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} WIB).`;
+          }
+          renderRouteView();
         }
       } catch (err) {
-        console.warn('Google Sheets sync warning:', err);
+        if (!silent && indicator) {
+          indicator.textContent = 'Menampilkan data cache lokal (Google Sheets offline).';
+        }
       }
-      return false;
     }
 
-    async function manualRefreshSheets() {
-      const ok = await syncGoogleSheetsData(true);
-      if (!ok) {
-        hydrateFromCache();
-        renderRouteView();
-      }
+    function forceRefreshPublicData() {
+      try {
+        localStorage.removeItem(PUBLIC_CACHE_KEY);
+      } catch (e) {}
+      syncGoogleSheetsData(false);
     }
 
     // -------------------------------------------------------------------------
-    // PROFILE CHROME & LANGUAGE SWITCHER
+    // 2. LANGUAGE & ROUTER NAVIGATION
     // -------------------------------------------------------------------------
-    function applyProfileChrome() {
-      const topAddr = document.getElementById('topbar-address');
-      if (topAddr) topAddr.textContent = profilData.address_topbar || 'Jakarta – lantai 2, 12640 Indonesia';
-
-      const f1 = document.getElementById('footer-addr-1');
-      const f2 = document.getElementById('footer-addr-2');
-      const fEmail = document.getElementById('footer-email');
-      const fPhone = document.getElementById('footer-phone');
-
-      if (f1) f1.textContent = profilData.footer_addr_1 || 'Jakarta – lantai 2';
-      if (f2) f2.textContent = profilData.footer_addr_2 || '12640 Jakarta, Indonesia';
-      if (fEmail) {
-        fEmail.textContent = profilData.contact_email || 'imanparyudi@gmail.com';
-        fEmail.href = `mailto:${profilData.contact_email || 'imanparyudi@gmail.com'}`;
-      }
-      if (fPhone) fPhone.textContent = profilData.contact_phone || '+43 (1) 505 36 88';
-    }
-
     function setLanguage(lang) {
-      currentLang = lang;
-      const btnId = document.getElementById('btn-lang-id');
-      const btnEn = document.getElementById('btn-lang-en');
-
-      if (lang === 'id') {
-        btnId.className = 'inline-flex items-center gap-1 font-bold text-[#1F2937] hover:text-[#0077B6] transition-colors';
-        btnEn.className = 'inline-flex items-center gap-1 font-medium text-[#6B7280] hover:text-[#0077B6] transition-colors';
+      currentLang = lang === 'en' ? 'en' : 'id';
+      const btnId = document.getElementById('lang-btn-id');
+      const btnEn = document.getElementById('lang-btn-en');
+      if (currentLang === 'id') {
+        btnId.className = 'inline-flex items-center gap-1 text-[#1F2937] font-bold';
+        btnEn.className = 'inline-flex items-center gap-1 text-gray-400 hover:text-[#0077B6]';
       } else {
-        btnEn.className = 'inline-flex items-center gap-1 font-bold text-[#1F2937] hover:text-[#0077B6] transition-colors';
-        btnId.className = 'inline-flex items-center gap-1 font-medium text-[#6B7280] hover:text-[#0077B6] transition-colors';
+        btnEn.className = 'inline-flex items-center gap-1 text-[#1F2937] font-bold';
+        btnId.className = 'inline-flex items-center gap-1 text-gray-400 hover:text-[#0077B6]';
       }
 
       document.querySelectorAll('[data-i18n]').forEach((el) => {
         const key = el.getAttribute('data-i18n');
-        if (i18n[lang] && i18n[lang][key]) {
-          el.textContent = i18n[lang][key];
+        if (i18n[currentLang][key]) {
+          el.textContent = i18n[currentLang][key];
         }
       });
 
+      applyStaticProfileBindings();
       renderRouteView();
     }
 
-    // -------------------------------------------------------------------------
-    // ROUTER & HERO BANNER
-    // -------------------------------------------------------------------------
-    function navigateTo(route, memberId = null) {
-      currentRoute = route;
-      if (memberId) {
-        selectedMemberId = memberId;
-      } else if (route !== 'tim-detail') {
-        selectedMemberId = null;
+    function navigateTo(route, param = null, updateHash = true) {
+      currentRoute = route || 'home';
+      if (route === 'tim-detail' && param) {
+        currentMemberId = param;
       }
 
-      try {
-        const hashVal = route === 'tim-detail' && selectedMemberId ? `#tim/${selectedMemberId}` : `#${route}`;
-        history.replaceState(null, '', hashVal);
-      } catch (e) {}
+      if (updateHash) {
+        const nextHash = route === 'tim-detail' && param ? `#tim/${param}` : `#${route}`;
+        if (window.location.hash !== nextHash) {
+          history.replaceState(null, '', nextHash);
+        }
+      }
 
       // Update active nav highlight
-      document.querySelectorAll('.main-nav-link').forEach((el) => {
-        const navKey = el.getAttribute('data-nav');
-        const isRisetMatch = navKey === 'riset' && route.startsWith('riset');
-        const isAboutMatch = navKey === 'tentang' && (route === 'tentang' || route === 'tim' || route === 'tim-detail');
-        const isExact = navKey === route;
-
-        if (isExact || isRisetMatch || isAboutMatch) {
-          el.classList.add('border-[#0077B6]', 'text-[#0077B6]', 'font-semibold');
-          el.classList.remove('border-transparent');
+      document.querySelectorAll('.nav-link-item').forEach((link) => {
+        const navKey = link.getAttribute('data-nav');
+        const isRisetChild = currentRoute.startsWith('riset');
+        const isTentangChild = currentRoute === 'tentang' || currentRoute === 'tim' || currentRoute === 'tim-detail';
+        if (
+          navKey === currentRoute ||
+          (navKey === 'riset' && isRisetChild) ||
+          (navKey === 'tentang' && isTentangChild)
+        ) {
+          link.classList.add('active');
         } else {
-          el.classList.remove('border-[#0077B6]', 'text-[#0077B6]', 'font-semibold');
-          el.classList.add('border-transparent');
+          link.classList.remove('active');
         }
       });
 
@@ -1334,334 +1409,182 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function renderHeroBanner(title, subtitle = '', breadcrumbParts = []) {
-      const box = document.getElementById('hero-banner-container');
-      if (!box) return;
+    function parseHashRoute() {
+      const raw = (window.location.hash || '').replace(/^#/, '').trim();
+      if (!raw || raw === 'home') {
+        navigateTo('home', null, false);
+        return;
+      }
+      if (raw.startsWith('tim/')) {
+        const mId = raw.slice(4);
+        navigateTo('tim-detail', mId, false);
+        return;
+      }
+      navigateTo(raw, null, false);
+    }
 
+    // -------------------------------------------------------------------------
+    // 3. HERO BANNER & BREADCRUMB CONTROLLER
+    // -------------------------------------------------------------------------
+    function updateHeroBanner(titleText, breadcrumbs = []) {
+      const homeEl = document.getElementById('hero-home-content');
+      const subEl = document.getElementById('hero-subpage-content');
       if (currentRoute === 'home') {
-        box.innerHTML = `
-          <div class="max-w-3xl">
-            <h1 class="text-2xl sm:text-[34px] font-bold leading-[1.24] tracking-tight">${escapeHtmlSafe(title)}</h1>
-            <p class="text-[13.5px] sm:text-[15px] text-blue-50 mt-2.5">${escapeHtmlSafe(subtitle)}</p>
-          </div>
-        `;
+        homeEl.classList.remove('hidden');
+        subEl.classList.add('hidden');
+        applyStaticProfileBindings();
         return;
       }
 
-      const crumbsHtml = breadcrumbParts
-        .map((part, idx) => {
-          const isLast = idx === breadcrumbParts.length - 1;
-          if (!isLast && part.route) {
-            return `<button type="button" onclick="navigateTo('${part.route}')" class="hover:underline text-blue-100">${escapeHtmlSafe(part.label)}</button>`;
-          }
-          return `<span class="text-white font-medium">${escapeHtmlSafe(part.label)}</span>`;
-        })
-        .join(' <span class="mx-1 text-blue-200">»</span> ');
+      homeEl.classList.add('hidden');
+      subEl.classList.remove('hidden');
+      document.getElementById('hero-subpage-title').textContent = titleText;
 
-      box.innerHTML = `
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <h1 class="text-2xl sm:text-[30px] font-bold tracking-tight">${escapeHtmlSafe(title)}</h1>
-          <nav aria-label="Breadcrumb" class="flex flex-wrap items-center text-xs text-blue-100">
-            <button type="button" onclick="navigateTo('home')" class="inline-flex items-center hover:text-white" aria-label="Home">
-              <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg>
-            </button>
-            <span class="mx-1.5 text-blue-200">»</span>
-            ${crumbsHtml}
-          </nav>
-        </div>
-      `;
-    }
-
-    function renderRouteView() {
-      const container = document.getElementById('main-content-area');
-      if (!container) return;
-      const isId = currentLang === 'id';
-
-      if (currentRoute === 'home') {
-        renderHeroBanner(
-          isId ? profilData.hero_title_id : profilData.hero_title_en,
-          isId ? profilData.hero_subtitle_id : profilData.hero_subtitle_en
-        );
-        renderHomeView(container);
-      } else if (currentRoute === 'tim') {
-        renderHeroBanner(isId ? 'Tim' : 'Team', '', [
-          { label: isId ? 'Tentang' : 'About', route: 'tentang' },
-          { label: isId ? 'Tim' : 'Team' },
-        ]);
-        renderTimDirectoryView(container);
-      } else if (currentRoute === 'tim-detail') {
-        const member = teamMembersData.find((m) => m.id === selectedMemberId) || teamMembersData[0];
-        if (!member) {
-          navigateTo('tim');
-          return;
+      const homeIcon = `<svg class="w-3.5 h-3.5 inline-block -mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg>`;
+      const parts = [
+        `<a href="#home" onclick="navigateTo('home'); return false;" class="hover:underline" aria-label="Home">${homeIcon}</a>`,
+      ];
+      breadcrumbs.forEach((b) => {
+        parts.push(`<span class="opacity-80">»</span>`);
+        if (b.route) {
+          parts.push(
+            `<a href="#${escapeHtmlSafe(b.route)}" onclick="navigateTo('${escapeHtmlSafe(b.route)}'); return false;" class="hover:underline">${escapeHtmlSafe(b.label)}</a>`
+          );
+        } else {
+          parts.push(`<span class="font-medium">${escapeHtmlSafe(b.label)}</span>`);
         }
-        renderHeroBanner(member.nama, '', [
-          { label: isId ? 'Tentang' : 'About', route: 'tentang' },
-          { label: isId ? 'Tim' : 'Team', route: 'tim' },
-          { label: member.nama },
-        ]);
-        renderTimMemberProfileView(container, member);
-      } else if (currentRoute === 'riset-proyek') {
-        renderHeroBanner(isId ? 'Proyek Riset' : 'Research Projects', '', [
-          { label: isId ? 'Riset' : 'Research', route: 'riset' },
-          { label: isId ? 'Proyek Riset' : 'Research Projects' },
-        ]);
-        renderProyekRisetView(container);
-      } else if (currentRoute === 'riset-kelompok') {
-        renderHeroBanner(isId ? 'Kelompok Riset' : 'Research Groups', '', [
-          { label: isId ? 'Riset' : 'Research', route: 'riset' },
-          { label: isId ? 'Kelompok Riset' : 'Research Groups' },
-        ]);
-        renderKelompokRisetView(container);
-      } else if (currentRoute === 'riset-pengajaran') {
-        renderHeroBanner(isId ? 'Pengajaran & Mata Kuliah' : 'Teaching & Courses', '', [
-          { label: isId ? 'Riset' : 'Research', route: 'riset' },
-          { label: isId ? 'Pengajaran & Mata Kuliah' : 'Teaching & Courses' },
-        ]);
-        renderPengajaranView(container);
-      } else if (currentRoute.startsWith('riset')) {
-        const subTitleMap = {
-          riset: isId ? 'Riset & Publikasi Ilmiah' : 'Research & Publications',
-          'riset-publikasi': isId ? 'Publikasi Ilmiah' : 'Publications',
-          'riset-pusat': isId ? 'Pusat Riset AI & Data Science' : 'AI & Data Science Research Center',
-          'riset-advisori': isId ? 'Kajian & Advisori AI' : 'AI Advisories & Studies',
-          'riset-bimbingan': isId ? 'Bimbingan Skripsi | Tesis | Disertasi' : 'Thesis Supervision',
-          'riset-konferensi': isId ? 'Konferensi Ilmiah' : 'Conferences',
-        };
-        const pageTitle = subTitleMap[currentRoute] || (isId ? 'Riset' : 'Research');
-        renderHeroBanner(pageTitle, '', [
-          { label: isId ? 'Riset' : 'Research', route: 'riset' },
-          { label: pageTitle },
-        ]);
-        renderRisetCatalogView(container, currentRoute, pageTitle);
-      } else if (currentRoute === 'terapan') {
-        const title = isId ? 'Penelitian Terapan & Hilirisasi Teknologi' : 'Applied Research & Technology Transfer';
-        renderHeroBanner(title, '', [{ label: isId ? 'Penelitian Terapan' : 'Applied Research' }]);
-        renderCategoryListView(container, 'Penelitian Terapan', title, true);
-      } else if (currentRoute === 'layanan') {
-        const title = isId ? 'Layanan Profesional & Konsultasi AI' : 'Professional Services & AI Consulting';
-        renderHeroBanner(title, '', [{ label: isId ? 'Layanan Profesional' : 'Professional Services' }]);
-        renderCategoryListView(container, 'Layanan Profesional', title, false);
-      } else if (currentRoute === 'pelatihan') {
-        const title = isId ? 'Pelatihan Keamanan & Data Science' : 'Security & Data Science Trainings';
-        renderHeroBanner(title, '', [{ label: isId ? 'Pelatihan' : 'Trainings' }]);
-        renderCategoryListView(container, 'Pelatihan Keamanan', title, false);
-      } else if (currentRoute === 'acara') {
-        const title = isId ? 'Acara, Konferensi & Seminar @ IPT' : 'Events, Conferences & Seminars @ IPT';
-        renderHeroBanner(title, '', [{ label: isId ? 'Acara' : 'Events' }]);
-        renderAcaraPageView(container);
-      } else if (currentRoute === 'karir') {
-        const title = isId ? 'Bekerja & Karir Peneliti di IPT' : 'Working at IPT Research';
-        renderHeroBanner(title, '', [{ label: isId ? 'Bekerja di IPT' : 'Working at IPT' }]);
-        renderCategoryListView(container, 'Bekerja di IPT', title, false);
-      } else if (currentRoute === 'tentang') {
-        const title = isId ? 'Tentang IPT Research' : 'About IPT Research';
-        renderHeroBanner(title, '', [{ label: isId ? 'Tentang' : 'About' }]);
-        renderTentangView(container);
-      }
+      });
+
+      document.getElementById('hero-breadcrumb').innerHTML = parts.join(' ');
     }
 
     // -------------------------------------------------------------------------
-    // VIEW A: HOME (BERITA TERKINI + ACARA MENDATANG @ IPT + SEKILAS)
+    // 4. SHARED SIDEBAR HELPERS
     // -------------------------------------------------------------------------
-    function renderHomeView(container) {
-      const isId = currentLang === 'id';
-
-      const newsHtml = newsData
-        .map(
-          (item) => `
-          <article class="py-6 first:pt-4 flex flex-col sm:flex-row items-start justify-between gap-5">
-            <div class="flex-1 min-w-0">
-              <h3 class="text-[17px] font-bold text-[#0077B6] hover:text-[#005F94] leading-snug">
-                <a href="#article-${escapeHtmlSafe(item.id)}" onclick="openArticleModal('${escapeHtmlSafe(item.id)}'); return false;">
-                  ${escapeHtmlSafe(isId ? item.judul_id : item.judul_en)}
-                </a>
-              </h3>
-              <div class="flex items-center gap-1.5 text-[11px] text-[#6B7280] mt-1.5">
-                <svg class="w-3.5 h-3.5 text-gray-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                  <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
-                </svg>
-                <span>${escapeHtmlSafe(item.tanggal)}</span>
-              </div>
-              <p class="text-[13px] text-[#374151] leading-relaxed mt-2.5">
-                ${escapeHtmlSafe(isId ? item.excerpt_id : item.excerpt_en)}
-                <a href="#article-${escapeHtmlSafe(item.id)}" onclick="openArticleModal('${escapeHtmlSafe(item.id)}'); return false;" class="text-[#0077B6] hover:underline font-medium ml-1">
-                  ${i18n[currentLang].read_more}
-                </a>
-              </p>
-            </div>
-            <a href="#article-${escapeHtmlSafe(item.id)}" onclick="openArticleModal('${escapeHtmlSafe(item.id)}'); return false;" class="w-full sm:w-[165px] h-[105px] shrink-0 overflow-hidden border border-gray-200 bg-gray-50 block">
-              <img src="${escapeHtmlSafe(item.gambar || SVG_AI_FALLBACK)}" onerror="this.onerror=null;this.src='${SVG_AI_FALLBACK}'" alt="${escapeHtmlSafe(isId ? item.judul_id : item.judul_en)}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" />
-            </a>
-          </article>
-        `
-        )
-        .join('');
-
-      container.innerHTML = `
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start animate-view">
-          <div class="lg:col-span-8">
-            <h2 class="text-[17px] font-bold text-[#1F2937] pb-2.5 border-b border-gray-200">
-              ${i18n[currentLang].recent_news_heading}
-            </h2>
-            <div class="divide-y divide-gray-200">
-              ${newsHtml}
-            </div>
-          </div>
-
-          <aside class="lg:col-span-4 space-y-8">
-            ${renderEventsAndGlanceSidebarHtml()}
-          </aside>
-        </div>
-      `;
-    }
-
     function renderEventsAndGlanceSidebarHtml() {
       const isId = currentLang === 'id';
-      const eventsHtml = eventsData
-        .map(
-          (ev) => `
-          <div class="mb-4">
-            <a href="#event-${escapeHtmlSafe(ev.id)}" onclick="openEventModal('${escapeHtmlSafe(ev.id)}'); return false;" class="text-[13px] font-bold text-[#0077B6] hover:underline leading-snug block">
-              ${escapeHtmlSafe(isId ? ev.judul_id : ev.judul_en)}
-            </a>
-            <div class="text-[11px] text-[#6B7280] mt-1">${escapeHtmlSafe(ev.tanggal)}</div>
-          </div>
-        `
-        )
-        .join('');
-
-      return `
-        <div>
-          <h2 class="text-[16px] font-bold text-[#1F2937] pb-2.5 border-b border-gray-200 mb-3.5">
-            ${i18n[currentLang].upcoming_events_heading}
-          </h2>
-          ${eventsHtml}
-        </div>
-
-        <div>
-          <h2 class="text-[16px] font-bold text-[#1F2937] pb-2.5 border-b border-gray-200 mb-3">
-            ${i18n[currentLang].at_a_glance_heading}
-          </h2>
-          <p class="text-[12.5px] text-[#4B5563] leading-relaxed">
-            ${escapeHtmlSafe(isId ? profilData.glance_id : profilData.glance_en)}
-          </p>
-        </div>
-      `;
-    }
-
-    function renderRisetSubSidebarHtml(activeKey) {
-      const isId = currentLang === 'id';
-      const links = [
-        { route: 'riset-publikasi', label: i18n[currentLang].sub_publications },
-        { route: 'riset-pusat', label: i18n[currentLang].sub_center },
-        { route: 'riset-proyek', label: i18n[currentLang].sub_projects },
-        { route: 'riset-kelompok', label: i18n[currentLang].sub_groups },
-        { route: 'riset-advisori', label: i18n[currentLang].sub_advisories },
-        { route: 'riset-pengajaran', label: i18n[currentLang].sub_teaching },
-        { route: 'riset-bimbingan', label: i18n[currentLang].sub_thesis },
-        { route: 'riset-konferensi', label: i18n[currentLang].sub_conferences },
-      ];
-
-      return `
-        <div class="border-t-2 border-[#0077B6] pt-3">
-          <div class="text-[13px] font-bold text-[#1F2937] pb-2 border-b border-gray-200">
-            ${isId ? 'Riset' : 'Research'}
-          </div>
-          <ul class="divide-y divide-gray-200 text-[12.5px]">
-            ${links
+      const evHtml =
+        eventsData.length === 0
+          ? `<p class="text-xs text-[#6B7280]">${isId ? 'Belum ada acara terjadwal.' : 'No upcoming events scheduled.'}</p>`
+          : eventsData
               .map(
-                (l) => `
-              <li>
-                <button
-                  type="button"
-                  onclick="navigateTo('${l.route}')"
-                  class="w-full text-left py-2.5 transition-colors ${
-                    activeKey === l.route ? 'font-bold text-[#1F2937]' : 'text-[#4B5563] hover:text-[#0077B6]'
-                  }"
-                >
-                  ${escapeHtmlSafe(l.label)}
-                </button>
-              </li>`
+                (ev) => `
+              <div class="mb-4 last:mb-0">
+                <a href="#event-${escapeHtmlSafe(ev.id)}" onclick="openEventModal('${escapeHtmlSafe(ev.id)}'); return false;" class="text-[13px] font-bold text-[#0077B6] hover:underline leading-snug block">
+                  ${escapeHtmlSafe(isId ? ev.judul_id : ev.judul_en)}
+                </a>
+                <div class="text-[11px] text-[#6B7280] mt-1">${escapeHtmlSafe(ev.tanggal)}</div>
+              </div>
+            `
               )
-              .join('')}
-          </ul>
-        </div>
+              .join('');
+
+      return `
+        <aside class="lg:col-span-4 space-y-8">
+          <div>
+            <h2 class="text-[17px] font-bold text-[#1F2937] pb-2.5 border-b border-gray-200 mb-4">
+              ${i18n[currentLang].upcoming_events}
+            </h2>
+            <div>${evHtml}</div>
+          </div>
+
+          <div>
+            <h2 class="text-[15px] font-bold text-[#1F2937] pb-2.5 border-b border-gray-200 mb-3">
+              ${i18n[currentLang].at_a_glance}
+            </h2>
+            <p class="text-[12.5px] text-[#4B5563] leading-relaxed">
+              ${escapeHtmlSafe(isId ? profilData.glance_id : profilData.glance_en)}
+            </p>
+          </div>
+        </aside>
       `;
     }
 
-    // -------------------------------------------------------------------------
-    // VIEW B: TIM DIRECTORY (4 SECTIONS: MANAGEMENT, RESEARCHER, STAFF, ALUMNI)
-    // -------------------------------------------------------------------------
-    function renderTimDirectoryView(container) {
-      const isId = currentLang === 'id';
-      const categories = [
-        { key: 'Management', label: i18n[currentLang].team_cat_management },
-        { key: 'Researcher', label: i18n[currentLang].team_cat_researcher },
-        { key: 'Staff', label: i18n[currentLang].team_cat_staff },
-        { key: 'Alumni', label: i18n[currentLang].team_cat_alumni },
+    function renderRisetSubSidebarHtml(activeSubRoute) {
+      const links = [
+        { route: 'riset-publikasi', label: i18n[currentLang].sub_publikasi },
+        { route: 'riset-pusat', label: i18n[currentLang].sub_pusat },
+        { route: 'riset-proyek', label: i18n[currentLang].sub_proyek },
+        { route: 'riset-kelompok', label: i18n[currentLang].sub_kelompok },
+        { route: 'riset-advisori', label: i18n[currentLang].sub_advisori },
+        { route: 'riset-pengajaran', label: i18n[currentLang].sub_pengajaran },
+        { route: 'riset-bimbingan', label: i18n[currentLang].sub_bimbingan },
+        { route: 'riset-konferensi', label: i18n[currentLang].sub_konferensi },
       ];
 
-      const sectionsHtml = categories
-        .map((cat) => {
-          const members = teamMembersData.filter((m) => m.kategori === cat.key);
-          if (members.length === 0) return '';
-          return `
-            <section class="pt-6">
-              <h2 class="text-[17px] font-bold text-[#1F2937] pb-2 border-b border-gray-200 mb-5">
-                ${escapeHtmlSafe(cat.label)}
-              </h2>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-x-5 gap-y-7">
-                ${members
-                  .map(
-                    (m) => `
-                  <div class="group text-center cursor-pointer" onclick="navigateTo('tim-detail', '${escapeHtmlSafe(m.id)}')">
-                    <div class="w-full aspect-[4/5] bg-gray-100 border border-gray-200 overflow-hidden mb-2.5">
-                      <img
-                        src="${escapeHtmlSafe(m.foto || SVG_AVATAR_FALLBACK)}"
-                        onerror="this.onerror=null;this.src='${SVG_AVATAR_FALLBACK}'"
-                        alt="${escapeHtmlSafe(m.nama)}"
-                        class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
-                      />
-                    </div>
-                    <div class="text-[12.5px] font-bold text-[#1F2937] group-hover:text-[#0077B6] transition-colors">
-                      ${escapeHtmlSafe(m.nama)}
-                    </div>
-                    <div class="text-[11px] text-[#6B7280] mt-0.5 leading-snug">
-                      ${escapeHtmlSafe(isId ? m.jabatan_id : m.jabatan_en)}
-                    </div>
-                  </div>`
-                  )
-                  .join('')}
-              </div>
-            </section>
-          `;
-        })
-        .join('');
+      return `
+        <aside class="lg:col-span-4">
+          <div class="border-t border-gray-200">
+            <div class="py-3 px-1 text-[13px] font-semibold text-[#1F2937] border-b border-gray-200">
+              ${i18n[currentLang].nav_riset}
+            </div>
+            <ul class="divide-y divide-gray-200 border-b border-gray-200">
+              ${links
+                .map(
+                  (l) => `
+                <li>
+                  <button
+                    type="button"
+                    onclick="navigateTo('${l.route}')"
+                    class="w-full text-left py-2.5 px-2 text-[12.5px] transition-colors ${
+                      activeSubRoute === l.route
+                        ? 'font-bold text-[#1F2937] bg-gray-50/70'
+                        : 'text-[#4B5563] hover:text-[#0077B6]'
+                    }"
+                  >
+                    ${escapeHtmlSafe(l.label)}
+                  </button>
+                </li>
+              `
+                )
+                .join('')}
+            </ul>
+          </div>
+        </aside>
+      `;
+    }
 
-      const sidebarDirHtml = categories
-        .map((cat) => {
-          const list = teamMembersData.filter((m) => m.kategori === cat.key);
-          if (list.length === 0) return '';
+    function renderTeamDirectorySidebarHtml(activeMemberId = null) {
+      const isId = currentLang === 'id';
+      const divisions = ['Management', 'Researcher', 'Staff', 'Alumni'];
+
+      const sectionsHtml = divisions
+        .map((divName) => {
+          const members = teamData.filter((m) => normalizeTeamCategory(m.kategori, '') === divName);
+          if (members.length === 0) return '';
+          const hasActive = activeMemberId && members.some((m) => m.id === activeMemberId);
+          const isOpen = hasActive || !!openTeamAccordion[divName];
+
           return `
-            <div class="border-b border-gray-200 py-2.5">
-              <div class="text-[12.5px] font-bold text-[#1F2937] mb-1.5 flex items-center justify-between">
-                <span>${escapeHtmlSafe(cat.label)}</span>
-                <span class="text-[#0077B6] text-[11px]">^</span>
-              </div>
-              <ul class="space-y-1 pl-2 border-l border-gray-200">
-                ${list
+            <div class="border-b border-gray-200">
+              <button
+                type="button"
+                onclick="toggleTeamAccordion('${divName}')"
+                class="w-full py-2.5 px-1 flex items-center justify-between text-left text-[12.5px] font-semibold text-[#1F2937] hover:text-[#0077B6]"
+              >
+                <span>${escapeHtmlSafe(divName)}</span>
+                <svg class="w-3.5 h-3.5 text-gray-500 transition-transform ${isOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                </svg>
+              </button>
+              <ul class="${isOpen ? 'block' : 'hidden'} divide-y divide-gray-100 border-t border-gray-100">
+                ${members
                   .map(
                     (m) => `
                   <li>
                     <button
                       type="button"
                       onclick="navigateTo('tim-detail', '${escapeHtmlSafe(m.id)}')"
-                      class="text-left text-[12px] text-[#4B5563] hover:text-[#0077B6] py-0.5 transition-colors"
+                      class="w-full text-left py-2 px-2 text-[12px] transition-colors ${
+                        activeMemberId === m.id
+                          ? 'font-bold text-[#1F2937] bg-gray-50'
+                          : 'text-[#4B5563] hover:text-[#0077B6]'
+                      }"
                     >
                       ${escapeHtmlSafe(m.nama)}
                     </button>
-                  </li>`
+                  </li>
+                `
                   )
                   .join('')}
               </ul>
@@ -1670,13 +1593,241 @@
         })
         .join('');
 
+      return `
+        <aside class="lg:col-span-4">
+          <div class="border-t-2 border-[#0077B6]">
+            <button
+              type="button"
+              onclick="navigateTo('tim')"
+              class="w-full text-left py-3 px-1 text-[13px] font-bold text-[#1F2937] hover:text-[#0077B6] border-b border-gray-200"
+            >
+              ${isId ? 'Tim' : 'Team'}
+            </button>
+            ${sectionsHtml}
+          </div>
+        </aside>
+      `;
+    }
+
+    function toggleTeamAccordion(divName) {
+      openTeamAccordion[divName] = !openTeamAccordion[divName];
+      renderRouteView();
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. MAIN ROUTE DISPATCHER
+    // -------------------------------------------------------------------------
+    function renderRouteView() {
+      const container = document.getElementById('main-view-container');
+      if (!container) return;
+
+      if (currentRoute === 'home') {
+        updateHeroBanner('', []);
+        renderHomeView(container);
+      } else if (currentRoute === 'tim') {
+        updateHeroBanner(currentLang === 'id' ? 'Tim' : 'Team', [
+          { label: i18n[currentLang].nav_tentang, route: 'tentang' },
+          { label: currentLang === 'id' ? 'Tim' : 'Team' },
+        ]);
+        renderTimView(container);
+      } else if (currentRoute === 'tim-detail') {
+        const member = teamData.find((m) => m.id === currentMemberId) || teamData[0];
+        if (!member) {
+          navigateTo('tim');
+          return;
+        }
+        updateHeroBanner(member.nama, [
+          { label: i18n[currentLang].nav_tentang, route: 'tentang' },
+          { label: currentLang === 'id' ? 'Tim' : 'Team', route: 'tim' },
+          { label: member.nama },
+        ]);
+        renderTimDetailView(container, member);
+      } else if (currentRoute === 'riset-proyek') {
+        updateHeroBanner(i18n[currentLang].sub_proyek, [
+          { label: i18n[currentLang].nav_riset, route: 'riset' },
+          { label: i18n[currentLang].sub_proyek },
+        ]);
+        renderProyekRisetView(container);
+      } else if (currentRoute === 'riset-kelompok') {
+        updateHeroBanner(i18n[currentLang].sub_kelompok, [
+          { label: i18n[currentLang].nav_riset, route: 'riset' },
+          { label: i18n[currentLang].sub_kelompok },
+        ]);
+        renderKelompokRisetView(container);
+      } else if (currentRoute === 'riset-pengajaran') {
+        updateHeroBanner(i18n[currentLang].sub_pengajaran, [
+          { label: i18n[currentLang].nav_riset, route: 'riset' },
+          { label: i18n[currentLang].sub_pengajaran },
+        ]);
+        renderPengajaranView(container);
+      } else if (currentRoute.startsWith('riset')) {
+        const subTitleMap = {
+          riset: i18n[currentLang].nav_riset,
+          'riset-publikasi': i18n[currentLang].sub_publikasi,
+          'riset-pusat': i18n[currentLang].sub_pusat,
+          'riset-advisori': i18n[currentLang].sub_advisori,
+          'riset-bimbingan': i18n[currentLang].sub_bimbingan,
+          'riset-konferensi': i18n[currentLang].sub_konferensi,
+        };
+        const pageTitle = subTitleMap[currentRoute] || i18n[currentLang].nav_riset;
+        const crumbs =
+          currentRoute === 'riset'
+            ? [{ label: i18n[currentLang].nav_riset }]
+            : [{ label: i18n[currentLang].nav_riset, route: 'riset' }, { label: pageTitle }];
+        updateHeroBanner(pageTitle, crumbs);
+        renderRisetCatalogView(container, currentRoute);
+      } else if (currentRoute === 'terapan') {
+        updateHeroBanner(i18n[currentLang].nav_terapan, [{ label: i18n[currentLang].nav_terapan }]);
+        renderAppliedResearchView(container);
+      } else if (currentRoute === 'layanan') {
+        updateHeroBanner(i18n[currentLang].nav_layanan, [{ label: i18n[currentLang].nav_layanan }]);
+        renderProgramCategoryView(container, 'Layanan Profesional', {
+          intro_id:
+            'IPT Research menyediakan layanan konsultasi independen, audit model kecerdasan buatan, dan perancangan arsitektur data science bagi institusi pemerintah, BUMN, dan perusahaan swasta.',
+          intro_en:
+            'IPT Research provides independent consulting, AI model auditing, and data science architecture services for public institutions and private enterprises.',
+        });
+      } else if (currentRoute === 'pelatihan') {
+        updateHeroBanner(i18n[currentLang].nav_pelatihan, [{ label: i18n[currentLang].nav_pelatihan }]);
+        renderProgramCategoryView(container, 'Pelatihan Keamanan', {
+          intro_id:
+            'Program pelatihan praktis dan lokakarya eksekutif di bidang keamanan sistem AI, perlindungan privasi data, serta rekayasa pembelajaran mesin terapan.',
+          intro_en:
+            'Hands-on technical training and executive workshops in AI system security, data privacy protection, and applied machine learning.',
+        });
+      } else if (currentRoute === 'acara') {
+        updateHeroBanner(i18n[currentLang].nav_acara, [{ label: i18n[currentLang].nav_acara }]);
+        renderAcaraView(container);
+      } else if (currentRoute === 'karir') {
+        updateHeroBanner(i18n[currentLang].nav_karir, [{ label: i18n[currentLang].nav_karir }]);
+        renderProgramCategoryView(container, 'Bekerja di IPT', {
+          intro_id:
+            'Bergabunglah bersama tim peneliti dan insinyur data science IPT Research untuk berkontribusi dalam publikasi ilmiah bereputasi serta inovasi teknologi AI di Indonesia.',
+          intro_en:
+            'Join the IPT Research team of scientists and data engineers to contribute to peer-reviewed research and applied AI innovation in Indonesia.',
+        });
+      } else {
+        updateHeroBanner(i18n[currentLang].nav_tentang, [{ label: i18n[currentLang].nav_tentang }]);
+        renderTentangView(container);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. INDIVIDUAL VIEW RENDERERS
+    // -------------------------------------------------------------------------
+    function renderHomeView(container) {
+      const isId = currentLang === 'id';
+
+      const newsHtml = newsData
+        .map((item) => {
+          const resolvedImg = resolveSmartImageUrl(item.gambar || SVG_AI_FALLBACK);
+          return `
+            <article class="py-6 first:pt-4 flex flex-col sm:flex-row items-start justify-between gap-5">
+              <div class="flex-1 min-w-0">
+                <h3 class="text-[17px] font-bold text-[#0077B6] hover:text-[#005F94] leading-snug">
+                  <a href="#article-${escapeHtmlSafe(item.id)}" onclick="openArticleModal('${escapeHtmlSafe(item.id)}'); return false;">
+                    ${escapeHtmlSafe(isId ? item.judul_id : item.judul_en)}
+                  </a>
+                </h3>
+                <div class="flex items-center gap-1.5 text-[11px] text-[#6B7280] mt-1.5">
+                  <svg class="w-3.5 h-3.5 text-gray-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+                  </svg>
+                  <span>${escapeHtmlSafe(item.tanggal)}</span>
+                </div>
+                <p class="text-[13px] text-[#374151] leading-relaxed mt-2.5">
+                  ${escapeHtmlSafe(isId ? item.excerpt_id : item.excerpt_en)}
+                  <a href="#article-${escapeHtmlSafe(item.id)}" onclick="openArticleModal('${escapeHtmlSafe(item.id)}'); return false;" class="text-[#0077B6] hover:underline font-medium ml-1">
+                    ${i18n[currentLang].read_more}
+                  </a>
+                </p>
+              </div>
+              <a href="#article-${escapeHtmlSafe(item.id)}" onclick="openArticleModal('${escapeHtmlSafe(item.id)}'); return false;" class="w-full sm:w-[165px] h-[105px] shrink-0 overflow-hidden border border-gray-200 bg-gray-50 block">
+                <img
+                  src="${escapeHtmlSafe(resolvedImg.src || SVG_AI_FALLBACK)}"
+                  data-alt-src="${escapeHtmlSafe(resolvedImg.altSrc)}"
+                  onerror="handleSmartImageError(this, '${SVG_AI_FALLBACK}')"
+                  alt="${escapeHtmlSafe(isId ? item.judul_id : item.judul_en)}"
+                  class="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                />
+              </a>
+            </article>
+          `;
+        })
+        .join('');
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start animate-view">
+          <div class="lg:col-span-8">
+            <h2 class="text-[18px] font-bold text-[#1F2937] pb-2.5 border-b border-gray-200">
+              ${i18n[currentLang].recent_news}
+            </h2>
+            <div class="divide-y divide-gray-200">
+              ${newsHtml}
+            </div>
+          </div>
+          ${renderEventsAndGlanceSidebarHtml()}
+        </div>
+      `;
+    }
+
+    function renderTimView(container) {
+      const isId = currentLang === 'id';
+      const divisions = ['Management', 'Researcher', 'Staff', 'Alumni'];
+
+      const sectionsHtml = divisions
+        .map((divName) => {
+          const members = teamData.filter((m) => normalizeTeamCategory(m.kategori, '') === divName);
+          if (members.length === 0) return '';
+
+          const cardsHtml = members
+            .map((m) => {
+              const resolvedFoto = resolveSmartImageUrl(m.foto || SVG_AVATAR_FALLBACK);
+              return `
+                <div class="group text-center cursor-pointer" onclick="navigateTo('tim-detail', '${escapeHtmlSafe(m.id)}')">
+                  <div class="w-full aspect-[4/5] bg-gray-100 border border-gray-200 overflow-hidden mb-2.5">
+                    <img
+                      src="${escapeHtmlSafe(resolvedFoto.src || SVG_AVATAR_FALLBACK)}"
+                      data-alt-src="${escapeHtmlSafe(resolvedFoto.altSrc)}"
+                      onerror="handleSmartImageError(this, '${SVG_AVATAR_FALLBACK}')"
+                      alt="${escapeHtmlSafe(m.nama)}"
+                      class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
+                    />
+                  </div>
+                  <div class="text-[12.5px] font-bold text-[#1F2937] group-hover:text-[#0077B6] transition-colors">
+                    ${escapeHtmlSafe(m.nama)}
+                  </div>
+                  <div class="text-[11px] text-[#6B7280] mt-0.5 leading-snug">
+                    ${escapeHtmlSafe(isId ? m.jabatan_id : m.jabatan_en)}
+                  </div>
+                </div>
+              `;
+            })
+            .join('');
+
+          return `
+            <section class="pt-4">
+              <h2 class="text-[17px] font-bold text-[#1F2937] pb-2 border-b border-gray-200 mb-5">
+                ${escapeHtmlSafe(divName)}
+              </h2>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-x-5 gap-y-7">
+                ${cardsHtml}
+              </div>
+            </section>
+          `;
+        })
+        .join('');
+
+      const resolvedGroup = resolveSmartImageUrl(profilData.team_group_photo || SVG_GROUP_FALLBACK);
+
       container.innerHTML = `
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start animate-view">
           <div class="lg:col-span-8 space-y-5">
             <div class="w-full overflow-hidden border border-gray-200 bg-gray-100">
               <img
-                src="${escapeHtmlSafe(profilData.team_group_photo || SVG_GROUP_FALLBACK)}"
-                onerror="this.onerror=null;this.src='${SVG_GROUP_FALLBACK}'"
+                src="${escapeHtmlSafe(resolvedGroup.src || SVG_GROUP_FALLBACK)}"
+                data-alt-src="${escapeHtmlSafe(resolvedGroup.altSrc)}"
+                onerror="handleSmartImageError(this, '${SVG_GROUP_FALLBACK}')"
                 alt="Iman Paryudi Team"
                 class="w-full max-h-[360px] object-cover"
               />
@@ -1688,192 +1839,139 @@
               <p>${escapeHtmlSafe(isId ? profilData.team_intro_3_id : profilData.team_intro_3_en)}</p>
             </div>
 
-            ${sectionsHtml}
+            <div class="space-y-8 pt-2">
+              ${sectionsHtml}
+            </div>
           </div>
 
-          <aside class="lg:col-span-4 lg:sticky lg:top-24">
-            <div class="border-t-2 border-[#0077B6] pt-3">
-              <div class="text-[13.5px] font-bold text-[#1F2937] pb-2 border-b border-gray-200">
-                ${i18n[currentLang].team_dir_sidebar}
-              </div>
-              ${sidebarDirHtml}
-            </div>
-          </aside>
+          ${renderTeamDirectorySidebarHtml()}
         </div>
       `;
     }
 
-    // -------------------------------------------------------------------------
-    // VIEW C: INDIVIDUAL RESEARCHER PROFILE (SBA RESEARCH /team/ulrich-bayer/)
-    // -------------------------------------------------------------------------
-    function renderTimMemberProfileView(container, member) {
+    function renderTimDetailView(container, member) {
       const isId = currentLang === 'id';
-      const categories = [
-        { key: 'Management', label: i18n[currentLang].team_cat_management },
-        { key: 'Researcher', label: i18n[currentLang].team_cat_researcher },
-        { key: 'Staff', label: i18n[currentLang].team_cat_staff },
-        { key: 'Alumni', label: i18n[currentLang].team_cat_alumni },
-      ];
-
-      const relatedRiset = risetData.filter((r) =>
-        (r.koordinator || '').toLowerCase().includes(member.nama.replace(/^Prof\.\s*Dr\.\s*|^Dr\.\s*/i, '').split(',')[0].trim().toLowerCase())
-      );
-
-      const bioRaw = isId ? member.bio_id : member.bio_en;
-      const bioParagraphs = String(bioRaw || '')
+      const resolvedFoto = resolveSmartImageUrl(member.foto || SVG_AVATAR_FALLBACK);
+      const bioRaw = (isId ? member.bio_id : member.bio_en) || member.bio_id || '';
+      const bioParagraphs = bioRaw
         .split(/\n+/)
-        .filter((p) => p.trim())
+        .map((p) => p.trim())
+        .filter(Boolean)
         .map((p) => `<p>${escapeHtmlSafe(p)}</p>`)
         .join('');
 
-      const sidebarDirHtml = categories
-        .map((cat) => {
-          const list = teamMembersData.filter((m) => m.kategori === cat.key);
-          if (list.length === 0) return '';
-          return `
-            <div class="border-b border-gray-200 py-2.5">
-              <div class="text-[12.5px] font-bold text-[#1F2937] mb-1.5 flex items-center justify-between">
-                <span>${escapeHtmlSafe(cat.label)}</span>
-                <span class="text-[#0077B6] text-[11px]">^</span>
-              </div>
-              <ul class="space-y-1 pl-2 border-l border-gray-200">
-                ${list
-                  .map(
-                    (m) => `
-                  <li>
-                    <button
-                      type="button"
-                      onclick="navigateTo('tim-detail', '${escapeHtmlSafe(m.id)}')"
-                      class="text-left text-[12px] py-0.5 transition-colors ${
-                        m.id === member.id ? 'font-bold text-[#1F2937]' : 'text-[#4B5563] hover:text-[#0077B6]'
-                      }"
-                    >
-                      ${escapeHtmlSafe(m.nama)}
-                    </button>
-                  </li>`
-                  )
-                  .join('')}
-              </ul>
-            </div>
-          `;
-        })
-        .join('');
+      const relatedWorks = risetData.filter((r) =>
+        String(r.koordinator || '')
+          .toLowerCase()
+          .includes(member.nama.replace(/^Dr\.\s*|^Prof\.\s*/i, '').toLowerCase())
+      );
+
+      const pubsHtml =
+        relatedWorks.length === 0
+          ? `<p class="text-[12.5px] text-[#6B7280]">${isId ? 'Daftar publikasi dan proyek riset tercatat pada repositori IPT Research.' : 'Publications and research projects are indexed in the IPT Research repository.'}</p>`
+          : `<ul class="divide-y divide-gray-200 border-t border-b border-gray-200">
+              ${relatedWorks
+                .map(
+                  (w) => `
+                <li class="py-3">
+                  <button type="button" onclick="openProgramDetailModal('${escapeHtmlSafe(w.id)}')" class="text-left text-[13px] font-bold text-[#0077B6] hover:underline">
+                    ${escapeHtmlSafe(isId ? w.judul_id : w.judul_en)} (${escapeHtmlSafe(w.tahun)})
+                  </button>
+                  <div class="text-[11.5px] text-[#6B7280] mt-0.5">${escapeHtmlSafe(w.koordinator)} • ${escapeHtmlSafe(w.kategori)}</div>
+                </li>
+              `
+                )
+                .join('')}
+            </ul>`;
 
       container.innerHTML = `
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start animate-view">
           <div class="lg:col-span-8 space-y-7">
-            <!-- Top Portrait + Contact Lockup -->
+            <!-- Top Portrait + Contact Lockup (SBA Research /team/ulrich-bayer/ style) -->
             <div class="flex flex-col sm:flex-row items-start gap-6">
               <div class="w-48 sm:w-56 aspect-[4/5] bg-gray-100 border border-gray-200 overflow-hidden shrink-0">
                 <img
-                  src="${escapeHtmlSafe(member.foto || SVG_AVATAR_FALLBACK)}"
-                  onerror="this.onerror=null;this.src='${SVG_AVATAR_FALLBACK}'"
+                  src="${escapeHtmlSafe(resolvedFoto.src || SVG_AVATAR_FALLBACK)}"
+                  data-alt-src="${escapeHtmlSafe(resolvedFoto.altSrc)}"
+                  onerror="handleSmartImageError(this, '${SVG_AVATAR_FALLBACK}')"
                   alt="${escapeHtmlSafe(member.nama)}"
                   class="w-full h-full object-cover object-top"
                 />
               </div>
               <div class="space-y-2.5">
-                <h2 class="text-xl font-bold text-[#1F2937]">${escapeHtmlSafe(member.nama)}</h2>
-                <p class="text-[13.5px] text-[#4B5563]">
-                  ${escapeHtmlSafe(isId ? member.jabatan_id : member.jabatan_en)} ${isId ? 'di IPT Research.' : 'at IPT Research.'}
+                <h2 class="text-[20px] font-bold text-[#1F2937] leading-tight">${escapeHtmlSafe(member.nama)}</h2>
+                <p class="text-[13px] text-[#4B5563]">
+                  ${escapeHtmlSafe(isId ? member.jabatan_id : member.jabatan_en)} — IPT Research (${escapeHtmlSafe(member.kategori)})
                 </p>
+
                 <div class="pt-2 space-y-1.5 text-[12.5px]">
                   ${
                     member.email
-                      ? `<div class="flex items-center gap-2 text-[#0077B6]">
-                          <span>✉</span>
-                          <a href="mailto:${escapeHtmlSafe(member.email)}" class="underline hover:text-[#005F94]">${escapeHtmlSafe(member.email)}</a>
+                      ? `<div class="flex items-center gap-2">
+                          <svg class="w-3.5 h-3.5 text-gray-500 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/></svg>
+                          <a href="mailto:${escapeHtmlSafe(member.email)}" class="text-[#0077B6] underline hover:text-[#005F94]">${escapeHtmlSafe(member.email)}</a>
                         </div>`
                       : ''
                   }
                   ${
                     member.scholar
-                      ? `<div class="flex items-center gap-2 text-[#0077B6]">
-                          <span>🎓</span>
-                          <a href="${escapeHtmlSafe(member.scholar)}" target="_blank" rel="noopener noreferrer" class="underline hover:text-[#005F94]">Google Scholar Profile</a>
+                      ? `<div class="flex items-center gap-2">
+                          <svg class="w-3.5 h-3.5 text-gray-500 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3z"/></svg>
+                          <a href="${escapeHtmlSafe(member.scholar)}" target="_blank" rel="noopener noreferrer" class="text-[#0077B6] underline hover:text-[#005F94]">Google Scholar Profile ↗</a>
                         </div>`
                       : ''
                   }
                   ${
                     member.linkedin
-                      ? `<div class="flex items-center gap-2 text-[#0077B6]">
-                          <span>in</span>
-                          <a href="${escapeHtmlSafe(member.linkedin)}" target="_blank" rel="noopener noreferrer" class="underline hover:text-[#005F94]">LinkedIn Profile</a>
+                      ? `<div class="flex items-center gap-2">
+                          <svg class="w-3.5 h-3.5 text-gray-500 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+                          <a href="${escapeHtmlSafe(member.linkedin)}" target="_blank" rel="noopener noreferrer" class="text-[#0077B6] underline hover:text-[#005F94]">LinkedIn Profile ↗</a>
                         </div>`
                       : ''
                   }
-                  <div class="text-[11px] font-mono text-[#6B7280] pt-1">
-                    ID: ${escapeHtmlSafe(member.id)} • ${escapeHtmlSafe(member.kategori)}
-                  </div>
+                  <div class="text-[11px] font-mono text-gray-400 pt-1">ID: ${escapeHtmlSafe(member.id)}</div>
                 </div>
               </div>
             </div>
 
-            <!-- Expertise / Consulting Area -->
-            <div class="pt-5 border-t border-gray-200 space-y-2">
+            <!-- Consulting & Expertise Area -->
+            <section class="pt-5 border-t border-gray-200 space-y-2">
               <h3 class="text-[15px] font-bold text-[#1F2937]">
-                ${isId ? 'Bidang Keahlian & Fokus Konsultasi' : 'Consulting Area & Expertise'}
+                ${isId ? 'Bidang Keahlian & Fokus Riset' : 'Consulting & Research Areas'}
               </h3>
               <p class="text-[13px] text-[#374151] leading-relaxed">
                 ${escapeHtmlSafe(member.keahlian || 'Applied Artificial Intelligence, Data Science & Intelligent Systems')}
               </p>
-            </div>
+            </section>
 
-            <!-- Bio -->
-            <div class="pt-5 border-t border-gray-200 space-y-2.5">
+            <!-- Full Biography -->
+            <section class="pt-5 border-t border-gray-200 space-y-3">
               <h3 class="text-[15px] font-bold text-[#1F2937]">
                 ${isId ? 'Biografi' : 'Bio'}
               </h3>
-              <div class="text-[13px] text-[#374151] leading-relaxed space-y-3">
+              <div class="space-y-3 text-[13px] text-[#374151] leading-relaxed">
                 ${bioParagraphs || `<p>${escapeHtmlSafe(isId ? member.jabatan_id : member.jabatan_en)}</p>`}
               </div>
-            </div>
+            </section>
 
-            <!-- Related Publications / Projects -->
-            <div class="pt-5 border-t border-gray-200 space-y-3">
-              <div class="flex items-center justify-between bg-gray-50 border border-gray-200 px-3.5 py-2 text-xs text-[#4B5563]">
-                <span>${isId ? 'Publikasi & Proyek Terkait' : 'Related Publications & Projects'}: <strong>${relatedRiset.length}</strong></span>
-                <button type="button" onclick="navigateTo('tim')" class="text-[#0077B6] hover:underline font-semibold">
-                  ← ${isId ? 'Kembali ke Daftar Tim' : 'Back to Team Directory'}
-                </button>
-              </div>
-              ${
-                relatedRiset.length > 0
-                  ? `<div class="divide-y divide-gray-200">
-                      ${relatedRiset
-                        .map(
-                          (r) => `
-                        <div class="py-3">
-                          <div class="text-[13px] font-bold text-[#0077B6]">${escapeHtmlSafe(isId ? r.judul_id : r.judul_en)} (${escapeHtmlSafe(r.tahun)})</div>
-                          <div class="text-[11.5px] text-[#6B7280] mt-0.5">${escapeHtmlSafe(r.koordinator)}</div>
-                        </div>`
-                        )
-                        .join('')}
-                    </div>`
-                  : ''
-              }
-            </div>
+            <!-- Publications & Related Projects -->
+            <section class="pt-5 border-t border-gray-200 space-y-3">
+              <h3 class="text-[15px] font-bold text-[#1F2937]">
+                ${isId ? 'Publikasi & Proyek Terkait' : 'Top Publications & Related Projects'}
+              </h3>
+              ${pubsHtml}
+            </section>
           </div>
 
-          <aside class="lg:col-span-4 lg:sticky lg:top-24">
-            <div class="border-t-2 border-[#0077B6] pt-3">
-              <div class="text-[13.5px] font-bold text-[#1F2937] pb-2 border-b border-gray-200">
-                <button type="button" onclick="navigateTo('tim')" class="hover:text-[#0077B6]">${i18n[currentLang].team_dir_sidebar}</button>
-              </div>
-              ${sidebarDirHtml}
-            </div>
-          </aside>
+          ${renderTeamDirectorySidebarHtml(member.id)}
         </div>
       `;
     }
 
-    // -------------------------------------------------------------------------
-    // VIEW D: PROYEK RISET (TEAM-STYLE TOP MULTI-PHOTO GALLERY + PROJECT LIST)
-    // -------------------------------------------------------------------------
-    function getProjectGalleryList() {
+    function getParsedProjectGallery() {
       try {
         const raw = profilData.project_gallery_photos;
-        if (Array.isArray(raw) && raw.length > 0) return raw;
+        if (Array.isArray(raw)) return raw;
         if (typeof raw === 'string' && raw.trim()) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed) && parsed.length > 0) return parsed;
@@ -1888,44 +1986,48 @@
       ];
     }
 
-    function changeProjectSlide(delta) {
-      const photos = getProjectGalleryList();
-      currentProjectSlide = (currentProjectSlide + delta + photos.length) % photos.length;
-      renderRouteView();
-    }
-
     function setProjectSlide(idx) {
-      currentProjectSlide = idx;
+      const photos = getParsedProjectGallery();
+      if (photos.length === 0) return;
+      currentProjectSlide = ((idx % photos.length) + photos.length) % photos.length;
       renderRouteView();
     }
 
     function renderProyekRisetView(container) {
       const isId = currentLang === 'id';
-      const photos = getProjectGalleryList();
+      const photos = getParsedProjectGallery();
       if (currentProjectSlide >= photos.length) currentProjectSlide = 0;
-      const activePhoto = photos[currentProjectSlide];
+      const activePhoto = photos[currentProjectSlide] || photos[0];
 
       const projectItems = risetData.filter((r) => {
-        const cat = String(r.kategori || '').toLowerCase();
-        return cat.includes('proyek') || cat === 'riset';
+        const c = String(r.kategori || '').toLowerCase();
+        return c.includes('proyek') || c === 'riset';
       });
 
       const thumbsHtml =
         photos.length > 1
           ? `<div class="flex items-center gap-2.5 overflow-x-auto pt-2.5 pb-1">
               ${photos
-                .map(
-                  (ph, idx) => `
-                <button
-                  type="button"
-                  onclick="setProjectSlide(${idx})"
-                  class="w-24 h-16 shrink-0 overflow-hidden border-2 transition-all ${
-                    idx === currentProjectSlide ? 'border-[#0077B6] opacity-100' : 'border-transparent opacity-60 hover:opacity-100'
-                  }"
-                >
-                  <img src="${escapeHtmlSafe(ph.url || SVG_GROUP_FALLBACK)}" onerror="this.onerror=null;this.src='${SVG_GROUP_FALLBACK}'" alt="" class="w-full h-full object-cover" />
-                </button>`
-                )
+                .map((ph, idx) => {
+                  const resolvedThumb = resolveSmartImageUrl(ph.url || SVG_GROUP_FALLBACK);
+                  return `
+                    <button
+                      type="button"
+                      onclick="setProjectSlide(${idx})"
+                      class="w-24 h-16 shrink-0 overflow-hidden border-2 transition-all ${
+                        idx === currentProjectSlide ? 'border-[#0077B6] opacity-100' : 'border-transparent opacity-60 hover:opacity-100'
+                      }"
+                    >
+                      <img
+                        src="${escapeHtmlSafe(resolvedThumb.src || SVG_GROUP_FALLBACK)}"
+                        data-alt-src="${escapeHtmlSafe(resolvedThumb.altSrc)}"
+                        onerror="handleSmartImageError(this, '${SVG_GROUP_FALLBACK}')"
+                        alt=""
+                        class="w-full h-full object-cover"
+                      />
+                    </button>
+                  `;
+                })
                 .join('')}
             </div>`
           : '';
@@ -1934,71 +2036,75 @@
         projectItems.length === 0
           ? `<p class="text-xs text-[#6B7280] py-6">Belum ada item Proyek Riset terdaftar.</p>`
           : projectItems
-              .map(
-                (item) => `
-              <article class="py-5 flex flex-col sm:flex-row items-start justify-between gap-4">
-                <div class="flex-1 min-w-0">
-                  <div class="flex items-center gap-2 text-[11px] font-bold text-[#0077B6] uppercase tracking-wide">
-                    <span>${escapeHtmlSafe(item.kategori)}</span>
-                    <span class="px-2 py-0.5 rounded bg-gray-100 text-gray-600 font-mono">${escapeHtmlSafe(item.tahun)}</span>
-                  </div>
-                  <h3 class="text-[16px] font-bold text-[#0077B6] hover:underline mt-1 cursor-pointer" onclick="openProgramDetailModal('${escapeHtmlSafe(item.id)}')">
-                    ${escapeHtmlSafe(isId ? item.judul_id : item.judul_en)}
-                  </h3>
-                  <div class="text-[12px] text-[#6B7280] mt-1">${escapeHtmlSafe(item.koordinator)}</div>
-                  <p class="text-[13px] text-[#374151] leading-relaxed mt-2">
-                    ${escapeHtmlSafe(item.deskripsi)}
-                    <button type="button" onclick="openProgramDetailModal('${escapeHtmlSafe(item.id)}')" class="text-[#0077B6] hover:underline font-medium ml-1">
-                      Detail →
-                    </button>
-                  </p>
-                </div>
-                ${
-                  item.gambar
-                    ? `<img src="${escapeHtmlSafe(item.gambar)}" onerror="this.style.display='none'" alt="" class="w-full sm:w-40 h-26 object-cover border border-gray-200 shrink-0" />`
-                    : ''
-                }
-              </article>
-            `
-              )
+              .map((item) => {
+                const resolvedProjImg = resolveSmartImageUrl(item.gambar);
+                return `
+                  <article class="py-5 flex flex-col sm:flex-row items-start justify-between gap-4">
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-center gap-2 text-[11px] font-bold text-[#0077B6] uppercase tracking-wide">
+                        <span>${escapeHtmlSafe(item.kategori)}</span>
+                        <span class="px-2 py-0.5 rounded bg-gray-100 text-gray-600 font-mono">${escapeHtmlSafe(item.tahun)}</span>
+                      </div>
+                      <h3 class="text-[16px] font-bold text-[#0077B6] hover:underline mt-1 cursor-pointer" onclick="openProgramDetailModal('${escapeHtmlSafe(item.id)}')">
+                        ${escapeHtmlSafe(isId ? item.judul_id : item.judul_en)}
+                      </h3>
+                      <div class="text-[12px] text-[#6B7280] mt-1">${escapeHtmlSafe(item.koordinator)}</div>
+                      <p class="text-[13px] text-[#374151] leading-relaxed mt-2">
+                        ${escapeHtmlSafe(item.deskripsi)}
+                        <button type="button" onclick="openProgramDetailModal('${escapeHtmlSafe(item.id)}')" class="text-[#0077B6] hover:underline font-medium ml-1">
+                          Detail →
+                        </button>
+                      </p>
+                    </div>
+                    ${
+                      resolvedProjImg.src
+                        ? `<img src="${escapeHtmlSafe(resolvedProjImg.src)}" data-alt-src="${escapeHtmlSafe(resolvedProjImg.altSrc)}" onerror="handleSmartImageError(this, '')" alt="" class="w-full sm:w-40 h-26 object-cover border border-gray-200 shrink-0" />`
+                        : ''
+                    }
+                  </article>
+                `;
+              })
               .join('');
+
+      const resolvedActivePhoto = resolveSmartImageUrl(activePhoto.url || SVG_GROUP_FALLBACK);
 
       container.innerHTML = `
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start animate-view">
           <div class="lg:col-span-8 space-y-6">
             <!-- Top Multi-Photo Activity Gallery (Team Page Layout) -->
             <div>
-              <div class="relative w-full overflow-hidden border border-gray-750 bg-gray-900">
+              <div class="relative w-full overflow-hidden border border-gray-600 bg-gray-900">
                 <img
-                  src="${escapeHtmlSafe(activePhoto.url || SVG_GROUP_FALLBACK)}"
-                  onerror="this.onerror=null;this.src='${SVG_GROUP_FALLBACK}'"
+                  src="${escapeHtmlSafe(resolvedActivePhoto.src || SVG_GROUP_FALLBACK)}"
+                  data-alt-src="${escapeHtmlSafe(resolvedActivePhoto.altSrc)}"
+                  onerror="handleSmartImageError(this, '${SVG_GROUP_FALLBACK}')"
                   alt="Dokumentasi Proyek Riset"
-                  class="w-full h-[340px] sm:h-[460px] object-cover"
+                  class="w-full h-[240px] sm:h-[360px] object-cover"
                 />
                 ${
                   photos.length > 1
-                    ? `<button type="button" onclick="changeProjectSlide(-1)" aria-label="Foto Sebelumnya" class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/55 hover:bg-black/80 text-white flex items-center justify-center text-sm font-bold">‹</button>
-                       <button type="button" onclick="changeProjectSlide(1)" aria-label="Foto Berikutnya" class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/55 hover:bg-black/80 text-white flex items-center justify-center text-sm font-bold">›</button>`
+                    ? `<button type="button" onclick="setProjectSlide(${currentProjectSlide - 1})" aria-label="Foto sebelumnya" class="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/55 hover:bg-black/80 text-white flex items-center justify-center text-sm">‹</button>
+                       <button type="button" onclick="setProjectSlide(${currentProjectSlide + 1})" aria-label="Foto berikutnya" class="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/55 hover:bg-black/80 text-white flex items-center justify-center text-sm">›</button>`
                     : ''
                 }
-                <div class="bg-[#0B1F33]/85 text-white px-4 py-2.5 flex items-center justify-between gap-3 text-xs">
-                  <span>${escapeHtmlSafe(isId ? activePhoto.caption_id : activePhoto.caption_en)}</span>
+                <div class="bg-[#0F172A]/85 text-white px-4 py-2.5 flex items-center justify-between gap-3 text-xs">
+                  <span class="truncate">${escapeHtmlSafe(isId ? activePhoto.caption_id : activePhoto.caption_en)}</span>
                   <span class="font-mono text-[11px] text-blue-200 shrink-0">${currentProjectSlide + 1} / ${photos.length}</span>
                 </div>
               </div>
               ${thumbsHtml}
             </div>
 
-            <!-- Narrative Introduction -->
+            <!-- Narrative Paragraphs -->
             <div class="space-y-3.5 text-[13px] text-[#374151] leading-relaxed">
               <p>${escapeHtmlSafe(isId ? profilData.project_intro_1_id : profilData.project_intro_1_en)}</p>
               <p>${escapeHtmlSafe(isId ? profilData.project_intro_2_id : profilData.project_intro_2_en)}</p>
             </div>
 
-            <!-- Project List -->
-            <div class="pt-3">
+            <!-- Project Portfolio List -->
+            <div class="pt-2">
               <h2 class="text-[17px] font-bold text-[#1F2937] pb-2.5 border-b border-gray-200">
-                ${isId ? 'Portofolio Proyek Riset & Kolaborasi:' : 'Research Projects & Collaboration Portfolio:'}
+                ${isId ? 'Portofolio Proyek Riset & Kolaborasi:' : 'Research Projects & Collaborations Portfolio:'}
               </h2>
               <div class="divide-y divide-gray-200">
                 ${cardsHtml}
@@ -2006,54 +2112,53 @@
             </div>
           </div>
 
-          <aside class="lg:col-span-4 space-y-8">
-            ${renderRisetSubSidebarHtml('riset-proyek')}
-            ${renderEventsAndGlanceSidebarHtml()}
-          </aside>
+          ${renderRisetSubSidebarHtml('riset-proyek')}
         </div>
       `;
     }
 
-    // -------------------------------------------------------------------------
-    // VIEW E: KELOMPOK RISET (SBA RESEARCH /research/research-groups/)
-    // -------------------------------------------------------------------------
     function renderKelompokRisetView(container) {
       const isId = currentLang === 'id';
-      const groupsHtml = RESEARCH_GROUPS_DATA.map(
-        (g) => `
-        <article class="py-7 border-b border-gray-200 grid grid-cols-1 sm:grid-cols-12 gap-6 items-start">
-          <div class="sm:col-span-7 space-y-3">
-            <h3 class="text-[18px] font-bold text-[#1F2937] leading-snug">
-              ${escapeHtmlSafe(isId ? g.title_id : g.title_en)}
-            </h3>
-            <p class="text-[13px] text-[#374151] leading-relaxed">
-              ${escapeHtmlSafe(isId ? g.p1_id : g.p1_en)}
-            </p>
-            <p class="text-[13px] text-[#374151] leading-relaxed">
-              ${escapeHtmlSafe(isId ? g.p2_id : g.p2_en)}
-            </p>
-          </div>
-          <div class="sm:col-span-5 space-y-3">
-            <img src="${escapeHtmlSafe(g.image)}" alt="" class="w-full h-40 object-cover border border-gray-200" />
-            <div>
-              <div class="text-[12.5px] font-bold text-[#1F2937]">
-                ${isId ? 'Ketua Kelompok Riset' : 'Research Group Lead'}
+      const groupsHtml = researchGroupsCatalog
+        .map((g) => {
+          const resolvedGrpImg = resolveSmartImageUrl(g.image || SVG_GROUP_FALLBACK);
+          return `
+            <article class="py-7 border-b border-gray-200 grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+              <div class="md:col-span-7 space-y-3">
+                <h3 class="text-[17px] font-bold text-[#1F2937] leading-snug">
+                  ${escapeHtmlSafe(isId ? g.title_id : g.title_en)}
+                </h3>
+                <p class="text-[13px] text-[#374151] leading-relaxed">${escapeHtmlSafe(isId ? g.p1_id : g.p1_en)}</p>
+                <p class="text-[13px] text-[#374151] leading-relaxed">${escapeHtmlSafe(isId ? g.p2_id : g.p2_en)}</p>
               </div>
-              <button type="button" onclick="navigateTo('tim-detail', '${escapeHtmlSafe(g.lead_id)}')" class="text-[12.5px] text-[#0077B6] underline hover:text-[#005F94] mt-0.5">
-                ${escapeHtmlSafe(g.lead_name)}
-              </button>
-            </div>
-            <button
-              type="button"
-              onclick="openResearchGroupModal('${escapeHtmlSafe(g.id)}')"
-              class="w-full py-2.5 px-4 bg-[#007EC6] hover:bg-[#006AA8] text-white text-xs font-semibold transition-colors"
-            >
-              ${isId ? 'Informasi Kelompok' : 'Group Information'}
-            </button>
-          </div>
-        </article>
-      `
-      ).join('');
+              <div class="md:col-span-5 space-y-3">
+                <div class="w-full h-40 overflow-hidden border border-gray-200 bg-gray-100">
+                  <img
+                    src="${escapeHtmlSafe(resolvedGrpImg.src || SVG_GROUP_FALLBACK)}"
+                    data-alt-src="${escapeHtmlSafe(resolvedGrpImg.altSrc)}"
+                    onerror="handleSmartImageError(this, '${SVG_GROUP_FALLBACK}')"
+                    alt=""
+                    class="w-full h-full object-cover"
+                  />
+                </div>
+                <div>
+                  <div class="text-[12px] font-bold text-[#1F2937]">${isId ? 'Ketua Kelompok Riset' : 'Research Group Lead'}</div>
+                  <button type="button" onclick="navigateTo('tim-detail', '${escapeHtmlSafe(g.leadId)}')" class="text-[12.5px] text-[#0077B6] underline hover:text-[#005F94] mt-0.5">
+                    ${escapeHtmlSafe(g.leadName)}
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  onclick="openResearchGroupModal('${escapeHtmlSafe(g.id)}')"
+                  class="w-full py-2.5 px-4 bg-[#0082C8] hover:bg-[#0077B6] text-white text-xs font-semibold transition-colors"
+                >
+                  ${isId ? 'Informasi Kelompok' : 'Group Information'}
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
 
       container.innerHTML = `
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start animate-view">
@@ -2062,27 +2167,22 @@
               <h2 class="text-[16px] font-bold text-[#1F2937]">
                 ${isId ? 'Sekilas Kelompok Riset Kami' : 'Our Research Groups at a Glance'}
               </h2>
-              <p class="text-[13.5px] font-semibold text-[#1F2937] leading-relaxed">
+              <p class="text-[13px] font-semibold text-[#1F2937] leading-relaxed">
                 ${
                   isId
-                    ? 'Misi kami adalah memajukan rekayasa Kecerdasan Buatan (AI), Data Science, dan Sistem Cerdas Terpercaya melalui pendekatan matematis, algoritmik, dan validasi eksperimental.'
-                    : 'Our mission is to significantly advance Artificial Intelligence (AI), Data Science, and Trustworthy Intelligent Systems through rigorous mathematical, algorithmic, and experimental methodologies.'
+                    ? 'Misi kami adalah memperkuat keandalan dan kecerdasan sistem perangkat lunak melalui riset fundamental dan terapan di bidang Kecerdasan Buatan, Data Science, Computer Vision, dan Keamanan Informasi.'
+                    : 'Our mission is to significantly improve the capabilities and trustworthiness of networked systems and software by advancing novel approaches in AI, Data Science, Computer Vision, and Information Security.'
                 }
               </p>
             </div>
-            ${groupsHtml}
+            <div>${groupsHtml}</div>
           </div>
 
-          <aside class="lg:col-span-4 space-y-8">
-            ${renderRisetSubSidebarHtml('riset-kelompok')}
-          </aside>
+          ${renderRisetSubSidebarHtml('riset-kelompok')}
         </div>
       `;
     }
 
-    // -------------------------------------------------------------------------
-    // VIEW F: PENGAJARAN & MATA KULIAH (SBA RESEARCH /research/teaching-courses/)
-    // -------------------------------------------------------------------------
     function renderPengajaranView(container) {
       const isId = currentLang === 'id';
       container.innerHTML = `
@@ -2094,60 +2194,75 @@
             <p>
               ${
                 isId
-                  ? 'Para peneliti IPT Research aktif berkontribusi dalam ekosistem pendidikan tinggi ilmu komputer dan data science di Indonesia melalui pengajaran kuliah, lokakarya teknis, serta pembimbingan penelitian mahasiswa.'
-                  : 'Researchers of IPT Research actively contribute to computer science and data science higher education by teaching courses and mentoring students and young academics.'
+                  ? 'Para peneliti IPT Research aktif berkontribusi dalam ekosistem pendidikan tinggi dan ilmu komputer di Indonesia. Mereka mengajar dan membimbing mahasiswa sarjana, magister, doktor, serta peneliti muda dalam bidang kecerdasan buatan dan ilmu data.'
+                  : 'Researchers of IPT Research work closely with universities and academic institutions across Indonesia. They teach and mentor students, young academics, and professionals in artificial intelligence and data science.'
               }
             </p>
             <p>
               ${
                 isId
-                  ? 'Pendidikan merupakan pilar inti yang melengkapi kegiatan riset fundamental kami. Kami memadukan landasan teoretis yang kuat dengan pengalaman laboratorium dalam pengolahan citra digital, pembelajaran mesin, dan tata kelola data.'
-                  : 'Education is a core activity of IPT Research and complements our research-intensive programs across postgraduate and undergraduate studies as well as executive trainings.'
+                  ? 'Pendidikan merupakan pilar inti yang melengkapi kegiatan riset intensif kami. Melalui mata kuliah akademik maupun pelatihan terapan, IPT Research mentransfer pengalaman riset terbaru langsung ke ruang kelas.'
+                  : 'Education is a core activity of IPT Research and complements our research-intensive programs. We aim at providing high-quality education in postgraduate and undergraduate studies as well as continuing professional trainings.'
               }
             </p>
-            <div class="pt-3">
-              <h3 class="text-[14px] font-bold text-[#1F2937] mb-2">
-                ${isId ? 'Topik Perkuliahan & Modul Akademik Utama:' : 'Core Academic Courses & Modules:'}
-              </h3>
-              <ul class="list-disc list-inside space-y-1.5 text-[#374151]">
-                <li>Applied Machine Learning &amp; Deep Neural Networks</li>
-                <li>Computer Vision &amp; AI-Driven Image Recognition</li>
-                <li>Data Science, Statistical Modeling &amp; Big Data Analytics</li>
-                <li>Retrieval-Augmented Generation (RAG) &amp; Knowledge Engineering</li>
-                <li>AI System Security, Privacy &amp; Data Governance</li>
-              </ul>
-            </div>
+            <h3 class="text-[15px] font-bold text-[#1F2937] pt-3">
+              ${isId ? 'Topik Mata Kuliah & Modul Akademik:' : 'Core Academic Courses & Modules:'}
+            </h3>
+            <ul class="list-disc list-inside space-y-1.5 text-[#374151]">
+              <li>Applied Artificial Intelligence &amp; Machine Learning Foundations</li>
+              <li>Data Science, Statistical Modeling &amp; Knowledge Discovery</li>
+              <li>Computer Vision &amp; Deep Image Recognition</li>
+              <li>Natural Language Processing &amp; Verified Knowledge Systems</li>
+              <li>AI System Security, Privacy &amp; Information Governance</li>
+            </ul>
           </div>
 
-          <aside class="lg:col-span-4">
-            ${renderRisetSubSidebarHtml('riset-pengajaran')}
-          </aside>
+          ${renderRisetSubSidebarHtml('riset-pengajaran')}
         </div>
       `;
     }
 
-    // -------------------------------------------------------------------------
-    // VIEW G: RISET CATALOG & CATEGORY VIEWS (SYNCED WITH GOOGLE SHEETS)
-    // -------------------------------------------------------------------------
-    function renderRisetCatalogView(container, routeKey, pageTitle) {
+    function renderRisetCatalogView(container, subRoute) {
       const isId = currentLang === 'id';
-      const items = risetData.filter((r) => String(r.kategori || '').toLowerCase().startsWith('riset'));
+      const routeFilterMap = {
+        riset: '',
+        'riset-publikasi': 'publikasi',
+        'riset-pusat': 'pusat',
+        'riset-advisori': 'advisori',
+        'riset-bimbingan': 'bimbingan',
+        'riset-konferensi': 'konferensi',
+      };
+      const kw = routeFilterMap[subRoute] || '';
+
+      const items = risetData.filter((r) => {
+        const cat = String(r.kategori || '').toLowerCase();
+        const isRisetFamily = cat.startsWith('riset') || !kw;
+        const matchSub = !kw || cat.includes(kw) || cat === 'riset';
+        const q = risetFilterQuery.toLowerCase();
+        const matchQ =
+          !q ||
+          (r.judul_id || '').toLowerCase().includes(q) ||
+          (r.judul_en || '').toLowerCase().includes(q) ||
+          (r.koordinator || '').toLowerCase().includes(q) ||
+          (r.tahun || '').toLowerCase().includes(q);
+        return isRisetFamily && matchSub && matchQ;
+      });
 
       const listHtml =
         items.length === 0
-          ? `<p class="text-xs text-[#6B7280] py-6">Belum ada data pada kategori ini.</p>`
+          ? `<p class="text-xs text-[#6B7280] py-6">${isId ? 'Belum ada data untuk kategori ini.' : 'No entries found for this category.'}</p>`
           : items
               .map(
                 (item) => `
               <article class="py-5">
-                <div class="flex items-center gap-2 text-[11px] font-bold text-[#0077B6] uppercase">
+                <div class="flex items-center gap-2 text-[11px] font-bold text-[#0077B6] uppercase tracking-wide">
                   <span>${escapeHtmlSafe(item.kategori)}</span>
                   <span class="px-2 py-0.5 rounded bg-gray-100 text-gray-600 font-mono">${escapeHtmlSafe(item.tahun)}</span>
                 </div>
                 <h3 class="text-[16px] font-bold text-[#0077B6] hover:underline mt-1 cursor-pointer" onclick="openProgramDetailModal('${escapeHtmlSafe(item.id)}')">
                   ${escapeHtmlSafe(isId ? item.judul_id : item.judul_en)}
                 </h3>
-                <div class="text-[12px] text-[#6B7280] mt-1">${escapeHtmlSafe(item.koordinator)}</div>
+                <div class="text-[12px] text-[#6B7280] mt-1">${escapeHtmlSafe(item.koordinator)} • ${escapeHtmlSafe(item.tahun)}</div>
                 <p class="text-[13px] text-[#374151] leading-relaxed mt-2">
                   ${escapeHtmlSafe(item.deskripsi)}
                   <button type="button" onclick="openProgramDetailModal('${escapeHtmlSafe(item.id)}')" class="text-[#0077B6] hover:underline font-medium ml-1">
@@ -2162,48 +2277,97 @@
       container.innerHTML = `
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start animate-view">
           <div class="lg:col-span-8">
-            <h2 class="text-[17px] font-bold text-[#1F2937] pb-2.5 border-b border-gray-200">
-              ${escapeHtmlSafe(pageTitle)}:
-            </h2>
+            <div class="pb-4 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <h2 class="text-[16px] font-bold text-[#1F2937]">
+                ${isId ? 'Daftar Publikasi, Proyek & Agenda Riset:' : 'Publications, Projects & Research Output:'}
+              </h2>
+              <input
+                type="text"
+                value="${escapeHtmlSafe(risetFilterQuery)}"
+                oninput="risetFilterQuery = this.value; renderRouteView();"
+                placeholder="${isId ? 'Cari judul, peneliti, tahun...' : 'Search title, author, year...'}"
+                class="px-3 py-1.5 rounded-md border border-gray-300 text-xs focus:outline-none focus:border-[#0077B6] sm:w-56"
+              />
+            </div>
             <div class="divide-y divide-gray-200">
               ${listHtml}
             </div>
           </div>
 
-          <aside class="lg:col-span-4 space-y-8">
-            ${renderRisetSubSidebarHtml(routeKey)}
-            ${renderEventsAndGlanceSidebarHtml()}
-          </aside>
+          ${renderRisetSubSidebarHtml(subRoute)}
         </div>
       `;
     }
 
-    function renderCategoryListView(container, categoryKey, headingTitle, withItalicLead = false) {
+    function renderAppliedResearchView(container) {
       const isId = currentLang === 'id';
-      const items = risetData.filter((r) => String(r.kategori || '').toLowerCase().includes(categoryKey.toLowerCase()));
-
-      const italicLeadHtml = withItalicLead
-        ? `<p class="text-[16px] sm:text-[17px] italic text-[#1F2937] leading-relaxed pb-5 border-b border-gray-200">
-            ${
-              isId
-                ? 'Di IPT Research, Penelitian Terapan menjembatani temuan akademik mutakhir dengan kebutuhan nyata industri dan institusi—mengubah purwarupa AI dan Data Science menjadi solusi yang andal, terukur, dan berkelanjutan.'
-                : 'At IPT Research, Applied Research bridges cutting-edge academic discoveries with real-world organizational challenges—transforming AI and Data Science prototypes into reliable, measurable, and sustainable solutions.'
-            }
-          </p>`
-        : '';
+      const items = risetData.filter((r) => String(r.kategori || '').toLowerCase().includes('terapan'));
 
       const listHtml =
         items.length === 0
-          ? `<p class="text-xs text-[#6B7280] py-6">Belum ada program aktif pada kategori ${escapeHtmlSafe(categoryKey)}.</p>`
+          ? ''
+          : `<div class="pt-4 border-t border-gray-200 divide-y divide-gray-200">
+              ${items
+                .map(
+                  (item) => `
+                <article class="py-4">
+                  <div class="text-[11px] font-bold text-[#0077B6] uppercase">${escapeHtmlSafe(item.kategori)} • ${escapeHtmlSafe(item.tahun)}</div>
+                  <h3 class="text-[16px] font-bold text-[#0077B6] hover:underline mt-1 cursor-pointer" onclick="openProgramDetailModal('${escapeHtmlSafe(item.id)}')">
+                    ${escapeHtmlSafe(isId ? item.judul_id : item.judul_en)}
+                  </h3>
+                  <div class="text-[12px] text-[#6B7280] mt-0.5">${escapeHtmlSafe(item.koordinator)}</div>
+                  <p class="text-[13px] text-[#374151] leading-relaxed mt-1.5">${escapeHtmlSafe(item.deskripsi)}</p>
+                </article>
+              `
+                )
+                .join('')}
+            </div>`;
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start animate-view">
+          <div class="lg:col-span-8 space-y-5">
+            <p class="text-[17px] italic text-[#1F2937] leading-relaxed">
+              ${
+                isId
+                  ? 'Di IPT Research, Penelitian Terapan dibangun di atas satu keyakinan utama: banyak tantangan kecerdasan buatan dan ilmu data paling mendesak saat ini tidak dapat diselesaikan hanya dengan perangkat lunak siap pakai.'
+                  : 'At IPT Research, Applied Research is built on a clear conviction: many of today’s most pressing AI and data science challenges cannot be solved by off-the-shelf products or standard approaches alone.'
+              }
+            </p>
+            <p class="text-[13px] text-[#374151] leading-relaxed">
+              ${
+                isId
+                  ? 'Misi kami adalah <strong>mentransformasikan hasil riset mutakhir menjadi solusi terapan</strong>. Dengan memadukan metode analitik baru dan transfer pengetahuan terstruktur, kami mendampingi organisasi membangun fondasi teknologi yang berkelanjutan.'
+                  : 'Our mission is to <strong>transform cutting-edge research into practical solutions</strong>. By combining novel analytical toolsets with structured knowledge transfer, we support organizations in building sustainable technological foundations.'
+              }
+            </p>
+            ${listHtml}
+          </div>
+
+          ${renderEventsAndGlanceSidebarHtml()}
+        </div>
+      `;
+    }
+
+    function renderProgramCategoryView(container, categoryKey, copy) {
+      const isId = currentLang === 'id';
+      const items = risetData.filter((r) =>
+        String(r.kategori || '')
+          .toLowerCase()
+          .includes(categoryKey.toLowerCase().split(' ')[0])
+      );
+
+      const listHtml =
+        items.length === 0
+          ? `<p class="text-xs text-[#6B7280] py-6">${isId ? 'Belum ada item terdaftar pada kategori ini.' : 'No entries listed in this category yet.'}</p>`
           : items
               .map(
                 (item) => `
               <article class="py-5">
-                <div class="text-[11px] font-bold text-[#0077B6] uppercase tracking-wide">${escapeHtmlSafe(item.kategori)} • ${escapeHtmlSafe(item.tahun)}</div>
+                <div class="text-[11px] font-bold text-[#0077B6] uppercase">${escapeHtmlSafe(item.kategori)} • ${escapeHtmlSafe(item.tahun)}</div>
                 <h3 class="text-[16px] font-bold text-[#0077B6] hover:underline mt-1 cursor-pointer" onclick="openProgramDetailModal('${escapeHtmlSafe(item.id)}')">
                   ${escapeHtmlSafe(isId ? item.judul_id : item.judul_en)}
                 </h3>
-                <div class="text-[12px] text-[#6B7280] mt-1">${escapeHtmlSafe(item.koordinator)}</div>
+                <div class="text-[12px] text-[#6B7280] mt-0.5">${escapeHtmlSafe(item.koordinator)}</div>
                 <p class="text-[13px] text-[#374151] leading-relaxed mt-2">
                   ${escapeHtmlSafe(item.deskripsi)}
                   <button type="button" onclick="openProgramDetailModal('${escapeHtmlSafe(item.id)}')" class="text-[#0077B6] hover:underline font-medium ml-1">
@@ -2218,54 +2382,49 @@
       container.innerHTML = `
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start animate-view">
           <div class="lg:col-span-8 space-y-5">
-            ${italicLeadHtml}
-            <div>
-              <h2 class="text-[17px] font-bold text-[#1F2937] pb-2.5 border-b border-gray-200">
-                ${escapeHtmlSafe(headingTitle)}:
-              </h2>
-              <div class="divide-y divide-gray-200">
-                ${listHtml}
-              </div>
+            <p class="text-[13.5px] text-[#374151] leading-relaxed pb-4 border-b border-gray-200">
+              ${escapeHtmlSafe(isId ? copy.intro_id : copy.intro_en)}
+            </p>
+            <div class="divide-y divide-gray-200">
+              ${listHtml}
             </div>
           </div>
 
-          <aside class="lg:col-span-4 space-y-8">
-            ${renderEventsAndGlanceSidebarHtml()}
-          </aside>
+          ${renderEventsAndGlanceSidebarHtml()}
         </div>
       `;
     }
 
-    function renderAcaraPageView(container) {
+    function renderAcaraView(container) {
       const isId = currentLang === 'id';
-      const listHtml = eventsData
-        .map(
-          (ev) => `
-          <article class="py-5">
-            <div class="text-[11px] font-bold text-[#0077B6] uppercase">${escapeHtmlSafe(ev.tanggal)}</div>
-            <h3 class="text-[16px] font-bold text-[#0077B6] hover:underline mt-1 cursor-pointer" onclick="openEventModal('${escapeHtmlSafe(ev.id)}')">
-              ${escapeHtmlSafe(isId ? ev.judul_id : ev.judul_en)}
-            </h3>
-            <div class="text-[12px] text-[#6B7280] mt-1">${escapeHtmlSafe(ev.lokasi)}</div>
-            <p class="text-[13px] text-[#374151] leading-relaxed mt-2">${escapeHtmlSafe(ev.deskripsi)}</p>
-          </article>
-        `
-        )
-        .join('');
+      const listHtml =
+        eventsData.length === 0
+          ? `<p class="text-xs text-[#6B7280] py-6">${isId ? 'Belum ada jadwal acara.' : 'No scheduled events.'}</p>`
+          : eventsData
+              .map(
+                (ev) => `
+              <article class="py-5">
+                <h3 class="text-[16px] font-bold text-[#0077B6] hover:underline cursor-pointer" onclick="openEventModal('${escapeHtmlSafe(ev.id)}')">
+                  ${escapeHtmlSafe(isId ? ev.judul_id : ev.judul_en)}
+                </h3>
+                <div class="text-[12px] text-[#6B7280] mt-1">${escapeHtmlSafe(ev.tanggal)} • ${escapeHtmlSafe(ev.lokasi)}</div>
+                <p class="text-[13px] text-[#374151] leading-relaxed mt-2">${escapeHtmlSafe(ev.deskripsi)}</p>
+              </article>
+            `
+              )
+              .join('');
 
       container.innerHTML = `
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start animate-view">
           <div class="lg:col-span-8">
             <h2 class="text-[17px] font-bold text-[#1F2937] pb-2.5 border-b border-gray-200">
-              ${isId ? 'Jadwal Konferensi & Acara Ilmiah:' : 'Conferences & Scientific Events Schedule:'}
+              ${i18n[currentLang].upcoming_events}
             </h2>
             <div class="divide-y divide-gray-200">
               ${listHtml}
             </div>
           </div>
-          <aside class="lg:col-span-4 space-y-8">
-            ${renderEventsAndGlanceSidebarHtml()}
-          </aside>
+          ${renderEventsAndGlanceSidebarHtml()}
         </div>
       `;
     }
@@ -2274,30 +2433,103 @@
       const isId = currentLang === 'id';
       container.innerHTML = `
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start animate-view">
-          <div class="lg:col-span-8 space-y-4 text-[13.5px] text-[#374151] leading-relaxed">
-            <h2 class="text-[17px] font-bold text-[#1F2937] pb-2.5 border-b border-gray-200">
-              ${isId ? 'Profil Institusi IPT Research' : 'IPT Research Institutional Profile'}
+          <div class="lg:col-span-8 space-y-5 text-[13px] text-[#374151] leading-relaxed">
+            <h2 class="text-[17px] font-bold text-[#1F2937] pb-2 border-b border-gray-200">
+              ${isId ? 'Tentang IPT Research (Iman Paryudi Team)' : 'About IPT Research (Iman Paryudi Team)'}
             </h2>
             <p>${escapeHtmlSafe(isId ? profilData.team_intro_1_id : profilData.team_intro_1_en)}</p>
             <p>${escapeHtmlSafe(isId ? profilData.team_intro_2_id : profilData.team_intro_2_en)}</p>
             <p>${escapeHtmlSafe(isId ? profilData.team_intro_3_id : profilData.team_intro_3_en)}</p>
-            <div class="pt-3">
-              <button type="button" onclick="navigateTo('tim')" class="px-4 py-2 bg-[#0077B6] hover:bg-[#0082C8] text-white text-xs font-semibold transition-colors">
+
+            <div class="pt-3 flex flex-wrap gap-3">
+              <button type="button" onclick="navigateTo('tim')" class="px-4 py-2 bg-[#0077B6] hover:bg-[#0082C8] text-white text-xs font-semibold">
                 ${isId ? 'Lihat Direktori Tim Peneliti →' : 'Explore Research Team Directory →'}
+              </button>
+              <button type="button" onclick="navigateTo('riset-kelompok')" class="px-4 py-2 border border-gray-300 hover:border-[#0077B6] text-[#1F2937] text-xs font-semibold">
+                ${isId ? 'Kelompok Riset' : 'Research Groups'}
               </button>
             </div>
           </div>
 
-          <aside class="lg:col-span-4 space-y-8">
-            ${renderEventsAndGlanceSidebarHtml()}
-          </aside>
+          ${renderEventsAndGlanceSidebarHtml()}
         </div>
       `;
     }
 
     // -------------------------------------------------------------------------
-    // MODALS, GLOBAL SEARCH & MOBILE MENU
+    // 7. GLOBAL SEARCH & MODALS
     // -------------------------------------------------------------------------
+    function toggleGlobalSearchBar() {
+      const bar = document.getElementById('global-search-bar');
+      bar.classList.toggle('hidden');
+      if (!bar.classList.contains('hidden')) {
+        document.getElementById('global-search-input').focus();
+      }
+    }
+
+    function toggleMobileDrawer() {
+      document.getElementById('mobile-nav-drawer').classList.toggle('hidden');
+    }
+
+    function runGlobalSearch(rawQuery) {
+      const resBox = document.getElementById('global-search-results');
+      const q = String(rawQuery || '').trim().toLowerCase();
+      if (!q) {
+        resBox.innerHTML = '';
+        return;
+      }
+
+      const isId = currentLang === 'id';
+      const hits = [];
+
+      newsData.forEach((b) => {
+        const title = isId ? b.judul_id : b.judul_en;
+        if (title.toLowerCase().includes(q) || (b.excerpt_id || '').toLowerCase().includes(q)) {
+          hits.push({
+            type: 'Berita',
+            title,
+            action: `openArticleModal('${escapeHtmlSafe(b.id)}'); toggleGlobalSearchBar();`,
+          });
+        }
+      });
+
+      risetData.forEach((r) => {
+        const title = isId ? r.judul_id : r.judul_en;
+        if (title.toLowerCase().includes(q) || (r.koordinator || '').toLowerCase().includes(q)) {
+          hits.push({
+            type: r.kategori,
+            title,
+            action: `openProgramDetailModal('${escapeHtmlSafe(r.id)}'); toggleGlobalSearchBar();`,
+          });
+        }
+      });
+
+      teamData.forEach((m) => {
+        if (m.nama.toLowerCase().includes(q) || (m.keahlian || '').toLowerCase().includes(q)) {
+          hits.push({
+            type: `Tim (${m.kategori})`,
+            title: `${m.nama} — ${isId ? m.jabatan_id : m.jabatan_en}`,
+            action: `navigateTo('tim-detail', '${escapeHtmlSafe(m.id)}'); toggleGlobalSearchBar();`,
+          });
+        }
+      });
+
+      resBox.innerHTML =
+        hits.length === 0
+          ? `<div class="text-xs text-gray-500 py-2">Tidak ditemukan hasil untuk "${escapeHtmlSafe(rawQuery)}".</div>`
+          : hits
+              .slice(0, 8)
+              .map(
+                (h) => `
+              <button type="button" onclick="${h.action}" class="w-full text-left px-3 py-2 rounded bg-white hover:bg-blue-50 border border-gray-200 flex items-center justify-between gap-2 text-xs">
+                <span class="font-semibold text-[#1F2937] truncate">${escapeHtmlSafe(h.title)}</span>
+                <span class="text-[10.5px] font-bold text-[#0077B6] shrink-0">${escapeHtmlSafe(h.type)}</span>
+              </button>
+            `
+              )
+              .join('');
+    }
+
     function openPublicModal(id) {
       const el = document.getElementById(id);
       if (!el) return;
@@ -2319,18 +2551,22 @@
       document.getElementById('modal-article-date').textContent = item.tanggal || '';
       document.getElementById('modal-article-title').textContent = isId ? item.judul_id : item.judul_en;
       const img = document.getElementById('modal-article-img');
+      const resolved = resolveSmartImageUrl(item.gambar || SVG_AI_FALLBACK);
+      img.removeAttribute('data-alt-tried');
+      img.setAttribute('data-alt-src', resolved.altSrc || '');
       img.onerror = function () {
-        this.onerror = null;
-        this.src = SVG_AI_FALLBACK;
+        handleSmartImageError(this, SVG_AI_FALLBACK);
       };
-      img.src = item.gambar || SVG_AI_FALLBACK;
+      img.src = resolved.src || SVG_AI_FALLBACK;
 
       const rawText = (isId ? item.konten_id : item.konten_en) || (isId ? item.excerpt_id : item.excerpt_en);
-      document.getElementById('modal-article-body').innerHTML = String(rawText)
+      document.getElementById('modal-article-body').innerHTML = rawText
         .split(/\n+/)
-        .filter((p) => p.trim())
+        .map((p) => p.trim())
+        .filter(Boolean)
         .map((p) => `<p>${escapeHtmlSafe(p)}</p>`)
         .join('');
+
       openPublicModal('article-modal');
     }
 
@@ -2349,162 +2585,66 @@
       const item = risetData.find((r) => r.id === id);
       if (!item) return;
       const isId = currentLang === 'id';
-      document.getElementById('modal-prog-cat').textContent = `${item.kategori} • ${item.tahun}`;
+      document.getElementById('modal-prog-cat').textContent = item.kategori || 'Riset';
       document.getElementById('modal-prog-title').textContent = isId ? item.judul_id : item.judul_en;
-      document.getElementById('modal-prog-meta').textContent = item.koordinator || '';
+      document.getElementById('modal-prog-coord').textContent = item.koordinator || '';
+      document.getElementById('modal-prog-year').textContent = item.tahun || '';
       document.getElementById('modal-prog-desc').textContent = item.deskripsi || '';
 
       const img = document.getElementById('modal-prog-img');
-      if (item.gambar) {
-        img.src = item.gambar;
+      const resolvedProg = resolveSmartImageUrl(item.gambar);
+      if (resolvedProg.src) {
+        img.removeAttribute('data-alt-tried');
+        img.setAttribute('data-alt-src', resolvedProg.altSrc || '');
+        img.onerror = function () {
+          handleSmartImageError(this, '');
+        };
+        img.src = resolvedProg.src;
         img.classList.remove('hidden');
       } else {
         img.classList.add('hidden');
       }
 
-      const linkBox = document.getElementById('modal-prog-link-box');
-      if (item.tautan && item.tautan.startsWith('http')) {
-        linkBox.innerHTML = `<a href="${escapeHtmlSafe(item.tautan)}" target="_blank" rel="noopener noreferrer" class="underline">${escapeHtmlSafe(item.tautan)} ↗</a>`;
+      const linkWrap = document.getElementById('modal-prog-link-wrap');
+      if (item.tautan) {
+        if (/^https?:\/\//i.test(item.tautan)) {
+          linkWrap.innerHTML = `<a href="${escapeHtmlSafe(item.tautan)}" target="_blank" rel="noopener noreferrer" class="underline">Tautan Referensi / DOI ↗</a>`;
+        } else {
+          linkWrap.textContent = `Referensi: ${item.tautan}`;
+        }
       } else {
-        linkBox.textContent = item.tautan || '';
+        linkWrap.textContent = '';
       }
 
       openPublicModal('program-detail-modal');
     }
 
-    function openResearchGroupModal(id) {
-      const grp = RESEARCH_GROUPS_DATA.find((g) => g.id === id);
+    function openResearchGroupModal(groupId) {
+      const grp = researchGroupsCatalog.find((g) => g.id === groupId);
       if (!grp) return;
       const isId = currentLang === 'id';
-      document.getElementById('modal-grp-title').textContent = isId ? grp.title_id : grp.title_en;
-      document.getElementById('modal-grp-p1').textContent = isId ? grp.p1_id : grp.p1_en;
-      document.getElementById('modal-grp-p2').textContent = isId ? grp.p2_id : grp.p2_en;
-      document.getElementById('modal-grp-lead').textContent = grp.lead_name;
+      document.getElementById('modal-group-title').textContent = isId ? grp.title_id : grp.title_en;
+      document.getElementById('modal-group-lead').textContent = grp.leadName;
+      document.getElementById('modal-group-desc').textContent = `${isId ? grp.p1_id : grp.p1_en} ${isId ? grp.p2_id : grp.p2_en}`;
       openPublicModal('group-detail-modal');
     }
 
-    function toggleGlobalSearchBar(forceState = null) {
-      const drawer = document.getElementById('global-search-drawer');
-      const input = document.getElementById('global-search-input');
-      const shouldOpen = forceState !== null ? forceState : drawer.classList.contains('hidden');
-      if (shouldOpen) {
-        drawer.classList.remove('hidden');
-        input.focus();
-      } else {
-        drawer.classList.add('hidden');
-      }
-    }
+    // -------------------------------------------------------------------------
+    // 8. BOOTSTRAP & CROSS-TAB STORAGE SYNC
+    // -------------------------------------------------------------------------
+    window.addEventListener('hashchange', parseHashRoute);
 
-    function runGlobalSearch(query) {
-      const box = document.getElementById('global-search-results');
-      const q = String(query || '').trim().toLowerCase();
-      if (!q) {
-        box.classList.add('hidden');
-        box.innerHTML = '';
-        return;
-      }
-
-      const hits = [];
-      newsData.forEach((n) => {
-        if ((n.judul_id + ' ' + n.judul_en).toLowerCase().includes(q)) {
-          hits.push({ type: 'Berita', title: currentLang === 'id' ? n.judul_id : n.judul_en, action: `openArticleModal('${n.id}')` });
-        }
-      });
-      risetData.forEach((r) => {
-        if ((r.judul_id + ' ' + r.judul_en + ' ' + r.koordinator).toLowerCase().includes(q)) {
-          hits.push({ type: r.kategori, title: currentLang === 'id' ? r.judul_id : r.judul_en, action: `openProgramDetailModal('${r.id}')` });
-        }
-      });
-      teamMembersData.forEach((m) => {
-        if ((m.nama + ' ' + m.keahlian + ' ' + m.jabatan_id).toLowerCase().includes(q)) {
-          hits.push({ type: `Tim (${m.kategori})`, title: m.nama, action: `navigateTo('tim-detail', '${m.id}')` });
-        }
-      });
-
-      box.classList.remove('hidden');
-      if (hits.length === 0) {
-        box.innerHTML = `<div class="text-xs text-gray-500 py-2">Tidak ditemukan hasil untuk "${escapeHtmlSafe(query)}".</div>`;
-        return;
-      }
-
-      box.innerHTML = `
-        <div class="bg-white border border-gray-200 rounded-lg divide-y divide-gray-100 max-h-60 overflow-y-auto">
-          ${hits
-            .slice(0, 8)
-            .map(
-              (h) => `
-            <button type="button" onclick="${h.action}; toggleGlobalSearchBar(false);" class="w-full text-left px-3.5 py-2 hover:bg-blue-50 flex items-center justify-between gap-2 text-xs">
-              <span class="font-semibold text-[#1F2937] truncate">${escapeHtmlSafe(h.title)}</span>
-              <span class="text-[10.5px] font-semibold text-[#0077B6] shrink-0">${escapeHtmlSafe(h.type)}</span>
-            </button>`
-            )
-            .join('')}
-        </div>
-      `;
-    }
-
-    function toggleMobileMenu(forceState = null) {
-      const drawer = document.getElementById('mobile-nav-drawer');
-      const shouldOpen = forceState !== null ? forceState : drawer.classList.contains('hidden');
-      if (shouldOpen) drawer.classList.remove('hidden');
-      else drawer.classList.add('hidden');
-    }
-
-    function resolveInitialHashRoute() {
-      const rawHash = (window.location.hash || '').replace(/^#/, '').trim();
-      if (!rawHash) return;
-      if (rawHash.startsWith('tim/')) {
-        const memberId = rawHash.split('/')[1];
-        if (memberId) {
-          currentRoute = 'tim-detail';
-          selectedMemberId = memberId;
-          return;
-        }
-      }
-      const validRoutes = [
-        'home',
-        'riset',
-        'riset-publikasi',
-        'riset-pusat',
-        'riset-proyek',
-        'riset-kelompok',
-        'riset-advisori',
-        'riset-pengajaran',
-        'riset-bimbingan',
-        'riset-konferensi',
-        'terapan',
-        'layanan',
-        'pelatihan',
-        'acara',
-        'karir',
-        'tim',
-        'tentang',
-      ];
-      if (validRoutes.includes(rawHash)) {
-        currentRoute = rawHash;
-      }
-    }
-
-    window.addEventListener('storage', (ev) => {
-      if (ev.key === CMS_DATA_KEY || ev.key === PUBLIC_CACHE_KEY) {
-        hydrateFromCache();
+    window.addEventListener('storage', function (e) {
+      if (e.key === CMS_DATA_KEY || e.key === PUBLIC_CACHE_KEY) {
+        hydrateFromLocalStorage();
         renderRouteView();
       }
     });
 
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
-        hydrateFromCache();
-        syncGoogleSheetsData(true);
-      }
-    });
-
-    window.onload = async function () {
-      hydrateFromCache();
-      applyProfileChrome();
-      resolveInitialHashRoute();
-      navigateTo(currentRoute, selectedMemberId);
-      await syncGoogleSheetsData(true);
+    window.onload = function () {
+      hydrateFromLocalStorage();
+      parseHashRoute();
+      syncGoogleSheetsData(true);
     };
   </script>
 </body>
