@@ -542,13 +542,14 @@
           <div class="flex-1 w-full">
             <label class="block text-xs font-semibold text-[#1F2937] mb-1">URL Gambar Thumbnail (165px × 105px)</label>
             <input
-              type="url"
+              type="text"
               id="berita-gambar"
               oninput="updateBeritaImgPreview(this.value)"
-              placeholder="https://images.unsplash.com/..."
+              placeholder="Tempel link Google Drive, GitHub, Unsplash, atau URL gambar langsung..."
               class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white text-xs focus:outline-none focus:border-[#0077B6]"
             />
-            <p class="text-[11px] text-[#6B7280] mt-1">Gunakan tautan gambar HTTPS langsung (Unsplash/GitHub/CDN). Gambar cadangan SVG otomatis aktif jika URL kosong.</p>
+            <p class="text-[11px] text-[#6B7280] mt-1">Mendukung link berbagi Google Drive (pastikan akses disetel ke <em>Anyone with the link</em>), GitHub, maupun URL HTTPS.</p>
+            <div id="berita-img-status" class="text-[11px] font-medium mt-1"></div>
           </div>
           <div class="w-[140px] h-[88px] rounded-lg border border-gray-300 bg-white overflow-hidden shrink-0">
             <img id="berita-img-preview" src="" alt="Pratinjau Thumbnail" class="w-full h-full object-cover" />
@@ -723,13 +724,14 @@
           <div class="flex-1 w-full">
             <label class="block text-xs font-semibold text-[#1F2937] mb-1">URL Gambar Proyek / Kegiatan (Opsional)</label>
             <input
-              type="url"
+              type="text"
               id="riset-gambar"
               oninput="updateRisetImgPreview(this.value)"
-              placeholder="https://images.unsplash.com/... (Kosongkan jika tidak memakai gambar)"
+              placeholder="Tempel link Google Drive, GitHub, atau URL gambar langsung..."
               class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white text-xs focus:outline-none focus:border-[#0077B6]"
             />
             <p class="text-[11px] text-[#6B7280] mt-1">Jika diisi, foto akan tampil di samping kartu proyek riset pada halaman publik.</p>
+            <div id="riset-img-status" class="text-[11px] font-medium mt-1"></div>
           </div>
           <div class="w-[120px] h-[78px] rounded-lg border border-gray-300 bg-white overflow-hidden shrink-0">
             <img id="riset-img-preview" src="" alt="Pratinjau Gambar Proyek" class="w-full h-full object-cover" />
@@ -844,13 +846,14 @@
           <div class="flex-1 w-full">
             <label class="block text-xs font-semibold text-[#1F2937] mb-1">URL Foto Potret Peneliti (Rasio Potret 4:5)</label>
             <input
-              type="url"
+              type="text"
               id="tim-foto"
               oninput="updateTimImgPreview(this.value)"
-              placeholder="https://images.unsplash.com/... atau URL foto di GitHub"
+              placeholder="Tempel link Google Drive, GitHub, atau URL foto langsung..."
               class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white text-xs focus:outline-none focus:border-[#0077B6]"
             />
-            <p class="text-[11px] text-[#6B7280] mt-1">Jika dikosongkan, sistem menampilkan potret avatar institusional yang rapi.</p>
+            <p class="text-[11px] text-[#6B7280] mt-1">Mendukung link Google Drive (<em>Anyone with the link</em>) atau URL HTTPS. Jika kosong, memakai avatar institusional.</p>
+            <div id="tim-img-status" class="text-[11px] font-medium mt-1"></div>
           </div>
           <div class="w-[72px] h-[88px] rounded-lg border border-gray-300 bg-white overflow-hidden shrink-0">
             <img id="tim-img-preview" src="" alt="Pratinjau Foto Potret" class="w-full h-full object-cover object-top" />
@@ -924,12 +927,126 @@
        ===================================================================== -->
   <script>
     const DEFAULT_SHEETS_API_URL = "https://script.google.com/macros/s/AKfycbw6i9CuqAMD82O-EPMonVYZ8-C_acvHu13yV7vdhfqbB-phzqcyp8zq3RpA0wSAuhkqyg/exec"; // Opsional: tempel URL /exec Google Apps Script Anda di sini
-    const APP_BUILD_VERSION = "2026.11.30.v5";
+    const APP_BUILD_VERSION = "2026.12.02.v6";
     const STORAGE_DATA_KEY = "ipt_research_cms_data_v1";
     const STORAGE_CONFIG_KEY = "ipt_research_cms_config_v1";
     const STORAGE_AUTH_KEY = "ipt_research_cms_auth_v1";
     const STORAGE_BUILD_KEY = "ipt_research_admin_build_v";
     const PUBLIC_CACHE_KEY = "ipt_research_public_sheets_cache_v4";
+
+    function resolveSmartImageUrl(rawUrl) {
+      let url = String(rawUrl || '').trim().replace(/^["']+|["']+$/g, '');
+      if (!url) return { src: '', altSrc: '', isDrive: false, isConverted: false };
+      if (url.startsWith('data:')) return { src: url, altSrc: '', isDrive: false, isConverted: false };
+
+      if (/drive\.google\.com|docs\.google\.com/i.test(url)) {
+        const fileMatch = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+        const idParamMatch = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+        const fileId = (fileMatch && fileMatch[1]) || (idParamMatch && idParamMatch[1]) || '';
+        if (fileId) {
+          return {
+            src: `https://drive.google.com/thumbnail?id=${fileId}&sz=w1200`,
+            altSrc: `https://lh3.googleusercontent.com/d/${fileId}=w1200`,
+            isDrive: true,
+            isConverted: true,
+          };
+        }
+      }
+
+      const ghMatch = url.match(/^https?:\/\/github\.com\/([^\/]+)\/([^\/]+)\/blob\/(.+)$/i);
+      if (ghMatch) {
+        return {
+          src: `https://raw.githubusercontent.com/${ghMatch[1]}/${ghMatch[2]}/${ghMatch[3]}`,
+          altSrc: '',
+          isDrive: false,
+          isConverted: true,
+        };
+      }
+
+      if (/dropbox\.com/i.test(url)) {
+        const dbUrl = url.includes('dl=0')
+          ? url.replace(/dl=0/g, 'raw=1')
+          : url + (url.includes('?') ? '&raw=1' : '?raw=1');
+        return { src: dbUrl, altSrc: '', isDrive: false, isConverted: true };
+      }
+
+      if (!/^https?:\/\//i.test(url) && !url.startsWith('/') && !url.startsWith('./') && !url.startsWith('../')) {
+        url = 'https://' + url;
+      }
+
+      if (url.startsWith('http://')) {
+        return {
+          src: 'https://' + url.slice(7),
+          altSrc: url,
+          isDrive: false,
+          isConverted: true,
+        };
+      }
+
+      return { src: url, altSrc: '', isDrive: false, isConverted: false };
+    }
+
+    function handleSmartImageError(imgEl, fallbackSvg, statusElId = null) {
+      if (!imgEl) return;
+      const altSrc = imgEl.getAttribute('data-alt-src');
+      if (altSrc && !imgEl.getAttribute('data-alt-tried')) {
+        imgEl.setAttribute('data-alt-tried', '1');
+        imgEl.src = altSrc;
+        return;
+      }
+      imgEl.onerror = null;
+      imgEl.src = fallbackSvg;
+      if (statusElId) {
+        const stEl = document.getElementById(statusElId);
+        if (stEl) {
+          stEl.className = 'text-[11px] font-semibold text-red-600 mt-1';
+          stEl.textContent = '⚠ Gambar gagal dimuat. Jika memakai Google Drive, pastikan akses berbagi disetel ke "Anyone with the link (Siapa saja yang memiliki link)".';
+        }
+      }
+    }
+
+    function bindLivePreviewImage(imgId, statusId, rawUrl, fallbackSvg) {
+      const img = document.getElementById(imgId);
+      const stEl = statusId ? document.getElementById(statusId) : null;
+      if (!img) return;
+
+      const trimmed = String(rawUrl || '').trim();
+      img.removeAttribute('data-alt-tried');
+
+      if (!trimmed || trimmed.startsWith('data:')) {
+        img.removeAttribute('data-alt-src');
+        img.onerror = null;
+        img.onload = null;
+        img.src = trimmed.startsWith('data:') ? trimmed : fallbackSvg;
+        if (stEl) {
+          stEl.className = 'text-[11px] text-gray-500 mt-1';
+          stEl.textContent = 'Menggunakan gambar ilustrasi default (belum ada URL foto khusus).';
+        }
+        return;
+      }
+
+      const resolved = resolveSmartImageUrl(trimmed);
+      img.setAttribute('data-alt-src', resolved.altSrc || '');
+      if (stEl) {
+        stEl.className = 'text-[11px] text-[#0077B6] mt-1';
+        stEl.textContent = resolved.isDrive
+          ? 'Memuat & mengonversi link Google Drive...'
+          : 'Memeriksa tampilan gambar...';
+      }
+
+      img.onload = function () {
+        if (stEl) {
+          stEl.className = 'text-[11px] font-semibold text-emerald-700 mt-1';
+          stEl.textContent = resolved.isDrive
+            ? '✓ Foto Google Drive berhasil dimuat & siap tampil di website!'
+            : '✓ Gambar berhasil dimuat & siap tampil di website!';
+        }
+      };
+      img.onerror = function () {
+        handleSmartImageError(this, fallbackSvg, statusId);
+      };
+      img.src = resolved.src;
+    }
 
     const SVG_FALLBACK_CLOCK =
       "data:image/svg+xml;charset=UTF-8," +
@@ -1859,12 +1976,19 @@
         filtered.length === 0
           ? `<tr><td colspan="5" class="px-4 py-10 text-center text-xs text-[#6B7280]">Tidak ada artikel berita yang cocok dengan filter pencarian.</td></tr>`
           : filtered
-              .map(
-                (item) => `
+              .map((item) => {
+                const resolvedThumb = resolveSmartImageUrl(item.gambar || SVG_FALLBACK_AI);
+                return `
             <tr class="hover:bg-blue-50/30 transition-colors">
               <td class="px-4 py-3.5 align-top">
                 <div class="w-20 h-13 rounded-md overflow-hidden border border-gray-200 bg-gray-100">
-                  <img src="${escapeHtml(item.gambar || SVG_FALLBACK_AI)}" onerror="this.onerror=null;this.src='${SVG_FALLBACK_AI}'" alt="" class="w-full h-full object-cover" />
+                  <img
+                    src="${escapeHtml(resolvedThumb.src || SVG_FALLBACK_AI)}"
+                    data-alt-src="${escapeHtml(resolvedThumb.altSrc)}"
+                    onerror="handleSmartImageError(this, '${SVG_FALLBACK_AI}')"
+                    alt=""
+                    class="w-full h-full object-cover"
+                  />
                 </div>
               </td>
               <td class="px-4 py-3.5 align-top">
@@ -1909,8 +2033,8 @@
                 </div>
               </td>
             </tr>
-          `
-              )
+          `;
+              })
               .join('');
 
       container.innerHTML = `
@@ -2009,12 +2133,7 @@
     }
 
     function updateBeritaImgPreview(url) {
-      const img = document.getElementById('berita-img-preview');
-      img.onerror = function () {
-        this.onerror = null;
-        this.src = SVG_FALLBACK_AI;
-      };
-      img.src = url && url.trim() ? url.trim() : SVG_FALLBACK_AI;
+      bindLivePreviewImage('berita-img-preview', 'berita-img-status', url, SVG_FALLBACK_AI);
     }
 
     async function saveBeritaForm(e) {
@@ -2022,6 +2141,7 @@
       const mode = document.getElementById('berita-mode').value;
       const id = document.getElementById('berita-id').value.trim();
       const rawImg = document.getElementById('berita-gambar').value.trim();
+      const normalizedImg = rawImg ? resolveSmartImageUrl(rawImg).src : '';
 
       const record = {
         id,
@@ -2032,7 +2152,7 @@
         excerpt_en: document.getElementById('berita-excerpt-en').value.trim() || document.getElementById('berita-excerpt-id').value.trim(),
         konten_id: document.getElementById('berita-konten-id').value.trim() || document.getElementById('berita-excerpt-id').value.trim(),
         konten_en: document.getElementById('berita-konten-en').value.trim() || document.getElementById('berita-excerpt-en').value.trim(),
-        gambar: rawImg || SVG_FALLBACK_AI,
+        gambar: normalizedImg,
         status: document.getElementById('berita-status').value,
       };
 
@@ -2267,12 +2387,19 @@
         filtered.length === 0
           ? `<tr><td colspan="5" class="px-4 py-10 text-center text-xs text-[#6B7280]">Tidak ada anggota tim yang cocok dengan filter pencarian.</td></tr>`
           : filtered
-              .map(
-                (m) => `
+              .map((m) => {
+                const resolvedAvatar = resolveSmartImageUrl(m.foto || SVG_FALLBACK_AVATAR);
+                return `
             <tr class="hover:bg-blue-50/30 transition-colors">
               <td class="px-4 py-3.5 align-top">
                 <div class="w-12 h-14 rounded-lg overflow-hidden border border-gray-200 bg-gray-100">
-                  <img src="${escapeHtml(m.foto || SVG_FALLBACK_AVATAR)}" onerror="this.onerror=null;this.src='${SVG_FALLBACK_AVATAR}'" alt="${escapeHtml(m.nama)}" class="w-full h-full object-cover object-top" />
+                  <img
+                    src="${escapeHtml(resolvedAvatar.src || SVG_FALLBACK_AVATAR)}"
+                    data-alt-src="${escapeHtml(resolvedAvatar.altSrc)}"
+                    onerror="handleSmartImageError(this, '${SVG_FALLBACK_AVATAR}')"
+                    alt="${escapeHtml(m.nama)}"
+                    class="w-full h-full object-cover object-top"
+                  />
                 </div>
               </td>
               <td class="px-4 py-3.5 align-top">
@@ -2317,8 +2444,8 @@
                 </div>
               </td>
             </tr>
-          `
-              )
+          `;
+              })
               .join('');
 
       container.innerHTML = `
@@ -2483,12 +2610,7 @@
     }
 
     function updateTimImgPreview(url) {
-      const img = document.getElementById('tim-img-preview');
-      img.onerror = function () {
-        this.onerror = null;
-        this.src = SVG_FALLBACK_AVATAR;
-      };
-      img.src = url && url.trim() ? url.trim() : SVG_FALLBACK_AVATAR;
+      bindLivePreviewImage('tim-img-preview', 'tim-img-status', url, SVG_FALLBACK_AVATAR);
     }
 
     async function saveTimForm(e) {
@@ -2496,6 +2618,7 @@
       const mode = document.getElementById('tim-mode').value;
       const id = document.getElementById('tim-id').value.trim();
       const rawFoto = document.getElementById('tim-foto').value.trim();
+      const normalizedFoto = rawFoto ? resolveSmartImageUrl(rawFoto).src : '';
 
       const record = {
         id,
@@ -2506,7 +2629,7 @@
         keahlian: document.getElementById('tim-keahlian').value.trim(),
         bio_id: document.getElementById('tim-bio-id').value.trim(),
         bio_en: document.getElementById('tim-bio-en').value.trim() || document.getElementById('tim-bio-id').value.trim(),
-        foto: rawFoto || SVG_FALLBACK_AVATAR,
+        foto: normalizedFoto,
         email: document.getElementById('tim-email').value.trim(),
         scholar: document.getElementById('tim-scholar').value.trim(),
         linkedin: document.getElementById('tim-linkedin').value.trim(),
@@ -2549,7 +2672,7 @@
     async function saveTimPageBannerForm(e) {
       e.preventDefault();
       const rawGroupUrl = document.getElementById('tim-group-photo-input').value.trim();
-      cmsData.profil.team_group_photo = rawGroupUrl || SVG_FALLBACK_GROUP;
+      cmsData.profil.team_group_photo = rawGroupUrl ? resolveSmartImageUrl(rawGroupUrl).src : '';
       cmsData.profil.team_intro_1_id = document.getElementById('tim-intro-1-id').value.trim();
       cmsData.profil.team_intro_1_en = document.getElementById('tim-intro-1-en').value.trim();
       cmsData.profil.team_intro_2_id = document.getElementById('tim-intro-2-id').value.trim();
@@ -2924,19 +3047,14 @@
     }
 
     function updateRisetImgPreview(url) {
-      const img = document.getElementById('riset-img-preview');
-      if (!img) return;
-      img.onerror = function () {
-        this.onerror = null;
-        this.src = SVG_FALLBACK_AI;
-      };
-      img.src = url && url.trim() ? url.trim() : SVG_FALLBACK_AI;
+      bindLivePreviewImage('riset-img-preview', 'riset-img-status', url, SVG_FALLBACK_AI);
     }
 
     async function saveRisetForm(e) {
       e.preventDefault();
       const mode = document.getElementById('riset-mode').value;
       const id = document.getElementById('riset-id').value.trim();
+      const rawRisetImg = document.getElementById('riset-gambar').value.trim();
 
       const record = {
         id,
@@ -2947,7 +3065,7 @@
         tahun: document.getElementById('riset-tahun').value.trim(),
         deskripsi: document.getElementById('riset-deskripsi').value.trim(),
         tautan: document.getElementById('riset-tautan').value.trim(),
-        gambar: document.getElementById('riset-gambar').value.trim(),
+        gambar: rawRisetImg ? resolveSmartImageUrl(rawRisetImg).src : '',
         status: document.getElementById('riset-status').value,
       };
 
@@ -3312,7 +3430,19 @@
       persistCmsConfig();
 
       showToast('Mengirim seluruh data Berita, Acara, Tim, Riset, dan Profil ke Google Spreadsheets...', 'info');
-      const res = await SheetsAPI.mutate('ALL', 'syncAll', cmsData);
+      const res = await SheetsAPI.mutate('ALL', 'syncAll', {
+        berita: cmsData.berita.map((b) => Object.assign({}, b, {
+          gambar: b.gambar && !String(b.gambar).startsWith('data:') ? resolveSmartImageUrl(b.gambar).src : '',
+        })),
+        acara: cmsData.acara,
+        tim: cmsData.tim.map((t) => Object.assign({}, t, {
+          foto: t.foto && !String(t.foto).startsWith('data:') ? resolveSmartImageUrl(t.foto).src : '',
+        })),
+        riset: cmsData.riset.map((r) => Object.assign({}, r, {
+          gambar: r.gambar && !String(r.gambar).startsWith('data:') ? resolveSmartImageUrl(r.gambar).src : '',
+        })),
+        profil: cmsData.profil,
+      });
       const out = document.getElementById('koneksi-test-output');
       if (res.ok && res.mode === 'sheets') {
         if (out) {
@@ -3631,13 +3761,7 @@ function doPost(e) {
     var data = req.payload || {};
 
     if (operation === 'pingWrite') {
-      SpreadsheetApp.flush();
-      return jsonResponse({
-        status: 'ok',
-        operation: 'pingWrite',
-        spreadsheetName: ss.getName(),
-        timestamp: new Date().toISOString()
-      });
+      return jsonResponse({ status: 'ok', operation: 'pingWrite', spreadsheetName: ss.getName() });
     }
 
     if (operation === 'syncAll') {
@@ -3645,13 +3769,9 @@ function doPost(e) {
       overwriteSheet(ss, 'Acara', data.acara || []);
       overwriteSheet(ss, 'Tim', data.tim || []);
       overwriteSheet(ss, 'Riset', data.riset || []);
-      saveProfileObject(ss, data.profil || {});
+      if (data.profil) saveProfileObject(ss, data.profil);
       SpreadsheetApp.flush();
-      return jsonResponse({
-        status: 'ok',
-        operation: 'syncAll',
-        spreadsheetName: ss.getName()
-      });
+      return jsonResponse({ status: 'ok', operation: 'syncAll', spreadsheetName: ss.getName() });
     }
 
     if (sheetName === 'Profil_Web' && operation === 'saveProfile') {
