@@ -2121,7 +2121,7 @@
           />
         ` : ''}
         <p class="text-xs sm:text-sm text-[#374151] leading-relaxed">${escapeHtml(item.deskripsi)}</p>
-        ${item.tautan ? `<div class="text-xs text-[#0077B6] font-semibold">Referensi: ${escapeHtml(item.tautan)}</div>` : ''}
+        ${item.tautan ? `<div class="text-xs text-[#0077B6] font-semibold">${escapeHtml(item.tautan)}</div>` : ''}
       `;
       openPublicModal('program-modal');
     }
