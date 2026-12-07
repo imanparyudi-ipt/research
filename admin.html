@@ -316,23 +316,23 @@
 
         <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <label class="font-semibold text-gray-700">Foto Dokumentasi Item (Opsional)</label>
+            <label class="font-semibold text-gray-700">Foto Dokumentasi Berita (Opsional)</label>
             <label class="px-3 py-1.5 rounded-lg bg-[#0077B6] hover:bg-[#0082C8] text-white font-semibold cursor-pointer">
               Upload Foto
-              <input type="file" accept="image/*" onchange="handleRisetImageUpload(event)" class="hidden" />
+              <input type="file" accept="image/*" onchange="handleBeritaImageUpload(event)" class="hidden" />
             </label>
           </div>
           <div class="flex items-center gap-3">
             <input
               type="text"
-              id="riset-gambar"
-              oninput="previewRisetImage(this.value)"
+              id="berita-gambar"
+              oninput="previewBeritaImage(this.value)"
               placeholder="URL Gambar / Google Drive atau upload foto di atas..."
               class="flex-1 px-3 py-2 rounded-lg border border-gray-300 bg-white"
             />
-            <img id="riset-gambar-preview" src="" alt="Preview" class="w-24 h-16 rounded-lg border border-gray-200 object-cover bg-white shrink-0" />
+            <img id="berita-gambar-preview" src="" alt="Preview" class="w-24 h-16 rounded-lg border border-gray-200 object-cover bg-white shrink-0" />
           </div>
-          <div id="riset-upload-status" class="text-[11px] text-gray-500">Mendukung upload langsung dari perangkat atau link Google Drive.</div>
+          <div id="berita-upload-status" class="text-[11px] text-gray-500">Mendukung upload langsung dari perangkat atau link Google Drive.</div>
         </div>
 
         <div class="pt-2 flex items-center justify-end gap-2">
@@ -474,107 +474,23 @@
 
         <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <label class="font-semibold text-gray-700">Foto Potret Peneliti</label>
-            <label class="px-3 py-1.5 rounded-lg bg-[#0077B6] hover:bg-[#0082C8] text-white font-semibold cursor-pointer">
-              Upload Foto dari Perangkat
-              <input type="file" accept="image/*" onchange="handleTimPhotoUpload(event)" class="hidden" />
-            </label>
-          </div>
-          <div class="flex items-center gap-3">
-            <input
-              type="text"
-              id="tim-foto"
-              oninput="previewTimPhoto(this.value)"
-              placeholder="Tempel link Google Drive / HTTPS atau upload foto..."
-              class="flex-1 px-3 py-2 rounded-lg border border-gray-300 bg-white"
-            />
-            <img id="tim-foto-preview" src="" alt="Preview" class="w-14 h-16 rounded-lg border border-gray-200 object-cover object-top bg-white shrink-0" />
-          </div>
-          <div id="tim-upload-status" class="text-[11px] text-gray-500">Mendukung upload langsung dari perangkat atau link Google Drive.</div>
-        </div>
-
-        <div class="pt-2 flex items-center justify-end gap-2">
-          <button type="button" onclick="closeModal('modal-tim')" class="px-4 py-2 rounded-lg border border-gray-300 bg-white font-semibold text-gray-700">Batal</button>
-          <button type="submit" class="px-5 py-2 rounded-lg bg-[#0077B6] hover:bg-[#0082C8] text-white font-semibold">Simpan Anggota Tim</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal: Riset, Layanan & Pelatihan -->
-  <div id="modal-riset" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-gray-200">
-      <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
-        <h3 id="modal-riset-title" class="text-base font-bold text-[#1F2937]">Tambah / Edit Item Riset &amp; Layanan</h3>
-        <button type="button" onclick="closeModal('modal-riset')" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100">✕</button>
-      </div>
-      <form onsubmit="saveRisetForm(event)" class="p-6 overflow-y-auto space-y-4 text-xs">
-        <input type="hidden" id="riset-mode" value="create" />
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="block font-semibold text-gray-700 mb-1">ID Item</label>
-            <input type="text" id="riset-id" readonly class="w-full px-3 py-2 rounded-lg border border-gray-200 bg-gray-50 font-mono" />
-          </div>
-          <div>
-            <label class="block font-semibold text-gray-700 mb-1">Menu / Kategori</label>
-            <select id="riset-kategori" class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white">
-              <option value="Riset">Riset (Umum)</option>
-              <option value="Riset - Publikasi Ilmiah">Riset → Publikasi Ilmiah</option>
-              <option value="Riset - Pusat Riset AI & Data Science">Riset → Pusat Riset AI &amp; Data Science</option>
-              <option value="Riset - Proyek Riset">Riset → Proyek Riset</option>
-              <option value="Riset - Kelompok Riset">Riset → Kelompok Riset</option>
-              <option value="Riset - Kajian & Advisori AI">Riset → Kajian &amp; Advisori AI</option>
-              <option value="Riset - Pengajaran & Mata Kuliah">Riset → Pengajaran &amp; Mata Kuliah</option>
-              <option value="Riset - Bimbingan Tugas Akhir">Riset → Bimbingan Tugas Akhir</option>
-              <option value="Riset - Konferensi Ilmiah">Riset → Konferensi Ilmiah</option>
-              <option value="Penelitian Terapan">Penelitian Terapan</option>
-              <option value="Layanan Profesional">Layanan Profesional</option>
-              <option value="Pelatihan Keamanan">Pelatihan</option>
-              <option value="Bekerja di IPT">Bekerja di IPT</option>
-            </select>
-          </div>
-          <div>
-            <label class="block font-semibold text-gray-700 mb-1">Tahun</label>
-            <input type="text" id="riset-tahun" value="2026" class="w-full px-3 py-2 rounded-lg border border-gray-300" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block font-semibold text-gray-700 mb-1">Judul Program / Publikasi (ID) *</label>
-            <input type="text" id="riset-judul-id" class="w-full px-3 py-2 rounded-lg border border-gray-300" required />
-          </div>
-          <div>
-            <label class="block font-semibold text-gray-700 mb-1">Judul Program / Publikasi (EN)</label>
-            <input type="text" id="riset-judul-en" class="w-full px-3 py-2 rounded-lg border border-gray-300" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block font-semibold text-gray-700 mb-1">Peneliti / Koordinator</label>
-            <input type="text" id="riset-koordinator" class="w-full px-3 py-2 rounded-lg border border-gray-300" />
-          </div>
-          <div>
-            <label class="block font-semibold text-gray-700 mb-1">Tautan / Label Venue</label>
-            <input type="text" id="riset-tautan" class="w-full px-3 py-2 rounded-lg border border-gray-300" />
-          </div>
-        </div>
-
-        <div>
-          <label class="block font-semibold text-gray-700 mb-1">Deskripsi Lengkap *</label>
-          <textarea id="riset-deskripsi" rows="4" class="w-full px-3 py-2 rounded-lg border border-gray-300" required></textarea>
-        </div>
-
-        <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200 space-y-2">
-          <div class="flex items-center justify-between gap-2">
             <label class="font-semibold text-gray-700">Foto Dokumentasi Item (Opsional)</label>
             <label class="px-3 py-1.5 rounded-lg bg-[#0077B6] hover:bg-[#0082C8] text-white font-semibold cursor-pointer">
               Upload Foto
               <input type="file" accept="image/*" onchange="handleRisetImageUpload(event)" class="hidden" />
             </label>
           </div>
-          <input type="text" id="riset-gambar" placeholder="URL Gambar / Google Drive..." class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white" />
+          <div class="flex items-center gap-3">
+            <input
+              type="text"
+              id="riset-gambar"
+              oninput="previewRisetImage(this.value)"
+              placeholder="URL Gambar / Google Drive atau upload foto di atas..."
+              class="flex-1 px-3 py-2 rounded-lg border border-gray-300 bg-white"
+            />
+            <img id="riset-gambar-preview" src="" alt="Preview" class="w-24 h-16 rounded-lg border border-gray-200 object-cover bg-white shrink-0" />
+          </div>
+          <div id="riset-upload-status" class="text-[11px] text-gray-500">Mendukung upload langsung dari perangkat atau link Google Drive.</div>
         </div>
 
         <div class="pt-2 flex items-center justify-end gap-2">
@@ -844,11 +760,59 @@
       return s;
     }
 
+    function assembleChunkedTeamVideoBlobUrl() {
+      const p = cmsData.profil || {};
+      const count = parseInt(p.team_vid_chunks || '0', 10);
+      if (!count || count < 1) return '';
+      let b64 = '';
+      for (let i = 0; i < count; i++) {
+        const part = p[`team_vid_c${i}`];
+        if (!part) return '';
+        b64 += part;
+      }
+      try {
+        const mime = p.team_vid_mime || 'video/webm';
+        const binary = atob(b64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        const blob = new Blob([bytes], { type: mime });
+        return URL.createObjectURL(blob);
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function clearChunkedTeamVideoData() {
+      if (!cmsData.profil) return;
+      const oldCount = parseInt(cmsData.profil.team_vid_chunks || '0', 10);
+      for (let i = 0; i < oldCount; i++) {
+        delete cmsData.profil[`team_vid_c${i}`];
+      }
+      delete cmsData.profil.team_vid_chunks;
+      delete cmsData.profil.team_vid_mime;
+    }
+
+    function storeChunkedTeamVideoData(base64Str, mimeType) {
+      clearChunkedTeamVideoData();
+      const chunkSize = 45000;
+      const total = Math.ceil(base64Str.length / chunkSize);
+      cmsData.profil.team_vid_chunks = String(total);
+      cmsData.profil.team_vid_mime = mimeType || 'video/webm';
+      for (let i = 0; i < total; i++) {
+        cmsData.profil[`team_vid_c${i}`] = base64Str.slice(i * chunkSize, (i + 1) * chunkSize);
+      }
+    }
+
     function detectTeamMediaType(rawInput) {
       const raw = String(rawInput || '').trim();
       if (!raw) return { kind: 'image', src: '' };
-      const forcedVideo = /#media=video\b/i.test(raw);
-      const clean = raw.replace(/#media=(video|image)\b/gi, '').trim();
+      const forcedVideo = /#media=(video|chunked-video)\b/i.test(raw);
+      const clean = raw.replace(/#media=(video|chunked-video|image)\b/gi, '').trim();
+
+      if (/^ipt:\/\/team-loop-video/i.test(clean) || /#media=chunked-video\b/i.test(raw)) {
+        const blobUrl = assembleChunkedTeamVideoBlobUrl();
+        if (blobUrl) return { kind: 'video-direct', src: blobUrl };
+      }
 
       if (/^data:video\//i.test(clean) || /^blob:/i.test(clean) || /\.(mp4|webm|ogg|ogv|mov|m4v)(\?.*)?$/i.test(clean)) {
         return { kind: 'video-direct', src: clean };
@@ -862,6 +826,7 @@
         if (id) {
           return {
             kind: 'video-drive',
+            driveId: id,
             sources: [
               `https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t`,
               `https://drive.google.com/uc?export=download&confirm=t&id=${id}`,
@@ -1192,6 +1157,108 @@
       });
     }
 
+    function optimizeVideoForWebLoop(file) {
+      return new Promise((resolve, reject) => {
+        const tempUrl = URL.createObjectURL(file);
+        const video = document.createElement('video');
+        video.src = tempUrl;
+        video.muted = true;
+        video.playsInline = true;
+        video.preload = 'auto';
+
+        video.onloadedmetadata = () => {
+          const duration = Math.min(video.duration || 12, 22);
+          let w = video.videoWidth || 854;
+          let h = video.videoHeight || 480;
+          if (w > 854) {
+            h = Math.round((h * 854) / w);
+            w = 854;
+          }
+          w = w % 2 === 0 ? w : w - 1;
+          h = h % 2 === 0 ? h : h - 1;
+
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+
+          if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) {
+            URL.revokeObjectURL(tempUrl);
+            reject(new Error('Browser tidak mendukung kompresi video otomatis.'));
+            return;
+          }
+
+          const mimeCandidates = [
+            'video/webm;codecs=vp9',
+            'video/webm;codecs=vp8',
+            'video/webm',
+            'video/mp4',
+          ];
+          const chosenMime = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || '';
+          const stream = canvas.captureStream(24);
+          const recorder = chosenMime
+            ? new MediaRecorder(stream, { mimeType: chosenMime, videoBitsPerSecond: 950000 })
+            : new MediaRecorder(stream, { videoBitsPerSecond: 950000 });
+
+          const chunks = [];
+          recorder.ondataavailable = (ev) => {
+            if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+          };
+
+          recorder.onstop = async () => {
+            URL.revokeObjectURL(tempUrl);
+            const blob = new Blob(chunks, { type: chosenMime || 'video/webm' });
+            const reader = new FileReader();
+            reader.onload = () => {
+              const res = String(reader.result || '');
+              const comma = res.indexOf(',');
+              resolve({
+                base64: comma >= 0 ? res.slice(comma + 1) : res,
+                mimeType: blob.type || 'video/webm',
+                blobUrl: URL.createObjectURL(blob),
+              });
+            };
+            reader.onerror = () => reject(new Error('Gagal membaca hasil kompresi video.'));
+            reader.readAsDataURL(blob);
+          };
+
+          let stopped = false;
+          const stopAll = () => {
+            if (stopped) return;
+            stopped = true;
+            try { video.pause(); } catch (e) {}
+            if (recorder.state !== 'inactive') recorder.stop();
+          };
+
+          const drawFrame = () => {
+            if (stopped) return;
+            if (video.ended || video.currentTime >= duration) {
+              stopAll();
+              return;
+            }
+            ctx.drawImage(video, 0, 0, w, h);
+            requestAnimationFrame(drawFrame);
+          };
+
+          video.onended = stopAll;
+          recorder.start(250);
+          video.currentTime = 0;
+          video.play().then(() => {
+            drawFrame();
+            setTimeout(stopAll, (duration + 1.2) * 1000);
+          }).catch((err) => {
+            URL.revokeObjectURL(tempUrl);
+            reject(err);
+          });
+        };
+
+        video.onerror = () => {
+          URL.revokeObjectURL(tempUrl);
+          reject(new Error('Format video tidak dapat dibaca oleh browser. Gunakan format MP4 (H.264) atau WebM.'));
+        };
+      });
+    }
+
     async function processMediaFileUpload(file, { allowVideo = false, maxWidth = 720 } = {}) {
       const isVideo = String(file.type || '').startsWith('video/') || /\.(mp4|webm|ogg|mov)$/i.test(file.name || '');
 
@@ -1199,33 +1266,43 @@
         if (!allowVideo) {
           throw new Error('Kolom ini hanya menerima file gambar (JPG, PNG, WebP).');
         }
-        if (file.size > 18 * 1024 * 1024) {
-          throw new Error('Ukuran file video maksimal 18 MB untuk upload langsung. Untuk video lebih besar, unggah ke Google Drive atau YouTube lalu tempel link-nya.');
+        if (file.size > 35 * 1024 * 1024) {
+          throw new Error('Ukuran file video maksimal 35 MB. Untuk video lebih besar, unggah file .mp4 ke GitHub repository Anda lalu tempel URL-nya.');
         }
-        if (!SheetsAPI.hasEndpoint()) {
-          return {
-            url: URL.createObjectURL(file),
-            note: 'Pratinjau video lokal aktif. Hubungkan Google Sheets (atau tempel link Google Drive / YouTube) agar video tampil untuk pengunjung publik.',
-            isWarning: true,
-          };
+
+        const isWebNative = /^video\/(mp4|webm|ogg)$/i.test(file.type || '') && file.size <= 3.2 * 1024 * 1024;
+        let finalBase64 = '';
+        let finalMime = file.type || 'video/mp4';
+
+        if (isWebNative) {
+          finalBase64 = await readFileAsBase64Payload(file);
+        } else {
+          const optimized = await optimizeVideoForWebLoop(file);
+          finalBase64 = optimized.base64;
+          finalMime = optimized.mimeType;
         }
-        const base64Data = await readFileAsBase64Payload(file);
-        const uploadRes = await SheetsAPI.mutate('MEDIA', 'uploadMedia', {
-          fileName: file.name || `ipt_video_${Date.now()}.mp4`,
-          mimeType: file.type || 'video/mp4',
-          base64Data,
-        });
-        if (uploadRes.ok && uploadRes.response && uploadRes.response.url) {
-          return {
-            url: uploadRes.response.url,
-            note: '✓ Video berhasil diunggah ke Google Drive publik & siap ditampilkan!',
-            isWarning: false,
-          };
+
+        if (finalBase64.length > 4200000) {
+          throw new Error('Durasi/ukuran video setelah optimasi masih terlalu besar untuk Google Sheets. Potong durasi loop menjadi 10–15 detik atau unggah file .mp4 ke GitHub lalu tempel link-nya.');
         }
-        throw new Error(
-          (uploadRes.error || 'Izin Google Drive belum aktif.') +
-          ' (Jalankan fungsi authorizePermissions sekali di editor Apps Script, atau tempel link video Google Drive / YouTube).'
-        );
+
+        storeChunkedTeamVideoData(finalBase64, finalMime);
+
+        if (SheetsAPI.hasEndpoint()) {
+          try {
+            await SheetsAPI.mutate('MEDIA', 'uploadMedia', {
+              fileName: file.name || `ipt_team_loop_${Date.now()}.webm`,
+              mimeType: finalMime,
+              base64Data: finalBase64,
+            });
+          } catch (e) {}
+        }
+
+        return {
+          url: 'ipt://team-loop-video#media=chunked-video',
+          note: '✓ Video loop web-ready berhasil dioptimasi! Klik "Simpan Pengaturan Halaman Tim" agar langsung autoplay & looping di web publik.',
+          isWarning: false,
+        };
       }
 
       // Image upload: compress first so we always have a guaranteed Sheets-safe Data URL
@@ -1675,11 +1752,11 @@
                   id="team-group-media-url"
                   value="${escapeHtml(cmsData.profil.team_group_photo || '')}"
                   oninput="refreshTeamGroupMediaPreview(this.value)"
-                  placeholder="Upload file foto/video di atas, atau tempel URL Foto / Video (MP4, YouTube, Google Drive)..."
+                  placeholder="Upload file foto/video di atas, atau tempel URL Foto / Video (.mp4, YouTube, Google Drive)..."
                   class="w-full px-3.5 py-2 rounded-xl border border-gray-300 bg-white text-xs"
                 />
                 <div id="team-group-media-status" class="text-[11px] text-gray-500">
-                  Mendukung file gambar (JPG, PNG, WebP) serta video (MP4, WebM, MOV, YouTube, dan video Google Drive).
+                  Tips: Upload video langsung dari perangkat (otomatis dioptimasi agar <strong>langsung menyala &amp; looping otomatis</strong> tanpa klik), atau unggah file <code class="font-mono">.mp4</code> ke GitHub lalu tempel URL-nya.
                 </div>
               </div>
               <div id="team-group-media-preview-box">
@@ -1757,7 +1834,13 @@
       const p1 = document.getElementById('team-intro-1-id');
       const p2 = document.getElementById('team-intro-2-id');
       const p3 = document.getElementById('team-intro-3-id');
-      if (urlEl) cmsData.profil.team_group_photo = urlEl.value.trim();
+      if (urlEl) {
+        const nextUrl = urlEl.value.trim();
+        cmsData.profil.team_group_photo = nextUrl;
+        if (!/team-loop-video|#media=chunked-video/i.test(nextUrl)) {
+          clearChunkedTeamVideoData();
+        }
+      }
       if (p1) cmsData.profil.team_intro_1_id = p1.value.trim();
       if (p2) cmsData.profil.team_intro_2_id = p2.value.trim();
       if (p3) cmsData.profil.team_intro_3_id = p3.value.trim();
@@ -2148,6 +2231,102 @@
       const res = await SheetsAPI.mutate('Riset', 'delete', { id });
       if (res.ok) showToast('Item dihapus dari Google Sheets.', 'success');
       else showToast('Item dihapus dari daftar lokal.', 'info');
+    }
+
+    // -------------------------------------------------------------------------
+    // MODULE 5: PROFIL & KONTEN UTAMA
+    // -------------------------------------------------------------------------
+    function renderProfilModule() {
+      const stage = document.getElementById('admin-module-stage');
+      const p = cmsData.profil || {};
+      stage.innerHTML = `
+        <div class="bg-white rounded-2xl border border-gray-200 p-6 space-y-5">
+          <div>
+            <h2 class="text-base font-bold text-[#1F2937]">Profil &amp; Konten Utama Website</h2>
+            <p class="text-xs text-gray-500">Atur teks hero banner, ringkasan IPT Research sekilas, alamat kantor, serta kontak resmi.</p>
+          </div>
+
+          <form onsubmit="saveProfilForm(event)" class="space-y-4 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">Judul Utama Hero (ID)</label>
+                <input type="text" id="prof-hero-title-id" value="${escapeHtml(p.hero_title_id || '')}" class="w-full px-3 py-2 rounded-xl border border-gray-300" required />
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">Judul Utama Hero (EN)</label>
+                <input type="text" id="prof-hero-title-en" value="${escapeHtml(p.hero_title_en || '')}" class="w-full px-3 py-2 rounded-xl border border-gray-300" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">Subjudul Hero (ID)</label>
+                <input type="text" id="prof-hero-sub-id" value="${escapeHtml(p.hero_sub_id || '')}" class="w-full px-3 py-2 rounded-xl border border-gray-300" />
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">Subjudul Hero (EN)</label>
+                <input type="text" id="prof-hero-sub-en" value="${escapeHtml(p.hero_sub_en || '')}" class="w-full px-3 py-2 rounded-xl border border-gray-300" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">IPT Research Sekilas (ID)</label>
+                <textarea id="prof-glance-id" rows="3" class="w-full px-3 py-2 rounded-xl border border-gray-300">${escapeHtml(p.glance_id || '')}</textarea>
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">IPT Research at a Glance (EN)</label>
+                <textarea id="prof-glance-en" rows="3" class="w-full px-3 py-2 rounded-xl border border-gray-300">${escapeHtml(p.glance_en || '')}</textarea>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">Alamat Topbar</label>
+                <input type="text" id="prof-addr-top" value="${escapeHtml(p.address_top || '')}" class="w-full px-3 py-2 rounded-xl border border-gray-300" />
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">Email Resmi</label>
+                <input type="email" id="prof-email" value="${escapeHtml(p.email || '')}" class="w-full px-3 py-2 rounded-xl border border-gray-300" />
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">Telepon</label>
+                <input type="text" id="prof-phone" value="${escapeHtml(p.phone || '')}" class="w-full px-3 py-2 rounded-xl border border-gray-300" />
+              </div>
+            </div>
+
+            <div class="flex justify-end pt-2">
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0077B6] hover:bg-[#0082C8] text-white font-semibold shadow-xs">
+                Simpan Profil Website
+              </button>
+            </div>
+          </form>
+        </div>
+      `;
+    }
+
+    async function saveProfilForm(e) {
+      e.preventDefault();
+      cmsData.profil.hero_title_id = document.getElementById('prof-hero-title-id').value.trim();
+      cmsData.profil.hero_title_en = document.getElementById('prof-hero-title-en').value.trim() || cmsData.profil.hero_title_id;
+      cmsData.profil.hero_sub_id = document.getElementById('prof-hero-sub-id').value.trim();
+      cmsData.profil.hero_sub_en = document.getElementById('prof-hero-sub-en').value.trim() || cmsData.profil.hero_sub_id;
+      cmsData.profil.glance_id = document.getElementById('prof-glance-id').value.trim();
+      cmsData.profil.glance_en = document.getElementById('prof-glance-en').value.trim() || cmsData.profil.glance_id;
+      cmsData.profil.address_top = document.getElementById('prof-addr-top').value.trim();
+      cmsData.profil.email = document.getElementById('prof-email').value.trim();
+      cmsData.profil.phone = document.getElementById('prof-phone').value.trim();
+
+      persistLocalState();
+      const res = await SheetsAPI.mutate('Profil_Web', 'saveProfile', cmsData.profil);
+      if (res.ok) {
+        markLastSyncNow('Sheets Sync');
+        showToast('Profil & konten utama disinkronkan ke Google Sheets!', 'success');
+      } else if (!res.localOnly) {
+        showToast(`Tersimpan lokal, gagal sync ke Sheets: ${res.error || 'Cek koneksi'}`, 'warn');
+      } else {
+        showToast('Profil & konten utama tersimpan secara lokal.', 'success');
+      }
     }
 
     // -------------------------------------------------------------------------
