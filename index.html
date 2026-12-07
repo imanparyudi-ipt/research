@@ -419,7 +419,7 @@
        ===================================================================== -->
   <script>
     const DEFAULT_SHEETS_API_URL = "https://script.google.com/macros/s/AKfycbw6i9CuqAMD82O-EPMonVYZ8-C_acvHu13yV7vdhfqbB-phzqcyp8zq3RpA0wSAuhkqyg/exec"; // <-- TEMPEL URL /exec GOOGLE APPS SCRIPT ANDA DI SINI
-    const APP_BUILD_VERSION = "2026.12.02.v11";
+    const APP_BUILD_VERSION = "2026.12.06.v12";
     const PUBLIC_BUILD_KEY = "ipt_research_public_build_v";
     const PUBLIC_CACHE_KEY = "ipt_research_public_sheets_cache_v7";
     const CMS_DATA_KEY = "ipt_research_cms_data_v1";
@@ -858,265 +858,307 @@
       imgEl.src = fallbackSvg || FALLBACK_THUMB_AI;
     }
 
+    // -------------------------------------------------------------------------
+    // SMART MEDIA DETECTOR (PHOTO & VIDEO FOR TEAM BANNER)
+    // -------------------------------------------------------------------------
+    function detectTeamMediaDescriptor(rawInput) {
+      const raw = String(rawInput || '').trim();
+      if (!raw) return { kind: 'image', src: '' };
+
+      const forcedVideo = /#media=video\b/i.test(raw);
+      const cleanNoHash = raw.replace(/#media=(video|image)\b/gi, '').trim();
+
+      if (/^data:video\//i.test(cleanNoHash) || /\.(mp4|webm|ogg|ogv|mov|m4v)(\?.*)?$/i.test(cleanNoHash)) {
+        return { kind: 'video-direct', src: cleanNoHash };
+      }
+
+      const ytMatch = cleanNoHash.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,})/);
+      if (ytMatch && ytMatch[1]) {
+        return {
+          kind: 'video-embed',
+          src: `https://www.youtube.com/embed/${ytMatch[1]}?rel=0`,
+        };
+      }
+
+      if (/drive\.google\.com|docs\.google\.com/i.test(cleanNoHash) && (forcedVideo || /\/preview(\?.*)?$/i.test(cleanNoHash))) {
+        const driveId = extractGoogleDriveFileId(cleanNoHash);
+        if (driveId) {
+          return {
+            kind: 'video-embed',
+            src: `https://drive.google.com/file/d/${driveId}/preview`,
+          };
+        }
+      }
+
+      return { kind: 'image', src: cleanNoHash };
+    }
+
+    function renderTeamTopMediaHtml(rawInput) {
+      const media = detectTeamMediaDescriptor(rawInput);
+
+      if (media.kind === 'video-direct') {
+        return `
+          <div class="rounded overflow-hidden border border-gray-200 bg-black">
+            <video
+              src="${escapeHtml(media.src)}"
+              controls
+              autoplay
+              muted
+              loop
+              playsinline
+              class="w-full h-[240px] sm:h-[360px] object-cover"
+            >
+              Browser Anda tidak mendukung pemutaran video HTML5.
+            </video>
+          </div>
+        `;
+      }
+
+      if (media.kind === 'video-embed') {
+        return `
+          <div class="rounded overflow-hidden border border-gray-200 bg-black aspect-video">
+            <iframe
+              src="${escapeHtml(media.src)}"
+              title="Video Tim IPT Research"
+              allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+              allowfullscreen
+              referrerpolicy="no-referrer"
+              class="w-full h-full border-0"
+            ></iframe>
+          </div>
+        `;
+      }
+
+      const resolvedGroup = resolveSmartImageUrl(media.src, FALLBACK_GROUP_BANNER);
+      return `
+        <div class="rounded overflow-hidden border border-gray-200 bg-gray-100">
+          <img
+            src="${escapeHtml(resolvedGroup.src)}"
+            data-fallbacks="${encodeFallbacksAttr(resolvedGroup.fallbacks)}"
+            onerror="handleSmartImageError(this, FALLBACK_GROUP_BANNER)"
+            referrerpolicy="no-referrer"
+            alt="Iman Paryudi Team"
+            class="w-full h-[240px] sm:h-[340px] object-cover"
+          />
+        </div>
+      `;
+    }
+
     function escapeHtml(str) {
       return String(str || '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     // -------------------------------------------------------------------------
     // DATA NORMALIZERS FOR GOOGLE SHEETS & CMS
     // -------------------------------------------------------------------------
-    function normalizeTeamCategory(rawCat) {
-      const s = String(rawCat || '').trim().toLowerCase();
-      if (s.includes('manage') || s.includes('direktur') || s.includes('pimpinan')) return 'Management';
+    function normalizeTeamCategory(raw) {
+      const s = String(raw || '').toLowerCase();
+      if (s.includes('manage') || s.includes('direk') || s.includes('pimpin')) return 'Management';
       if (s.includes('alumni')) return 'Alumni';
-      if (s.includes('staff') || s.includes('staf') || s.includes('admin')) return 'Staff';
+      if (s.includes('staff') || s.includes('staf') || s.includes('admin') || s.includes('teknisi')) return 'Staff';
       return 'Researcher';
     }
 
     function normalizeBeritaRows(rows) {
       if (!Array.isArray(rows) || rows.length === 0) return null;
-      const active = rows.filter((r) => r && String(r.status || 'Published').toLowerCase() !== 'draft');
-      if (active.length === 0) return null;
-      return active.map((r, idx) => ({
-        id: String(r.id || `BRT-${String(idx + 1).padStart(3, '0')}`).trim(),
-        tanggal: String(r.tanggal || r.date || '').trim(),
-        judul_id: String(r.judul_id || r.judul || r.title || '').trim(),
-        judul_en: String(r.judul_en || r.judul_id || r.judul || '').trim(),
-        excerpt_id: String(r.excerpt_id || r.ringkasan || r.excerpt || '').trim(),
-        excerpt_en: String(r.excerpt_en || r.excerpt_id || r.ringkasan || '').trim(),
-        konten_id: String(r.konten_id || r.konten || r.excerpt_id || '').trim(),
-        konten_en: String(r.konten_en || r.konten_id || r.excerpt_en || '').trim(),
-        gambar: String(r.gambar || r.image || '').trim(),
-        fallback: idx % 2 === 0 ? FALLBACK_THUMB_CLOCK : FALLBACK_THUMB_AI,
-      }));
+      return rows
+        .filter((r) => String(r.status || 'Published').toLowerCase() !== 'draft')
+        .map((r, idx) => ({
+          id: r.id || `BRT-${String(idx + 1).padStart(3, '0')}`,
+          tanggal: r.tanggal || r.date || '2026',
+          judul_id: r.judul_id || r.judul || r.title || 'Berita IPT Research',
+          judul_en: r.judul_en || r.judul_id || r.judul || 'IPT Research News',
+          excerpt_id: r.excerpt_id || r.ringkasan || r.konten_id || '',
+          excerpt_en: r.excerpt_en || r.excerpt_id || r.ringkasan || '',
+          konten_id: r.konten_id || r.excerpt_id || r.ringkasan || '',
+          konten_en: r.konten_en || r.konten_id || r.excerpt_en || '',
+          gambar: r.gambar || r.image || '',
+          fallback: idx % 2 === 0 ? FALLBACK_THUMB_CLOCK : FALLBACK_THUMB_AI,
+        }));
     }
 
     function normalizeAcaraRows(rows) {
       if (!Array.isArray(rows) || rows.length === 0) return null;
-      const active = rows.filter((r) => r && String(r.status || 'Upcoming').toLowerCase() !== 'cancelled');
-      if (active.length === 0) return null;
-      return active.map((r, idx) => ({
-        id: String(r.id || `ACR-${String(idx + 1).padStart(3, '0')}`).trim(),
-        judul_id: String(r.judul_id || r.judul || r.title || '').trim(),
-        judul_en: String(r.judul_en || r.judul_id || r.judul || '').trim(),
-        tanggal: String(r.tanggal || r.date || '').trim(),
-        lokasi: String(r.lokasi || r.location || 'Jakarta – lantai 2, 12640 Indonesia').trim(),
-        deskripsi: String(r.deskripsi || r.description || '').trim(),
-      }));
+      return rows
+        .filter((r) => String(r.status || 'Upcoming').toLowerCase() !== 'cancelled')
+        .map((r, idx) => ({
+          id: r.id || `ACR-${String(idx + 1).padStart(3, '0')}`,
+          judul_id: r.judul_id || r.judul || r.title || 'Acara IPT Research',
+          judul_en: r.judul_en || r.judul_id || r.judul || 'IPT Research Event',
+          tanggal: r.tanggal || r.date || '2026',
+          lokasi: r.lokasi || r.location || 'Jakarta – lantai 2, 12640 Indonesia',
+          deskripsi: r.deskripsi || r.description || '',
+        }));
     }
 
     function normalizeTimRows(rows) {
       if (!Array.isArray(rows) || rows.length === 0) return null;
-      const active = rows.filter((r) => r && String(r.status || 'Active').toLowerCase() !== 'hidden');
-      if (active.length === 0) return null;
-      return active
+      return rows
+        .filter((r) => String(r.status || 'Active').toLowerCase() !== 'hidden')
         .map((r, idx) => ({
-          id: String(r.id || `TIM-${String(idx + 1).padStart(3, '0')}`).trim(),
-          kategori: normalizeTeamCategory(r.kategori || r.divisi),
-          urutan: parseInt(r.urutan || idx + 1, 10) || idx + 1,
-          nama: String(r.nama || r.name || '').trim(),
-          jabatan_id: String(r.jabatan_id || r.jabatan || r.role || '').trim(),
-          jabatan_en: String(r.jabatan_en || r.jabatan_id || r.jabatan || '').trim(),
-          keahlian: String(r.keahlian || r.expertise || '').trim(),
-          bio_id: String(r.bio_id || r.bio || '').trim(),
-          bio_en: String(r.bio_en || r.bio_id || r.bio || '').trim(),
-          email: String(r.email || '').trim(),
-          scholar: String(r.scholar || '').trim(),
-          linkedin: String(r.linkedin || '').trim(),
-          foto: String(r.foto || r.photo || r.gambar || '').trim(),
+          id: r.id || `TIM-${String(idx + 1).padStart(3, '0')}`,
+          kategori: normalizeTeamCategory(r.kategori || r.divisi || r.category),
+          urutan: Number(r.urutan || idx + 1),
+          nama: r.nama || r.name || 'Peneliti IPT',
+          jabatan_id: r.jabatan_id || r.jabatan || r.role || 'Peneliti',
+          jabatan_en: r.jabatan_en || r.jabatan_id || r.jabatan || 'Researcher',
+          keahlian: r.keahlian || r.expertise || '',
+          bio_id: r.bio_id || r.bio || '',
+          bio_en: r.bio_en || r.bio_id || r.bio || '',
+          email: r.email || '',
+          scholar: r.scholar || '',
+          linkedin: r.linkedin || '',
+          foto: r.foto || r.gambar || r.photo || '',
         }))
         .sort((a, b) => a.urutan - b.urutan);
     }
 
     function normalizeRisetRows(rows) {
       if (!Array.isArray(rows) || rows.length === 0) return null;
-      const active = rows.filter((r) => r && String(r.status || 'Active').toLowerCase() !== 'archived');
-      if (active.length === 0) return null;
-      return active.map((r, idx) => ({
-        id: String(r.id || `RST-${String(idx + 1).padStart(3, '0')}`).trim(),
-        kategori: String(r.kategori || 'Riset').trim(),
-        judul_id: String(r.judul_id || r.judul || '').trim(),
-        judul_en: String(r.judul_en || r.judul_id || r.judul || '').trim(),
-        koordinator: String(r.koordinator || r.penulis || '').trim(),
-        tahun: String(r.tahun || '2026').trim(),
-        deskripsi: String(r.deskripsi || r.ringkasan || '').trim(),
-        tautan: String(r.tautan || r.link || '').trim(),
-        gambar: String(r.gambar || r.foto || '').trim(),
-      }));
-    }
-
-    function normalizeGaleriProyekRows(rows) {
-      if (!Array.isArray(rows) || rows.length === 0) return null;
       return rows
-        .filter((r) => r && (r.url || r.gambar || r.foto))
-        .sort((a, b) => (parseInt(a.urutan || 99, 10) || 99) - (parseInt(b.urutan || 99, 10) || 99))
+        .filter((r) => String(r.status || 'Active').toLowerCase() !== 'archived')
         .map((r, idx) => ({
-          id: String(r.id || `PGAL-${String(idx + 1).padStart(3, '0')}`).trim(),
-          url: String(r.url || r.gambar || r.foto || '').trim(),
-          caption_id: String(r.caption_id || r.keterangan || `Dokumentasi Kegiatan Penelitian IPT Research #${idx + 1}`).trim(),
-          caption_en: String(r.caption_en || r.caption_id || `IPT Research Project Activity #${idx + 1}`).trim(),
+          id: r.id || `RST-${String(idx + 1).padStart(3, '0')}`,
+          kategori: r.kategori || 'Riset',
+          judul_id: r.judul_id || r.judul || r.title || 'Program IPT Research',
+          judul_en: r.judul_en || r.judul_id || r.judul || 'IPT Research Program',
+          koordinator: r.koordinator || r.penulis || 'Tim Peneliti IPT',
+          tahun: String(r.tahun || '2026'),
+          deskripsi: r.deskripsi || r.ringkasan || '',
+          tautan: r.tautan || r.link || '',
+          gambar: r.gambar || r.foto || '',
         }));
     }
 
-    function applyProfileData(rawProfil) {
-      if (!rawProfil || typeof rawProfil !== 'object') return;
-      Object.keys(rawProfil).forEach((k) => {
-        if (k === 'project_gallery_photos' && typeof rawProfil[k] === 'string') {
+    function applySheetsPayload(payload) {
+      if (!payload || typeof payload !== 'object') return;
+      const b = normalizeBeritaRows(payload.berita || payload.news);
+      if (b && b.length > 0) newsArticles = b;
+
+      const a = normalizeAcaraRows(payload.acara || payload.events);
+      if (a && a.length > 0) upcomingEvents = a;
+
+      const t = normalizeTimRows(payload.tim || payload.team);
+      if (t && t.length > 0) teamMembers = t;
+
+      const r = normalizeRisetRows(payload.riset || payload.research);
+      if (r && r.length > 0) risetItems = r;
+
+      if (payload.profil && typeof payload.profil === 'object') {
+        siteProfile = Object.assign({}, siteProfile, payload.profil);
+        if (typeof siteProfile.project_gallery_photos === 'string') {
           try {
-            const arr = JSON.parse(rawProfil[k]);
-            if (Array.isArray(arr)) siteProfile.project_gallery_photos = arr;
-          } catch (e) {}
-        } else if (rawProfil[k] !== undefined && rawProfil[k] !== '') {
-          siteProfile[k] = rawProfil[k];
-        }
-      });
-      if ((!Array.isArray(projectGalleryPhotos) || projectGalleryPhotos.length === 0) &&
-          Array.isArray(siteProfile.project_gallery_photos)) {
-        const legacyValid = siteProfile.project_gallery_photos.filter((p) => p && String(p.url || '').trim() !== '');
-        if (legacyValid.length > 0) {
-          projectGalleryPhotos = legacyValid;
+            siteProfile.project_gallery_photos = JSON.parse(siteProfile.project_gallery_photos);
+          } catch (e) {
+            siteProfile.project_gallery_photos = [];
+          }
         }
       }
-      applyStaticProfileElements();
+
+      if (Array.isArray(payload.galeri_proyek) && payload.galeri_proyek.length > 0) {
+        projectGalleryPhotos = payload.galeri_proyek.map((g, idx) => ({
+          id: g.id || `GAL-${idx + 1}`,
+          url: g.url || g.gambar || '',
+          caption_id: g.caption_id || g.caption || 'Dokumentasi Kegiatan Penelitian IPT Research',
+          caption_en: g.caption_en || g.caption_id || 'IPT Research Project Activity Documentation',
+        })).filter((g) => g.url);
+      } else if (Array.isArray(siteProfile.project_gallery_photos) && siteProfile.project_gallery_photos.length > 0) {
+        projectGalleryPhotos = siteProfile.project_gallery_photos;
+      }
+
+      applyProfileBindings();
     }
 
-    function applyStaticProfileElements() {
-      const addrTop = document.getElementById('topbar-address');
-      const addrF1 = document.getElementById('footer-addr-1');
-      const addrF2 = document.getElementById('footer-addr-2');
-      const emailEl = document.getElementById('footer-email');
-      const phoneEl = document.getElementById('footer-phone');
+    function applyProfileBindings() {
+      const topAddr = document.getElementById('topbar-address');
+      if (topAddr && siteProfile.address_top) topAddr.textContent = siteProfile.address_top;
 
-      if (addrTop && siteProfile.address_top) addrTop.textContent = siteProfile.address_top;
-      if (addrF1 && siteProfile.address_footer_1) addrF1.textContent = siteProfile.address_footer_1;
-      if (addrF2 && siteProfile.address_footer_2) addrF2.textContent = siteProfile.address_footer_2;
+      const f1 = document.getElementById('footer-addr-1');
+      const f2 = document.getElementById('footer-addr-2');
+      if (f1 && siteProfile.address_footer_1) f1.textContent = siteProfile.address_footer_1;
+      if (f2 && siteProfile.address_footer_2) f2.textContent = siteProfile.address_footer_2;
+
+      const emailEl = document.getElementById('footer-email');
       if (emailEl && siteProfile.email) {
         emailEl.textContent = siteProfile.email;
         emailEl.href = `mailto:${siteProfile.email}`;
       }
+      const phoneEl = document.getElementById('footer-phone');
       if (phoneEl && siteProfile.phone) phoneEl.textContent = siteProfile.phone;
+
+      const liEl = document.getElementById('topbar-linkedin');
+      if (liEl && siteProfile.linkedin) liEl.href = siteProfile.linkedin;
+      const scEl = document.getElementById('topbar-scholar');
+      if (scEl && siteProfile.scholar) scEl.href = siteProfile.scholar;
+      const ghEl = document.getElementById('topbar-github');
+      if (ghEl && siteProfile.github) ghEl.href = siteProfile.github;
     }
 
-    function getActiveProjectGalleryPhotos() {
-      if (Array.isArray(projectGalleryPhotos) && projectGalleryPhotos.length > 0) {
-        return projectGalleryPhotos;
+    function resolveConfiguredSheetsEndpoint() {
+      const params = new URLSearchParams(window.location.search);
+      const queryApi = params.get('api');
+      if (queryApi && queryApi.trim()) {
+        localStorage.setItem(LEGACY_API_KEY, queryApi.trim());
+        return queryApi.trim();
       }
-      if (Array.isArray(siteProfile.project_gallery_photos) && siteProfile.project_gallery_photos.length > 0) {
-        const valid = siteProfile.project_gallery_photos.filter((p) => p && String(p.url || '').trim() !== '');
-        if (valid.length > 0) return valid;
-      }
-      return [{
-        id: 'PG-DEF',
-        url: '',
-        caption_id: 'Kegiatan Penelitian IPT Research',
-        caption_en: 'IPT Research Project Activities',
-      }];
-    }
-
-    // -------------------------------------------------------------------------
-    // CACHE HYDRATION & GOOGLE SPREADSHEETS LIVE SYNC
-    // -------------------------------------------------------------------------
-    function getSheetsApiUrl() {
-      try {
-        const params = new URLSearchParams(window.location.search);
-        const qApi = params.get('api');
-        if (qApi && qApi.startsWith('http')) {
-          const cleanApi = qApi.trim();
-          try { localStorage.setItem(LEGACY_API_KEY, cleanApi); } catch (e) {}
-          return cleanApi;
-        }
-      } catch (e) {}
-
-      if (DEFAULT_SHEETS_API_URL && DEFAULT_SHEETS_API_URL.startsWith('http')) {
+      if (DEFAULT_SHEETS_API_URL && DEFAULT_SHEETS_API_URL.trim()) {
         return DEFAULT_SHEETS_API_URL.trim();
       }
-
       try {
-        const rawCfg = localStorage.getItem(CMS_CONFIG_KEY);
-        if (rawCfg) {
-          const cfg = JSON.parse(rawCfg);
-          if (cfg && cfg.apiUrl && cfg.apiUrl.startsWith('http')) return cfg.apiUrl.trim();
+        const cfgRaw = localStorage.getItem(CMS_CONFIG_KEY);
+        if (cfgRaw) {
+          const cfg = JSON.parse(cfgRaw);
+          if (cfg && cfg.apiUrl) return String(cfg.apiUrl).trim();
         }
-        const legacy = localStorage.getItem(LEGACY_API_KEY);
-        if (legacy && legacy.startsWith('http')) return legacy.trim();
       } catch (e) {}
-
-      return '';
+      const legacy = localStorage.getItem(LEGACY_API_KEY);
+      return legacy ? legacy.trim() : '';
     }
 
-    function getTargetSpreadsheetId() {
+    function resolveConfiguredSpreadsheetId() {
+      const params = new URLSearchParams(window.location.search);
+      const querySs = params.get('ss');
+      if (querySs && querySs.trim()) return querySs.trim();
       try {
-        const params = new URLSearchParams(window.location.search);
-        const qSs = params.get('ss');
-        if (qSs && qSs.trim()) return qSs.trim();
-      } catch (e) {}
-
-      try {
-        const rawCfg = localStorage.getItem(CMS_CONFIG_KEY);
-        if (rawCfg) {
-          const cfg = JSON.parse(rawCfg);
+        const cfgRaw = localStorage.getItem(CMS_CONFIG_KEY);
+        if (cfgRaw) {
+          const cfg = JSON.parse(cfgRaw);
           if (cfg && cfg.spreadsheetId) return String(cfg.spreadsheetId).trim();
         }
       } catch (e) {}
       return '';
     }
 
-    function hydrateFromLocalCaches() {
+    function hydrateFromLocalStorage() {
       try {
         const prevBuild = localStorage.getItem(PUBLIC_BUILD_KEY);
         if (prevBuild !== APP_BUILD_VERSION) {
           localStorage.removeItem(PUBLIC_CACHE_KEY);
           localStorage.setItem(PUBLIC_BUILD_KEY, APP_BUILD_VERSION);
         }
-      } catch (e) {}
 
-      try {
         const cmsRaw = localStorage.getItem(CMS_DATA_KEY);
         if (cmsRaw) {
-          const parsed = JSON.parse(cmsRaw);
-          if (parsed && typeof parsed === 'object') {
-            const b = normalizeBeritaRows(parsed.berita);
-            const a = normalizeAcaraRows(parsed.acara);
-            const t = normalizeTimRows(parsed.tim);
-            const r = normalizeRisetRows(parsed.riset);
-            const g = normalizeGaleriProyekRows(parsed.galeri_proyek);
-            if (b) newsArticles = b;
-            if (a) upcomingEvents = a;
-            if (t) teamMembers = t;
-            if (r) risetItems = r;
-            if (g) projectGalleryPhotos = g;
-            if (parsed.profil) applyProfileData(parsed.profil);
-          }
+          const parsedCms = JSON.parse(cmsRaw);
+          applySheetsPayload(parsedCms);
+          return;
         }
-      } catch (e) {}
 
-      try {
-        const pubRaw = localStorage.getItem(PUBLIC_CACHE_KEY);
-        if (pubRaw) {
-          const parsed = JSON.parse(pubRaw);
-          if (parsed && typeof parsed === 'object') {
-            const b = normalizeBeritaRows(parsed.berita || parsed.news);
-            const a = normalizeAcaraRows(parsed.acara || parsed.events);
-            const t = normalizeTimRows(parsed.tim);
-            const r = normalizeRisetRows(parsed.riset);
-            const g = normalizeGaleriProyekRows(parsed.galeri_proyek);
-            if (b) newsArticles = b;
-            if (a) upcomingEvents = a;
-            if (t) teamMembers = t;
-            if (r) risetItems = r;
-            if (g) projectGalleryPhotos = g;
-            if (parsed.profil) applyProfileData(parsed.profil);
-          }
+        const cacheRaw = localStorage.getItem(PUBLIC_CACHE_KEY);
+        if (cacheRaw) {
+          const parsedCache = JSON.parse(cacheRaw);
+          applySheetsPayload(parsedCache);
         }
       } catch (e) {}
     }
 
     async function syncGoogleSheetsData(isManual = false) {
-      const apiUrl = getSheetsApiUrl();
+      const apiUrl = resolveConfiguredSheetsEndpoint();
       const indicator = document.getElementById('sheets-sync-indicator');
       if (!apiUrl) {
         if (indicator) {
@@ -1126,66 +1168,49 @@
       }
 
       if (indicator && isManual) {
-        indicator.textContent = 'Menyegarkan data dari Google Spreadsheets...';
+        indicator.textContent = 'Menyegarkan data dari Google Sheets...';
       }
 
       try {
-        const url = new URL(apiUrl);
-        url.searchParams.set('action', 'getAll');
-        const ssId = getTargetSpreadsheetId();
-        if (ssId) url.searchParams.set('spreadsheetId', ssId);
-        url.searchParams.set('_t', String(Date.now()));
-
-        const res = await fetch(url.toString(), {
-          method: 'GET',
-          cache: 'no-store',
-          redirect: 'follow',
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const payload = await res.json();
-
-        const normB = normalizeBeritaRows(payload.berita || payload.news);
-        const normA = normalizeAcaraRows(payload.acara || payload.events);
-        const normT = normalizeTimRows(payload.tim);
-        const normR = normalizeRisetRows(payload.riset);
-        const normG = normalizeGaleriProyekRows(payload.galeri_proyek);
-
-        if (normB) newsArticles = normB;
-        if (normA) upcomingEvents = normA;
-        if (normT) teamMembers = normT;
-        if (normR) risetItems = normR;
-        if (normG) projectGalleryPhotos = normG;
-        if (payload.profil) applyProfileData(payload.profil);
-
+        const ssId = resolveConfiguredSpreadsheetId();
+        const sep = apiUrl.includes('?') ? '&' : '?';
+        const fullUrl = `${apiUrl}${sep}_t=${Date.now()}${ssId ? `&spreadsheetId=${encodeURIComponent(ssId)}` : ''}`;
+        const res = await fetch(fullUrl, { cache: 'no-store' });
+        const rawText = await res.text();
+        let json = null;
         try {
-          localStorage.setItem(PUBLIC_CACHE_KEY, JSON.stringify({
-            berita: newsArticles,
-            acara: upcomingEvents,
-            tim: teamMembers,
-            riset: risetItems,
-            galeri_proyek: projectGalleryPhotos,
-            profil: siteProfile,
-            syncedAt: new Date().toISOString(),
-          }));
-        } catch (e) {}
-
-        if (indicator) {
-          const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-          indicator.textContent = `Tersinkronisasi dengan Google Sheets (${nowStr}).`;
+          json = JSON.parse(rawText);
+        } catch (parseErr) {
+          throw new Error('Respon server bukan JSON valid. Pastikan Web App Apps Script diakses sebagai "Anyone".');
         }
-        renderCurrentRoute();
+        if (json && json.status === 'error') {
+          throw new Error(json.message || 'Terjadi kesalahan pada Google Apps Script.');
+        }
+        if (json && (json.status === 'ok' || json.berita || json.tim || json.riset)) {
+          applySheetsPayload(json);
+          try {
+            localStorage.setItem(PUBLIC_CACHE_KEY, JSON.stringify(json));
+          } catch (e) {}
+          renderCurrentRoute();
+          if (indicator) {
+            const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            indicator.textContent = `Tersinkronisasi dengan Google Sheets (${nowStr}).`;
+          }
+        }
       } catch (err) {
-        if (indicator) {
-          indicator.textContent = 'Dihubungkan dengan Google Sheets System.';
+        if (indicator && isManual) {
+          indicator.textContent = `Gagal menyegarkan dari Google Sheets: ${err.message}`;
         }
       }
     }
 
     // -------------------------------------------------------------------------
-    // NAVIGATION, LANGUAGE & SEARCH HANDLERS
+    // NAVIGATION, LANGUAGE & HERO BANNER HELPERS
     // -------------------------------------------------------------------------
     function setLanguage(lang) {
       currentLang = lang === 'en' ? 'en' : 'id';
+      document.documentElement.lang = currentLang;
+
       const btnId = document.getElementById('btn-lang-id');
       const btnEn = document.getElementById('btn-lang-en');
       if (btnId && btnEn) {
@@ -1209,182 +1234,119 @@
     function navigateTo(route, memberId = null) {
       currentRoute = route || 'home';
       selectedMemberId = memberId || null;
+      if (window.location.hash !== `#${currentRoute}`) {
+        history.replaceState(null, '', `#${currentRoute}`);
+      }
+      updateActiveNavHighlight();
+      renderCurrentRoute();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
-      try {
-        const targetHash = memberId ? `#tim/${encodeURIComponent(memberId)}` : `#${currentRoute}`;
-        if (window.location.hash !== targetHash) {
-          history.replaceState(null, '', targetHash);
-        }
-      } catch (e) {}
+    function parseInitialHashRoute() {
+      const h = (window.location.hash || '').replace(/^#/, '').trim();
+      if (h) {
+        currentRoute = h;
+      }
+      updateActiveNavHighlight();
+    }
 
-      // Update active nav link underline
-      const topSection = currentRoute.startsWith('riset')
+    function updateActiveNavHighlight() {
+      const baseNav = currentRoute.startsWith('riset')
         ? 'riset'
         : currentRoute === 'tim' || currentRoute.startsWith('tentang')
         ? 'tentang'
         : currentRoute;
 
       document.querySelectorAll('.nav-link').forEach((el) => {
-        const isMatch = el.getAttribute('data-nav') === topSection;
-        el.className = isMatch
-          ? 'nav-link py-1 border-b-2 border-[#0077B6] text-[#0077B6] font-semibold inline-flex items-center gap-1'
-          : 'nav-link py-1 border-b-2 border-transparent hover:text-[#0077B6] inline-flex items-center gap-1';
-      });
-
-      renderCurrentRoute();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function toggleMobileDrawer() {
-      const drawer = document.getElementById('mobile-nav-drawer');
-      if (drawer) drawer.classList.toggle('hidden');
-    }
-
-    function toggleGlobalSearchBar() {
-      const bar = document.getElementById('global-search-bar');
-      const inp = document.getElementById('global-search-input');
-      if (!bar) return;
-      bar.classList.toggle('hidden');
-      if (!bar.classList.contains('hidden') && inp) {
-        inp.focus();
-      }
-    }
-
-    function handleGlobalSearch(q) {
-      const box = document.getElementById('global-search-results');
-      if (!box) return;
-      const query = String(q || '').trim().toLowerCase();
-      if (!query) {
-        box.classList.add('hidden');
-        box.innerHTML = '';
-        return;
-      }
-
-      const hits = [];
-      newsArticles.forEach((n) => {
-        if ((n.judul_id + ' ' + n.judul_en + ' ' + n.excerpt_id).toLowerCase().includes(query)) {
-          hits.push({
-            type: 'Berita',
-            title: currentLang === 'en' ? n.judul_en : n.judul_id,
-            action: `openArticleModal('${escapeHtml(n.id)}')`,
-          });
+        const navName = el.getAttribute('data-nav');
+        if (navName === baseNav) {
+          el.classList.add('border-[#0077B6]', 'text-[#0077B6]', 'font-semibold');
+          el.classList.remove('border-transparent');
+        } else {
+          el.classList.remove('border-[#0077B6]', 'text-[#0077B6]', 'font-semibold');
+          el.classList.add('border-transparent');
         }
       });
-      teamMembers.forEach((m) => {
-        if ((m.nama + ' ' + m.jabatan_id + ' ' + m.keahlian).toLowerCase().includes(query)) {
-          hits.push({
-            type: `Tim (${m.kategori})`,
-            title: `${m.nama} — ${currentLang === 'en' ? m.jabatan_en : m.jabatan_id}`,
-            action: `navigateTo('tim', '${escapeHtml(m.id)}')`,
-          });
-        }
-      });
-      risetItems.forEach((r) => {
-        if ((r.judul_id + ' ' + r.judul_en + ' ' + r.deskripsi).toLowerCase().includes(query)) {
-          hits.push({
-            type: r.kategori,
-            title: currentLang === 'en' ? r.judul_en : r.judul_id,
-            action: `openProgramModal('${escapeHtml(r.id)}')`,
-          });
-        }
-      });
-
-      box.classList.remove('hidden');
-      if (hits.length === 0) {
-        box.innerHTML = `<div class="bg-white rounded-lg border border-gray-200 p-3 text-xs text-gray-500">Tidak ditemukan hasil untuk "<strong>${escapeHtml(q)}</strong>".</div>`;
-        return;
-      }
-
-      box.innerHTML = `
-        <div class="bg-white rounded-lg border border-gray-200 divide-y divide-gray-100 shadow-sm">
-          ${hits.slice(0, 6).map((h) => `
-            <button type="button" onclick="${h.action}; toggleGlobalSearchBar()" class="w-full text-left px-3.5 py-2.5 hover:bg-blue-50/60 flex items-center justify-between gap-3 text-xs">
-              <span class="font-semibold text-[#1F2937] truncate">${escapeHtml(h.title)}</span>
-              <span class="text-[10.5px] font-bold text-[#0077B6] bg-blue-50 px-2 py-0.5 rounded shrink-0">${escapeHtml(h.type)}</span>
-            </button>
-          `).join('')}
-        </div>
-      `;
     }
 
-    // -------------------------------------------------------------------------
-    // HERO BANNER & SIDEBAR HELPERS
-    // -------------------------------------------------------------------------
-    function updateHeroBanner(isHome, pageTitle = '', crumbs = []) {
+    function updateHeroBanner(isHome, pageTitle = '', breadcrumbs = []) {
       const inner = document.getElementById('hero-banner-inner');
       if (!inner) return;
 
       if (isHome) {
-        const title = currentLang === 'en' ? siteProfile.hero_title_en : siteProfile.hero_title_id;
-        const sub = currentLang === 'en' ? siteProfile.hero_sub_en : siteProfile.hero_sub_id;
+        const title = currentLang === 'en'
+          ? (siteProfile.hero_title_en || siteProfile.hero_title_id)
+          : siteProfile.hero_title_id;
+        const sub = currentLang === 'en'
+          ? (siteProfile.hero_sub_en || siteProfile.hero_sub_id)
+          : siteProfile.hero_sub_id;
+
         inner.className = 'max-w-[1160px] mx-auto px-4 sm:px-6 py-11 sm:py-14';
         inner.innerHTML = `
           <div class="max-w-2xl">
-            <h1 class="text-[24px] sm:text-[31px] font-bold leading-[1.22] tracking-tight">
-              ${escapeHtml(title)}
-            </h1>
-            <p class="text-xs sm:text-[13.5px] text-white/95 mt-3 leading-relaxed">
-              ${escapeHtml(sub)}
-            </p>
+            <h1 class="text-[24px] sm:text-[31px] font-bold leading-[1.22] tracking-tight">${escapeHtml(title)}</h1>
+            <p class="text-xs sm:text-[13.5px] text-white/95 mt-3 leading-relaxed">${escapeHtml(sub)}</p>
           </div>
         `;
       } else {
-        inner.className = 'max-w-[1160px] mx-auto px-4 sm:px-6 py-7 sm:py-9 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
-        const crumbHtml = crumbs.map((c) => {
-          if (c.route) {
-            return `<button type="button" onclick="navigateTo('${escapeHtml(c.route)}')" class="hover:underline">${escapeHtml(c.label)}</button>`;
+        const crumbsHtml = breadcrumbs.map((c, idx) => {
+          const isLast = idx === breadcrumbs.length - 1;
+          if (c.route && !isLast) {
+            return `<button type="button" onclick="navigateTo('${escapeHtml(c.route)}')" class="hover:underline text-white/90">${escapeHtml(c.label)}</button>`;
           }
-          return `<span>${escapeHtml(c.label)}</span>`;
-        }).join(' <span class="opacity-80">»</span> ');
+          return `<span class="text-white font-medium">${escapeHtml(c.label)}</span>`;
+        }).join(' <span class="mx-1 text-white/75">»</span> ');
 
+        inner.className = 'max-w-[1160px] mx-auto px-4 sm:px-6 py-7 sm:py-9 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
         inner.innerHTML = `
-          <h1 class="text-[22px] sm:text-[26px] font-bold tracking-tight leading-snug">
-            ${escapeHtml(pageTitle)}
-          </h1>
-          <div class="flex flex-wrap items-center gap-1.5 text-xs text-white/95 font-medium">
-            <button type="button" onclick="navigateTo('home')" aria-label="Home" class="hover:opacity-80 inline-flex items-center">
+          <h1 class="text-[21px] sm:text-[26px] font-bold tracking-tight leading-snug">${escapeHtml(pageTitle)}</h1>
+          <nav aria-label="Breadcrumb" class="flex flex-wrap items-center text-[11.5px] text-white/90">
+            <button type="button" onclick="navigateTo('home')" aria-label="Home" class="inline-flex items-center hover:opacity-80">
               <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg>
             </button>
-            <span class="opacity-80">»</span>
-            ${crumbHtml}
-          </div>
+            <span class="mx-1.5 text-white/75">»</span>
+            ${crumbsHtml}
+          </nav>
         `;
       }
     }
 
+    // -------------------------------------------------------------------------
+    // SHARED SIDEBAR RENDERERS (SBA RESEARCH STYLE)
+    // -------------------------------------------------------------------------
     function renderEventsAndGlanceSidebar() {
       const dict = I18N[currentLang];
-      const glanceText = currentLang === 'en' ? siteProfile.glance_en : siteProfile.glance_id;
+      const glanceText = currentLang === 'en'
+        ? (siteProfile.glance_en || siteProfile.glance_id)
+        : siteProfile.glance_id;
+
       return `
         <aside class="lg:col-span-4 space-y-8">
           <div>
-            <h2 class="text-[15.5px] font-bold text-[#1F2937] pb-2.5 border-b border-gray-200">
+            <h2 class="text-[14.5px] font-bold text-[#1F2937] pb-2.5 border-b border-gray-200">
               ${escapeHtml(dict.events_heading)}
             </h2>
-            <div class="divide-y divide-gray-100 mt-2">
-              ${upcomingEvents.map((ev) => {
-                const evTitle = currentLang === 'en' ? ev.judul_en : ev.judul_id;
-                return `
-                  <div class="py-3.5">
-                    <button
-                      type="button"
-                      onclick="openEventModal('${escapeHtml(ev.id)}')"
-                      class="text-left text-[13px] font-bold text-[#0077B6] hover:underline leading-snug"
-                    >
-                      ${escapeHtml(evTitle)}
-                    </button>
-                    <div class="text-[11px] text-[#6B7280] mt-1">${escapeHtml(ev.tanggal)}</div>
-                  </div>
-                `;
-              }).join('')}
+            <div class="divide-y divide-gray-100 mt-1">
+              ${upcomingEvents.map((ev, idx) => `
+                <article class="py-3.5">
+                  <button
+                    type="button"
+                    onclick="openEventDetailModal(${idx})"
+                    class="text-left text-[12.5px] font-bold text-[#0077B6] hover:underline leading-snug"
+                  >
+                    ${escapeHtml(currentLang === 'en' ? (ev.judul_en || ev.judul_id) : ev.judul_id)}
+                  </button>
+                  <div class="text-[11px] text-[#6B7280] mt-1">${escapeHtml(ev.tanggal)}</div>
+                </article>
+              `).join('')}
             </div>
           </div>
 
           <div>
-            <h2 class="text-[15.5px] font-bold text-[#1F2937] pb-2.5 border-b border-gray-200">
+            <h2 class="text-[14.5px] font-bold text-[#1F2937] pb-2.5 border-b border-gray-200">
               ${escapeHtml(dict.glance_heading)}
             </h2>
-            <p class="text-[12px] text-[#6B7280] leading-relaxed mt-3">
+            <p class="text-[12px] text-[#6B7280] mt-3 leading-relaxed">
               ${escapeHtml(glanceText)}
             </p>
           </div>
@@ -1406,21 +1368,21 @@
       ];
 
       return `
-        <aside class="lg:col-span-4">
-          <div class="border-t-2 border-[#0077B6] pt-3">
-            <button type="button" onclick="navigateTo('riset')" class="text-xs font-bold text-[#1F2937] hover:text-[#0077B6] mb-2 block">
+        <aside class="lg:col-span-4 lg:sticky lg:top-24">
+          <div class="border-t-2 border-[#0077B6] pt-2">
+            <button type="button" onclick="navigateTo('riset')" class="text-[13px] font-bold text-[#1F2937] hover:text-[#0077B6] py-2 block">
               ${escapeHtml(dict.nav_riset)}
             </button>
-            <div class="divide-y divide-gray-200 border-t border-b border-gray-200 text-xs">
-              ${links.map((l) => {
-                const isActive = currentRoute === l.route;
+            <div class="divide-y divide-gray-200 border-t border-b border-gray-200 text-[12px]">
+              ${links.map((item) => {
+                const isActive = currentRoute === item.route;
                 return `
                   <button
                     type="button"
-                    onclick="navigateTo('${l.route}')"
+                    onclick="navigateTo('${item.route}')"
                     class="w-full text-left py-2.5 px-1 transition-colors ${isActive ? 'font-bold text-[#1F2937]' : 'text-[#4B5563] hover:text-[#0077B6]'}"
                   >
-                    ${escapeHtml(l.label)}
+                    ${escapeHtml(item.label)}
                   </button>
                 `;
               }).join('')}
@@ -1430,44 +1392,52 @@
       `;
     }
 
-    function renderRisetProgramCards(items) {
-      if (!items || items.length === 0) {
-        return `<p class="text-xs text-[#6B7280] py-4">Belum ada data pada kategori ini.</p>`;
-      }
-      return items.map((item) => {
-        const title = currentLang === 'en' ? item.judul_en : item.judul_id;
-        const resolvedImg = item.gambar ? resolveSmartImageUrl(item.gambar, FALLBACK_THUMB_AI) : null;
-        return `
-          <article class="py-5 first:pt-0 border-b border-gray-200 last:border-b-0 flex flex-col sm:flex-row items-start justify-between gap-4">
-            <div class="flex-1 min-w-0">
-              <div class="text-[10.5px] font-bold uppercase tracking-wider text-[#0077B6] mb-1">
-                ${escapeHtml(item.kategori)} ${item.tahun ? `• ${escapeHtml(item.tahun)}` : ''}
-              </div>
-              <h3 class="text-[15.5px] font-bold text-[#0077B6] hover:underline leading-snug">
-                <button type="button" onclick="openProgramModal('${escapeHtml(item.id)}')" class="text-left">
-                  ${escapeHtml(title)}
-                </button>
-              </h3>
-              ${item.koordinator ? `<div class="text-[11.5px] text-[#6B7280] mt-1">${escapeHtml(item.koordinator)}</div>` : ''}
-              <p class="text-xs text-[#374151] leading-relaxed mt-2">
-                ${escapeHtml(item.deskripsi)}
-              </p>
+    function renderTeamDirectorySidebar() {
+      const dict = I18N[currentLang];
+      const sections = dict.team_sections;
+
+      return `
+        <aside class="lg:col-span-4 lg:sticky lg:top-24">
+          <div class="border-t-2 border-[#0077B6] pt-2">
+            <button
+              type="button"
+              onclick="navigateTo('tim')"
+              class="text-[13.5px] font-bold text-[#1F2937] hover:text-[#0077B6] py-2 block"
+            >
+              ${escapeHtml(dict.sub_tim)}
+            </button>
+            <div class="divide-y divide-gray-200 border-t border-b border-gray-200">
+              ${sections.map((sec) => {
+                const members = teamMembers.filter((m) => normalizeTeamCategory(m.kategori) === sec);
+                return `
+                  <div class="py-2.5">
+                    <div class="flex items-center justify-between text-[12px] font-semibold text-[#1F2937] pb-1.5">
+                      <span>${escapeHtml(sec)}</span>
+                      <span class="text-[10.5px] text-gray-400">(${members.length})</span>
+                    </div>
+                    <div class="space-y-1 pl-2">
+                      ${members.length === 0
+                        ? `<div class="text-[11px] text-gray-400 italic py-0.5">—</div>`
+                        : members.map((m) => {
+                            const isSelected = selectedMemberId === m.id;
+                            return `
+                              <button
+                                type="button"
+                                onclick="navigateTo('tim', '${escapeHtml(m.id)}')"
+                                class="block w-full text-left py-1 text-[11.5px] transition-colors ${isSelected ? 'font-bold text-[#0077B6]' : 'text-[#4B5563] hover:text-[#0077B6]'}"
+                              >
+                                ${escapeHtml(m.nama)}
+                              </button>
+                            `;
+                          }).join('')}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
             </div>
-            ${resolvedImg ? `
-              <button type="button" onclick="openProgramModal('${escapeHtml(item.id)}')" class="w-full sm:w-[155px] h-[98px] rounded border border-gray-200 overflow-hidden bg-gray-100 shrink-0">
-                <img
-                  src="${escapeHtml(resolvedImg.src)}"
-                  data-fallbacks="${encodeFallbacksAttr(resolvedImg.fallbacks)}"
-                  onerror="handleSmartImageError(this, FALLBACK_THUMB_AI)"
-                  referrerpolicy="no-referrer"
-                  alt="${escapeHtml(title)}"
-                  class="w-full h-full object-cover"
-                />
-              </button>
-            ` : ''}
-          </article>
-        `;
-      }).join('');
+          </div>
+        </aside>
+      `;
     }
 
     // -------------------------------------------------------------------------
@@ -1487,41 +1457,46 @@
               <h2 class="text-[15.5px] font-bold text-[#1F2937] pb-2.5 border-b border-gray-200">
                 ${escapeHtml(dict.news_heading)}
               </h2>
-              <div class="divide-y divide-gray-200 mt-1">
-                ${newsArticles.map((art) => {
-                  const title = currentLang === 'en' ? art.judul_en : art.judul_id;
-                  const excerpt = currentLang === 'en' ? art.excerpt_en : art.excerpt_id;
-                  const fb = art.fallback || FALLBACK_THUMB_AI;
+              <div class="divide-y divide-gray-200">
+                ${newsArticles.map((art, idx) => {
+                  const title = currentLang === 'en' ? (art.judul_en || art.judul_id) : art.judul_id;
+                  const excerpt = currentLang === 'en' ? (art.excerpt_en || art.excerpt_id) : art.excerpt_id;
+                  const fbVar = idx % 2 === 0 ? 'FALLBACK_THUMB_CLOCK' : 'FALLBACK_THUMB_AI';
+                  const fb = art.fallback || (idx % 2 === 0 ? FALLBACK_THUMB_CLOCK : FALLBACK_THUMB_AI);
                   const resolved = resolveSmartImageUrl(art.gambar, fb);
                   return `
                     <article class="py-6 flex flex-col sm:flex-row items-start justify-between gap-5">
                       <div class="flex-1 min-w-0">
-                        <h3 class="text-[16px] font-bold text-[#0077B6] hover:underline leading-snug">
-                          <button type="button" onclick="openArticleModal('${escapeHtml(art.id)}')" class="text-left">
+                        <h3 class="text-[15px] font-bold text-[#0077B6] leading-snug">
+                          <button type="button" onclick="openArticleModal(${idx})" class="text-left hover:underline">
                             ${escapeHtml(title)}
                           </button>
                         </h3>
                         <div class="flex items-center gap-1.5 text-[11px] text-[#6B7280] mt-1.5">
-                          <svg class="w-3.5 h-3.5 text-gray-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+                          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
                           </svg>
                           <span>${escapeHtml(art.tanggal)}</span>
                         </div>
-                        <p class="text-[12.5px] text-[#374151] leading-relaxed mt-2.5">
+                        <p class="text-[12.5px] text-[#374151] mt-2.5 leading-relaxed">
                           ${escapeHtml(excerpt)}
-                          <button type="button" onclick="openArticleModal('${escapeHtml(art.id)}')" class="text-[#0077B6] hover:underline font-medium ml-1">
+                          <button type="button" onclick="openArticleModal(${idx})" class="text-[#0077B6] hover:underline font-medium ml-1">
                             ${escapeHtml(dict.read_more)}
                           </button>
                         </p>
                       </div>
-                      <button type="button" onclick="openArticleModal('${escapeHtml(art.id)}')" class="w-full sm:w-[165px] h-[105px] overflow-hidden border border-gray-200 bg-gray-100 shrink-0">
+                      <button
+                        type="button"
+                        onclick="openArticleModal(${idx})"
+                        class="w-full sm:w-[165px] h-[105px] border border-gray-200 overflow-hidden shrink-0 bg-gray-100 block"
+                      >
                         <img
                           src="${escapeHtml(resolved.src)}"
                           data-fallbacks="${encodeFallbacksAttr(resolved.fallbacks)}"
-                          onerror="handleSmartImageError(this, '${fb.replace(/'/g, "\\'")}')"
+                          onerror="handleSmartImageError(this, ${fbVar})"
                           referrerpolicy="no-referrer"
                           alt="${escapeHtml(title)}"
-                          class="w-full h-full object-cover"
+                          class="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
                         />
                       </button>
                     </article>
@@ -1535,455 +1510,139 @@
         return;
       }
 
-      // 2. PROYEK RISET VIEW (TEAM-STYLE MULTI-PHOTO GALLERY + NARRATIVE + PROJECT CARDS)
-      if (currentRoute === 'riset-proyek') {
-        updateHeroBanner(false, dict.sub_proyek, [
-          { label: dict.nav_riset, route: 'riset' },
-          { label: dict.sub_proyek },
-        ]);
-        const photos = getActiveProjectGalleryPhotos();
-        if (projectGalleryIndex >= photos.length) projectGalleryIndex = 0;
-        const activePhoto = photos[projectGalleryIndex];
-        const resolvedActive = resolveSmartImageUrl(activePhoto.url, FALLBACK_GROUP_BANNER);
-        const activeCaption = currentLang === 'en' ? (activePhoto.caption_en || activePhoto.caption_id) : activePhoto.caption_id;
-        const galleryIntro = currentLang === 'en' ? siteProfile.project_gallery_intro_en : siteProfile.project_gallery_intro_id;
-        const proyekItems = risetItems.filter((r) => /proyek|riset/i.test(r.kategori));
-
-        stage.innerHTML = `
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start animate-view">
-            <div class="lg:col-span-8 space-y-6">
-              <!-- Top Multi-Photo Activity Gallery -->
-              <div class="relative rounded overflow-hidden border border-gray-200 bg-slate-900">
-                <img
-                  src="${escapeHtml(resolvedActive.src)}"
-                  data-fallbacks="${encodeFallbacksAttr(resolvedActive.fallbacks)}"
-                  onerror="handleSmartImageError(this, FALLBACK_GROUP_BANNER)"
-                  referrerpolicy="no-referrer"
-                  alt="${escapeHtml(activeCaption)}"
-                  class="w-full h-[260px] sm:h-[360px] object-cover"
-                />
-                ${photos.length > 1 ? `
-                  <button type="button" onclick="stepProjectGallery(-1)" aria-label="Foto Sebelumnya" class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/55 hover:bg-black/75 text-white flex items-center justify-center">
-                    ‹
-                  </button>
-                  <button type="button" onclick="stepProjectGallery(1)" aria-label="Foto Berikutnya" class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/55 hover:bg-black/75 text-white flex items-center justify-center">
-                    ›
-                  </button>
-                ` : ''}
-                <div class="bg-[#082F49]/90 px-4 py-2.5 flex items-center justify-between gap-3 text-xs text-white">
-                  <span class="truncate font-medium">${escapeHtml(activeCaption)}</span>
-                  <span class="font-mono text-[11px] bg-white/15 px-2 py-0.5 rounded shrink-0">${projectGalleryIndex + 1} / ${photos.length}</span>
-                </div>
-              </div>
-
-              ${photos.length > 1 ? `
-                <div class="flex items-center gap-2.5 overflow-x-auto pb-1">
-                  ${photos.map((ph, idx) => {
-                    const th = resolveSmartImageUrl(ph.url, FALLBACK_GROUP_BANNER);
-                    return `
-                      <button
-                        type="button"
-                        onclick="selectProjectGallery(${idx})"
-                        class="w-20 h-14 rounded overflow-hidden border-2 shrink-0 ${idx === projectGalleryIndex ? 'border-[#0077B6]' : 'border-transparent opacity-70 hover:opacity-100'}"
-                      >
-                        <img src="${escapeHtml(th.src)}" referrerpolicy="no-referrer" alt="" class="w-full h-full object-cover" />
-                      </button>
-                    `;
-                  }).join('')}
-                </div>
-              ` : ''}
-
-              <p class="text-[13px] text-[#374151] leading-relaxed border-b border-gray-200 pb-6">
-                ${escapeHtml(galleryIntro)}
-              </p>
-
-              <div>
-                <h2 class="text-[16px] font-bold text-[#1F2937] mb-4">Portofolio Proyek Riset &amp; Kolaborasi</h2>
-                ${renderRisetProgramCards(proyekItems.length > 0 ? proyekItems : risetItems)}
-              </div>
-            </div>
-            ${renderRisetSubSidebar()}
-          </div>
-        `;
-        return;
-      }
-
-      // 3. KELOMPOK RISET VIEW (SBA RESEARCH GROUPS LAYOUT)
-      if (currentRoute === 'riset-kelompok') {
-        updateHeroBanner(false, dict.sub_kelompok, [
-          { label: dict.nav_riset, route: 'riset' },
-          { label: dict.sub_kelompok },
-        ]);
-        stage.innerHTML = `
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start animate-view">
-            <div class="lg:col-span-8 space-y-6">
-              <div class="border-b border-gray-200 pb-5">
-                <h2 class="text-[15.5px] font-bold text-[#1F2937] mb-2">Sekilas Kelompok Riset Kami</h2>
-                <p class="text-[13px] font-semibold text-[#1F2937] leading-relaxed">
-                  Misi kami adalah memajukan inovasi aplikasi Kecerdasan Buatan (AI), Data Science, dan sistem cerdas yang aman melalui pendekatan metodologis mutakhir.
-                </p>
-              </div>
-              <div class="divide-y divide-gray-200">
-                ${RESEARCH_GROUPS.map((rg) => `
-                  <div class="py-6 first:pt-0 flex flex-col sm:flex-row items-start justify-between gap-6">
-                    <div class="flex-1 space-y-3">
-                      <h3 class="text-[17px] font-bold text-[#1F2937] leading-snug">${escapeHtml(rg.name)}</h3>
-                      <p class="text-xs text-[#374151] leading-relaxed">
-                        ${escapeHtml(currentLang === 'en' ? rg.summary_en : rg.summary_id)}
-                      </p>
-                      <div class="flex flex-wrap gap-1.5">
-                        ${rg.topics.map((tp) => `<span class="text-[11px] bg-blue-50 text-[#0077B6] px-2.5 py-0.5 rounded font-medium">${escapeHtml(tp)}</span>`).join('')}
-                      </div>
-                    </div>
-                    <div class="w-full sm:w-[210px] shrink-0 space-y-2.5">
-                      <img src="${FALLBACK_THUMB_AI}" alt="${escapeHtml(rg.name)}" class="w-full h-[120px] rounded border border-gray-200 object-cover" />
-                      <div class="text-xs">
-                        <div class="font-bold text-[#1F2937]">Research Group Lead</div>
-                        <button type="button" onclick="navigateTo('tim', '${escapeHtml(rg.leadId)}')" class="text-[#0077B6] hover:underline font-medium">
-                          ${escapeHtml(rg.leadName)}
-                        </button>
-                      </div>
-                      <button
-                        type="button"
-                        onclick="openResearchGroupModal('${escapeHtml(rg.id)}')"
-                        class="w-full py-2 px-3 rounded bg-[#0077B6] hover:bg-[#0082C8] text-white text-xs font-semibold transition-colors"
-                      >
-                        Group Information
-                      </button>
-                    </div>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-            ${renderRisetSubSidebar()}
-          </div>
-        `;
-        return;
-      }
-
-      // 4. PENGAJARAN & MATA KULIAH VIEW (SBA TEACHING | COURSES LAYOUT)
-      if (currentRoute === 'riset-pengajaran') {
-        updateHeroBanner(false, dict.sub_pengajaran, [
-          { label: dict.nav_riset, route: 'riset' },
-          { label: dict.sub_pengajaran },
-        ]);
-        stage.innerHTML = `
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start animate-view">
-            <div class="lg:col-span-8 space-y-4 text-[13px] text-[#374151] leading-relaxed">
-              <h2 class="text-[16px] font-bold text-[#1F2937]">Pendidikan Pakar Masa Depan</h2>
-              <p>
-                Para peneliti IPT Research aktif berkontribusi dalam ekosistem pendidikan tinggi dan pelatihan ilmu komputer. Mereka mengajar serta membimbing mahasiswa sarjana, magister, doktor, maupun praktisi muda.
-              </p>
-              <p>
-                Pendidikan merupakan aktivitas inti yang melengkapi fokus penelitian intensif kami. Kami menyelenggarakan perkuliahan serta lokakarya berbasis riset terkini di bidang Data Science, Machine Learning, Computer Vision, dan Keamanan Informasi.
-              </p>
-              <ul class="list-disc pl-5 space-y-1.5 pt-2 text-xs">
-                <li><strong>Applied Machine Learning &amp; Deep Neural Networks</strong> — Program Pascasarjana</li>
-                <li><strong>Data Mining &amp; Knowledge Discovery in Databases</strong> — Program Sarjana &amp; Magister</li>
-                <li><strong>AI System Security &amp; Adversarial Robustness</strong> — Pelatihan &amp; Seminar Riset</li>
-              </ul>
-            </div>
-            ${renderRisetSubSidebar()}
-          </div>
-        `;
-        return;
-      }
-
-      // 5. ALL OTHER RISET SUBPAGES
-      if (currentRoute === 'riset' || currentRoute.startsWith('riset-')) {
-        const labelMap = {
-          'riset': dict.nav_riset,
-          'riset-publikasi': dict.sub_publikasi,
-          'riset-pusat': dict.sub_pusat,
-          'riset-advisori': dict.sub_advisori,
-          'riset-bimbingan': dict.sub_bimbingan,
-          'riset-konferensi': dict.sub_konferensi,
-        };
-        const pageTitle = labelMap[currentRoute] || dict.nav_riset;
-        const crumbs = currentRoute === 'riset'
-          ? [{ label: dict.nav_riset }]
-          : [{ label: dict.nav_riset, route: 'riset' }, { label: pageTitle }];
-        updateHeroBanner(false, pageTitle, crumbs);
-
-        const filtered = currentRoute === 'riset'
-          ? risetItems.filter((r) => /riset/i.test(r.kategori))
-          : risetItems.filter((r) => r.kategori.toLowerCase().includes(pageTitle.toLowerCase().split(' ')[0]));
-
-        stage.innerHTML = `
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start animate-view">
-            <div class="lg:col-span-8 space-y-5">
-              ${renderRisetProgramCards(filtered.length > 0 ? filtered : risetItems)}
-            </div>
-            ${renderRisetSubSidebar()}
-          </div>
-        `;
-        return;
-      }
-
-      // 6. PENELITIAN TERAPAN VIEW
-      if (currentRoute === 'terapan') {
-        updateHeroBanner(false, dict.nav_terapan, [{ label: dict.nav_terapan }]);
-        const items = risetItems.filter((r) => /terapan/i.test(r.kategori));
-        stage.innerHTML = `
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start animate-view">
-            <div class="lg:col-span-8 space-y-6">
-              <p class="text-[15px] italic text-[#1F2937] leading-relaxed">
-                Di IPT Research, Penelitian Terapan menjembatani kesenjangan antara riset fundamental dan kebutuhan industri nyata—mengubah metodologi analitik mutakhir menjadi prototipe sistem kecerdasan buatan yang terukur dan berkelanjutan.
-              </p>
-              <div class="border-t border-gray-200 pt-5">
-                ${renderRisetProgramCards(items.length > 0 ? items : risetItems)}
-              </div>
-            </div>
-            ${renderEventsAndGlanceSidebar()}
-          </div>
-        `;
-        return;
-      }
-
-      // 7. LAYANAN PROFESIONAL / PELATIHAN / BEKERJA DI IPT / ACARA
-      if (['layanan', 'pelatihan', 'karir', 'acara'].includes(currentRoute)) {
-        const titleMap = {
-          layanan: dict.nav_layanan,
-          pelatihan: dict.nav_pelatihan,
-          karir: dict.nav_karir,
-          acara: dict.nav_acara,
-        };
-        updateHeroBanner(false, titleMap[currentRoute], [{ label: titleMap[currentRoute] }]);
-
-        if (currentRoute === 'acara') {
-          stage.innerHTML = `
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start animate-view">
-              <div class="lg:col-span-8 divide-y divide-gray-200">
-                ${upcomingEvents.map((ev) => {
-                  const title = currentLang === 'en' ? ev.judul_en : ev.judul_id;
-                  return `
-                    <article class="py-5 first:pt-0">
-                      <h2 class="text-[16px] font-bold text-[#0077B6] hover:underline">
-                        <button type="button" onclick="openEventModal('${escapeHtml(ev.id)}')" class="text-left">
-                          ${escapeHtml(title)}
-                        </button>
-                      </h2>
-                      <div class="text-xs text-[#6B7280] mt-1">${escapeHtml(ev.tanggal)} • ${escapeHtml(ev.lokasi)}</div>
-                      <p class="text-xs text-[#374151] leading-relaxed mt-2">${escapeHtml(ev.deskripsi)}</p>
-                    </article>
-                  `;
-                }).join('')}
-              </div>
-              ${renderEventsAndGlanceSidebar()}
-            </div>
-          `;
-          return;
-        }
-
-        const keywordMap = { layanan: 'layanan', pelatihan: 'pelatihan', karir: 'bekerja' };
-        const matched = risetItems.filter((r) => r.kategori.toLowerCase().includes(keywordMap[currentRoute]));
-        stage.innerHTML = `
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start animate-view">
-            <div class="lg:col-span-8">
-              ${renderRisetProgramCards(matched.length > 0 ? matched : risetItems)}
-            </div>
-            ${renderEventsAndGlanceSidebar()}
-          </div>
-        `;
-        return;
-      }
-
-      // 8. TIM VIEW (4 SECTIONS: MANAGEMENT, RESEARCHER, STAFF, ALUMNI + FULL INDIVIDUAL PROFILE VIEW)
+      // 2. TIM (TEAM DIRECTORY & INDIVIDUAL RESEARCHER PROFILE)
       if (currentRoute === 'tim') {
-        const sections = ['Management', 'Researcher', 'Staff', 'Alumni'];
-        const activeMember = selectedMemberId ? teamMembers.find((m) => m.id === selectedMemberId) : null;
+        if (selectedMemberId) {
+          const member = teamMembers.find((m) => m.id === selectedMemberId) || teamMembers[0];
+          if (member) {
+            updateHeroBanner(false, member.nama, [
+              { label: dict.nav_tentang, route: 'tentang' },
+              { label: dict.sub_tim, route: 'tim' },
+              { label: member.nama },
+            ]);
 
-        // Right sticky sidebar directory (always visible on Team & Individual Profile pages)
-        const rightSidebarHtml = `
-          <aside class="lg:col-span-4">
-            <div class="border-t-2 border-[#0077B6] pt-3">
-              <button
-                type="button"
-                onclick="navigateTo('tim')"
-                class="text-xs font-bold text-[#1F2937] hover:text-[#0077B6] mb-2 block"
-              >
-                ${escapeHtml(dict.sub_tim)}
-              </button>
-              <div class="divide-y divide-gray-200 border-t border-b border-gray-200 text-xs">
-                ${sections.map((sec) => {
-                  const membersInSec = teamMembers.filter((m) => normalizeTeamCategory(m.kategori) === sec);
-                  return `
-                    <div class="py-2.5">
-                      <div class="font-bold text-[#1F2937] flex items-center justify-between px-1">
-                        <span>${escapeHtml(sec)}</span>
-                        <span class="text-[10px] text-gray-400">(${membersInSec.length})</span>
-                      </div>
-                      <div class="mt-1.5 space-y-1 pl-2">
-                        ${membersInSec.map((m) => {
-                          const isCurrent = activeMember && activeMember.id === m.id;
-                          return `
-                            <button
-                              type="button"
-                              onclick="navigateTo('tim', '${escapeHtml(m.id)}')"
-                              class="block w-full text-left py-1 px-1 rounded transition-colors ${isCurrent ? 'font-bold text-[#0077B6] bg-blue-50/70' : 'text-[#4B5563] hover:text-[#0077B6]'}"
-                            >
-                              ${escapeHtml(m.nama)}
-                            </button>
-                          `;
-                        }).join('')}
-                      </div>
+            const roleText = currentLang === 'en' ? (member.jabatan_en || member.jabatan_id) : member.jabatan_id;
+            const bioText = currentLang === 'en' ? (member.bio_en || member.bio_id) : member.bio_id;
+            const resolvedPhoto = resolveSmartImageUrl(member.foto, FALLBACK_AVATAR);
+            const bioParagraphs = String(bioText || '').split(/\n+/).filter((p) => p.trim());
+
+            stage.innerHTML = `
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start animate-view">
+                <div class="lg:col-span-8 space-y-8">
+                  <div class="flex flex-col sm:flex-row items-start gap-6">
+                    <div class="w-[180px] sm:w-[210px] aspect-[4/5] bg-gray-100 border border-gray-200 overflow-hidden shrink-0">
+                      <img
+                        src="${escapeHtml(resolvedPhoto.src)}"
+                        data-fallbacks="${encodeFallbacksAttr(resolvedPhoto.fallbacks)}"
+                        onerror="handleSmartImageError(this, FALLBACK_AVATAR)"
+                        referrerpolicy="no-referrer"
+                        alt="${escapeHtml(member.nama)}"
+                        class="w-full h-full object-cover object-top"
+                      />
                     </div>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-          </aside>
-        `;
-
-        // 8A. INDIVIDUAL RESEARCHER PROFILE PAGE (SBA /team/ulrich-bayer/ LAYOUT)
-        if (activeMember) {
-          updateHeroBanner(false, activeMember.nama, [
-            { label: dict.nav_tentang, route: 'tentang' },
-            { label: dict.sub_tim, route: 'tim' },
-            { label: activeMember.nama },
-          ]);
-
-          const role = currentLang === 'en' ? activeMember.jabatan_en : activeMember.jabatan_id;
-          const bio = currentLang === 'en' ? activeMember.bio_en : activeMember.bio_id;
-          const resolvedPhoto = resolveSmartImageUrl(activeMember.foto, FALLBACK_AVATAR);
-          const bioParagraphs = String(bio || '').split(/\n+/).filter(Boolean);
-
-          stage.innerHTML = `
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start animate-view">
-              <div class="lg:col-span-8 space-y-6">
-                <!-- Top Portrait + Contact Details -->
-                <div class="flex flex-col sm:flex-row items-start gap-6 pb-6 border-b border-gray-200">
-                  <div class="w-[180px] sm:w-[205px] aspect-[4/5] bg-gray-100 border border-gray-200 overflow-hidden shrink-0">
-                    <img
-                      src="${escapeHtml(resolvedPhoto.src)}"
-                      data-fallbacks="${encodeFallbacksAttr(resolvedPhoto.fallbacks)}"
-                      onerror="handleSmartImageError(this, FALLBACK_AVATAR)"
-                      referrerpolicy="no-referrer"
-                      alt="${escapeHtml(activeMember.nama)}"
-                      class="w-full h-full object-cover object-top"
-                    />
-                  </div>
-                  <div class="space-y-2.5">
-                    <h2 class="text-[20px] font-bold text-[#1F2937] leading-tight">${escapeHtml(activeMember.nama)}</h2>
-                    <p class="text-xs text-[#4B5563] font-medium">${escapeHtml(role)} (${escapeHtml(normalizeTeamCategory(activeMember.kategori))})</p>
-                    <div class="pt-2 space-y-1.5 text-xs text-[#374151]">
-                      ${activeMember.email ? `
-                        <div class="flex items-center gap-2">
-                          <span class="text-gray-400">✉</span>
-                          <a href="mailto:${escapeHtml(activeMember.email)}" class="text-[#0077B6] hover:underline">${escapeHtml(activeMember.email)}</a>
-                        </div>
-                      ` : ''}
-                      ${activeMember.scholar ? `
-                        <div class="flex items-center gap-2">
-                          <span class="text-gray-400">🎓</span>
-                          <a href="${escapeHtml(activeMember.scholar)}" target="_blank" rel="noopener noreferrer" class="text-[#0077B6] hover:underline">Google Scholar Profile</a>
-                        </div>
-                      ` : ''}
-                      ${activeMember.linkedin ? `
-                        <div class="flex items-center gap-2">
-                          <span class="text-gray-400">in</span>
-                          <a href="${escapeHtml(activeMember.linkedin)}" target="_blank" rel="noopener noreferrer" class="text-[#0077B6] hover:underline">LinkedIn Profile</a>
-                        </div>
-                      ` : ''}
-                      <div class="flex items-center gap-2 font-mono text-[11px] text-gray-500">
-                        <span>ID:</span>
-                        <span>${escapeHtml(activeMember.id)}</span>
+                    <div class="space-y-2.5 text-[12.5px] text-[#374151]">
+                      <h2 class="text-[20px] font-bold text-[#1F2937]">${escapeHtml(member.nama)}</h2>
+                      <p class="text-[13px] text-[#4B5563]">${escapeHtml(roleText)} — IPT Research (${escapeHtml(normalizeTeamCategory(member.kategori))})</p>
+                      <div class="pt-2 space-y-1.5 text-[12px]">
+                        ${member.email ? `
+                          <div class="flex items-center gap-2">
+                            <span class="text-gray-400">✉</span>
+                            <a href="mailto:${escapeHtml(member.email)}" class="text-[#0077B6] hover:underline">${escapeHtml(member.email)}</a>
+                          </div>
+                        ` : ''}
+                        ${member.scholar ? `
+                          <div class="flex items-center gap-2">
+                            <span class="text-gray-400">🎓</span>
+                            <a href="${escapeHtml(member.scholar)}" target="_blank" rel="noopener noreferrer" class="text-[#0077B6] hover:underline">Google Scholar Profile ↗</a>
+                          </div>
+                        ` : ''}
+                        ${member.linkedin ? `
+                          <div class="flex items-center gap-2">
+                            <span class="text-gray-400">in</span>
+                            <a href="${escapeHtml(member.linkedin)}" target="_blank" rel="noopener noreferrer" class="text-[#0077B6] hover:underline">LinkedIn Profile ↗</a>
+                          </div>
+                        ` : ''}
+                      </div>
+                      <div class="pt-3">
+                        <button type="button" onclick="navigateTo('tim')" class="text-xs font-semibold text-[#0077B6] hover:underline">
+                          ← Kembali ke Daftar Seluruh Tim
+                        </button>
                       </div>
                     </div>
                   </div>
-                </div>
 
-                <!-- Research Interests / Expertise -->
-                ${activeMember.keahlian ? `
-                  <div class="pb-5 border-b border-gray-200">
-                    <h3 class="text-[14.5px] font-bold text-[#1F2937] mb-2">Bidang Keahlian &amp; Minat Penelitian</h3>
-                    <p class="text-xs text-[#374151] leading-relaxed">${escapeHtml(activeMember.keahlian)}</p>
+                  ${member.keahlian ? `
+                    <div class="pt-5 border-t border-gray-200 space-y-2">
+                      <h3 class="text-[15px] font-bold text-[#1F2937]">${currentLang === 'en' ? 'Research Interests & Expertise' : 'Bidang Keahlian & Minat Penelitian'}</h3>
+                      <p class="text-[12.5px] text-[#374151] leading-relaxed">${escapeHtml(member.keahlian)}</p>
+                    </div>
+                  ` : ''}
+
+                  <div class="pt-5 border-t border-gray-200 space-y-3">
+                    <h3 class="text-[15px] font-bold text-[#1F2937]">${currentLang === 'en' ? 'Bio' : 'Biografi'}</h3>
+                    ${bioParagraphs.length > 0
+                      ? bioParagraphs.map((p) => `<p class="text-[12.5px] text-[#374151] leading-relaxed">${escapeHtml(p)}</p>`).join('')
+                      : `<p class="text-[12.5px] text-[#6B7280]">Peneliti aktif di Iman Paryudi Team (IPT Research).</p>`}
                   </div>
-                ` : ''}
-
-                <!-- Full Biography -->
-                <div class="pb-5 border-b border-gray-200 space-y-3">
-                  <h3 class="text-[14.5px] font-bold text-[#1F2937]">Biografi</h3>
-                  ${bioParagraphs.length > 0
-                    ? bioParagraphs.map((p) => `<p class="text-[12.5px] text-[#374151] leading-relaxed">${escapeHtml(p)}</p>`).join('')
-                    : `<p class="text-xs text-gray-500">Profil peneliti aktif di IPT Research.</p>`}
                 </div>
-
-                <div>
-                  <button type="button" onclick="navigateTo('tim')" class="text-xs font-semibold text-[#0077B6] hover:underline">
-                    ← Kembali ke Daftar Seluruh Tim
-                  </button>
-                </div>
+                ${renderTeamDirectorySidebar()}
               </div>
-              ${rightSidebarHtml}
-            </div>
-          `;
-          return;
+            `;
+            return;
+          }
         }
 
-        // 8B. TEAM DIRECTORY PAGE (GROUP PHOTO + 3 PARAGRAPHS + 4 SECTIONS: MANAGEMENT, RESEARCHER, STAFF, ALUMNI)
+        // Team Directory View (4 Sections: Management, Researcher, Staff, Alumni)
         updateHeroBanner(false, dict.sub_tim, [
           { label: dict.nav_tentang, route: 'tentang' },
           { label: dict.sub_tim },
         ]);
 
-        const resolvedGroup = resolveSmartImageUrl(siteProfile.team_group_photo, FALLBACK_GROUP_BANNER);
-        const intro1 = currentLang === 'en' ? siteProfile.team_intro_1_en : siteProfile.team_intro_1_id;
-        const intro2 = currentLang === 'en' ? siteProfile.team_intro_2_en : siteProfile.team_intro_2_id;
-        const intro3 = currentLang === 'en' ? siteProfile.team_intro_3_en : siteProfile.team_intro_3_id;
+        const intro1 = currentLang === 'en' ? (siteProfile.team_intro_1_en || siteProfile.team_intro_1_id) : siteProfile.team_intro_1_id;
+        const intro2 = currentLang === 'en' ? (siteProfile.team_intro_2_en || siteProfile.team_intro_2_id) : siteProfile.team_intro_2_id;
+        const intro3 = currentLang === 'en' ? (siteProfile.team_intro_3_en || siteProfile.team_intro_3_id) : siteProfile.team_intro_3_id;
 
         stage.innerHTML = `
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start animate-view">
-            <div class="lg:col-span-8 space-y-7">
-              <div class="rounded overflow-hidden border border-gray-200 bg-gray-100">
-                <img
-                  src="${escapeHtml(resolvedGroup.src)}"
-                  data-fallbacks="${encodeFallbacksAttr(resolvedGroup.fallbacks)}"
-                  onerror="handleSmartImageError(this, FALLBACK_GROUP_BANNER)"
-                  referrerpolicy="no-referrer"
-                  alt="Iman Paryudi Team"
-                  class="w-full h-[240px] sm:h-[340px] object-cover"
-                />
-              </div>
+            <div class="lg:col-span-8 space-y-8">
+              ${renderTeamTopMediaHtml(siteProfile.team_group_photo)}
 
-              <div class="space-y-3 text-[12.5px] text-[#374151] leading-relaxed">
+              <div class="space-y-3.5 text-[12.5px] text-[#374151] leading-relaxed">
                 <p>${escapeHtml(intro1)}</p>
                 <p>${escapeHtml(intro2)}</p>
                 <p>${escapeHtml(intro3)}</p>
               </div>
 
-              ${sections.map((sec) => {
-                const membersInSec = teamMembers.filter((m) => normalizeTeamCategory(m.kategori) === sec);
-                if (membersInSec.length === 0) return '';
+              ${dict.team_sections.map((sec) => {
+                const members = teamMembers.filter((m) => normalizeTeamCategory(m.kategori) === sec);
+                if (members.length === 0) return '';
                 return `
-                  <section class="pt-2">
-                    <h2 class="text-[16px] font-bold text-[#1F2937] pb-2 border-b border-gray-200 mb-4">
-                      ${escapeHtml(sec)}
-                    </h2>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                      ${membersInSec.map((m) => {
-                        const resFoto = resolveSmartImageUrl(m.foto, FALLBACK_AVATAR);
-                        const role = currentLang === 'en' ? m.jabatan_en : m.jabatan_id;
+                  <section class="space-y-4">
+                    <h2 class="text-[16px] font-bold text-[#1F2937] pb-2 border-b border-gray-200">${escapeHtml(sec)}</h2>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-5">
+                      ${members.map((m) => {
+                        const res = resolveSmartImageUrl(m.foto, FALLBACK_AVATAR);
+                        const role = currentLang === 'en' ? (m.jabatan_en || m.jabatan_id) : m.jabatan_id;
                         return `
                           <button
                             type="button"
                             onclick="navigateTo('tim', '${escapeHtml(m.id)}')"
-                            class="group text-left focus:outline-none"
+                            class="text-left group focus:outline-none"
                           >
-                            <div class="w-full aspect-[4/5] bg-gray-100 border border-gray-200 overflow-hidden">
+                            <div class="aspect-[4/5] bg-gray-100 border border-gray-200 overflow-hidden">
                               <img
-                                src="${escapeHtml(resFoto.src)}"
-                                data-fallbacks="${encodeFallbacksAttr(resFoto.fallbacks)}"
+                                src="${escapeHtml(res.src)}"
+                                data-fallbacks="${encodeFallbacksAttr(res.fallbacks)}"
                                 onerror="handleSmartImageError(this, FALLBACK_AVATAR)"
                                 referrerpolicy="no-referrer"
                                 alt="${escapeHtml(m.nama)}"
-                                class="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-200"
+                                class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
                               />
                             </div>
-                            <div class="mt-2 text-[12px] font-bold text-[#1F2937] group-hover:text-[#0077B6] leading-snug">
+                            <div class="mt-2 text-[12.5px] font-bold text-[#1F2937] group-hover:text-[#0077B6] transition-colors leading-snug">
                               ${escapeHtml(m.nama)}
                             </div>
-                            <div class="text-[10.5px] text-[#6B7280] leading-snug mt-0.5">
+                            <div class="text-[11px] text-[#6B7280] leading-snug mt-0.5">
                               ${escapeHtml(role)}
                             </div>
                           </button>
@@ -1994,14 +1653,349 @@
                 `;
               }).join('')}
             </div>
-            ${rightSidebarHtml}
+            ${renderTeamDirectorySidebar()}
+          </div>
+        `;
+        return;
+      }
+
+      // 3. RISET -> PROYEK RISET (WITH TOP MULTI-PHOTO GALLERY CAROUSEL)
+      if (currentRoute === 'riset-proyek') {
+        updateHeroBanner(false, dict.sub_proyek, [
+          { label: dict.nav_riset, route: 'riset' },
+          { label: dict.sub_proyek },
+        ]);
+
+        const slides = projectGalleryPhotos.length > 0
+          ? projectGalleryPhotos
+          : [{ url: '', caption_id: 'Dokumentasi Kegiatan Penelitian IPT Research', caption_en: 'IPT Research Activity Documentation' }];
+
+        if (projectGalleryIndex >= slides.length) projectGalleryIndex = 0;
+        const activeSlide = slides[projectGalleryIndex];
+        const resolvedSlide = resolveSmartImageUrl(activeSlide.url, FALLBACK_GROUP_BANNER);
+        const slideCaption = currentLang === 'en' ? (activeSlide.caption_en || activeSlide.caption_id) : activeSlide.caption_id;
+        const galleryIntro = currentLang === 'en'
+          ? (siteProfile.project_gallery_intro_en || siteProfile.project_gallery_intro_id)
+          : siteProfile.project_gallery_intro_id;
+
+        const proyekList = risetItems.filter((item) => {
+          const cat = String(item.kategori || '').toLowerCase();
+          return cat.includes('proyek') || cat.includes('project') || cat === 'riset';
+        });
+
+        stage.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start animate-view">
+            <div class="lg:col-span-8 space-y-7">
+              <div class="rounded overflow-hidden border border-gray-200 bg-gray-100 relative">
+                <img
+                  src="${escapeHtml(resolvedSlide.src)}"
+                  data-fallbacks="${encodeFallbacksAttr(resolvedSlide.fallbacks)}"
+                  onerror="handleSmartImageError(this, FALLBACK_GROUP_BANNER)"
+                  referrerpolicy="no-referrer"
+                  alt="${escapeHtml(slideCaption)}"
+                  class="w-full h-[240px] sm:h-[340px] object-cover"
+                />
+                ${slides.length > 1 ? `
+                  <button type="button" onclick="stepProjectGallery(-1)" aria-label="Sebelumnya" class="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/55 hover:bg-black/75 text-white flex items-center justify-center text-sm">‹</button>
+                  <button type="button" onclick="stepProjectGallery(1)" aria-label="Berikutnya" class="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/55 hover:bg-black/75 text-white flex items-center justify-center text-sm">›</button>
+                ` : ''}
+                <div class="bg-[#082F49]/90 text-white px-4 py-2.5 flex items-center justify-between gap-3 text-[11.5px]">
+                  <span class="truncate">${escapeHtml(slideCaption)}</span>
+                  <span class="font-mono shrink-0 text-sky-200">${projectGalleryIndex + 1} / ${slides.length}</span>
+                </div>
+              </div>
+
+              ${slides.length > 1 ? `
+                <div class="flex items-center gap-2 overflow-x-auto pb-1">
+                  ${slides.map((s, idx) => {
+                    const thumb = resolveSmartImageUrl(s.url, FALLBACK_GROUP_BANNER);
+                    return `
+                      <button
+                        type="button"
+                        onclick="selectProjectGallerySlide(${idx})"
+                        class="w-20 h-12 rounded overflow-hidden border-2 shrink-0 ${idx === projectGalleryIndex ? 'border-[#0077B6]' : 'border-transparent opacity-70 hover:opacity-100'}"
+                      >
+                        <img src="${escapeHtml(thumb.src)}" referrerpolicy="no-referrer" alt="" class="w-full h-full object-cover" />
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              ` : ''}
+
+              <p class="text-[12.5px] text-[#374151] leading-relaxed">${escapeHtml(galleryIntro)}</p>
+
+              <div class="space-y-4">
+                <h2 class="text-[15.5px] font-bold text-[#1F2937] pb-2 border-b border-gray-200">
+                  Portofolio Proyek Riset &amp; Kolaborasi
+                </h2>
+                <div class="divide-y divide-gray-200">
+                  ${proyekList.map((item) => {
+                    const title = currentLang === 'en' ? (item.judul_en || item.judul_id) : item.judul_id;
+                    const itemImg = item.gambar ? resolveSmartImageUrl(item.gambar, FALLBACK_THUMB_AI) : null;
+                    return `
+                      <article class="py-5 flex flex-col sm:flex-row items-start justify-between gap-4">
+                        <div class="flex-1 min-w-0">
+                          <div class="text-[10.5px] font-bold uppercase tracking-wider text-[#0077B6]">${escapeHtml(item.kategori)} • ${escapeHtml(item.tahun)}</div>
+                          <h3 class="text-[14.5px] font-bold text-[#1F2937] mt-1">${escapeHtml(title)}</h3>
+                          <div class="text-[11.5px] text-[#6B7280] mt-1">${escapeHtml(item.koordinator)}</div>
+                          <p class="text-[12.5px] text-[#374151] mt-2 leading-relaxed">${escapeHtml(item.deskripsi)}</p>
+                        </div>
+                        ${itemImg ? `
+                          <img src="${escapeHtml(itemImg.src)}" referrerpolicy="no-referrer" alt="" class="w-full sm:w-[155px] h-[98px] border border-gray-200 object-cover shrink-0" />
+                        ` : ''}
+                      </article>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+            ${renderRisetSubSidebar()}
+          </div>
+        `;
+        return;
+      }
+
+      // 4. RISET -> KELOMPOK RISET (RESEARCH GROUPS)
+      if (currentRoute === 'riset-kelompok') {
+        updateHeroBanner(false, dict.sub_kelompok, [
+          { label: dict.nav_riset, route: 'riset' },
+          { label: dict.sub_kelompok },
+        ]);
+
+        stage.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start animate-view">
+            <div class="lg:col-span-8 space-y-7">
+              <div class="space-y-2.5">
+                <h2 class="text-[16px] font-bold text-[#1F2937]">${currentLang === 'en' ? 'Our Research Groups at a Glance' : 'Sekilas Kelompok Riset Kami'}</h2>
+                <p class="text-[12.5px] font-semibold text-[#1F2937] leading-relaxed">
+                  ${currentLang === 'en'
+                    ? 'Our mission is to advance trustworthy Artificial Intelligence, Data Science, and Information Security through rigorous fundamental and applied research.'
+                    : 'Misi kami adalah memajukan Kecerdasan Buatan, Data Science, dan Keamanan Informasi yang andal melalui penelitian fundamental dan terapan yang berdampak.'}
+                </p>
+              </div>
+
+              <div class="divide-y divide-gray-200 border-t border-gray-200">
+                ${RESEARCH_GROUPS.map((rg, idx) => `
+                  <article class="py-7 flex flex-col sm:flex-row items-start justify-between gap-6">
+                    <div class="flex-1 space-y-3">
+                      <h3 class="text-[16px] font-bold text-[#1F2937] leading-snug">${escapeHtml(rg.name)}</h3>
+                      <p class="text-[12.5px] text-[#374151] leading-relaxed">
+                        ${escapeHtml(currentLang === 'en' ? rg.summary_en : rg.summary_id)}
+                      </p>
+                      <div class="flex flex-wrap gap-1.5 pt-1">
+                        ${rg.topics.map((t) => `<span class="px-2.5 py-0.5 rounded bg-blue-50 text-[#0077B6] text-[11px] font-medium">${escapeHtml(t)}</span>`).join('')}
+                      </div>
+                    </div>
+                    <div class="w-full sm:w-[210px] shrink-0 space-y-2.5">
+                      <div class="h-[115px] rounded overflow-hidden border border-gray-200">
+                        <img src="${idx % 2 === 0 ? FALLBACK_THUMB_AI : FALLBACK_THUMB_CLOCK}" alt="${escapeHtml(rg.name)}" class="w-full h-full object-cover" />
+                      </div>
+                      <div class="text-[11.5px]">
+                        <div class="font-bold text-[#1F2937]">${currentLang === 'en' ? 'Research Group Lead' : 'Ketua Kelompok Riset'}</div>
+                        <button type="button" onclick="navigateTo('tim', '${escapeHtml(rg.leadId)}')" class="text-[#0077B6] hover:underline font-medium">
+                          ${escapeHtml(rg.leadName)}
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        onclick="openResearchGroupModal(${idx})"
+                        class="w-full py-2 px-3 rounded bg-[#0077B6] hover:bg-[#0082C8] text-white text-xs font-semibold transition-colors"
+                      >
+                        ${currentLang === 'en' ? 'Group Information' : 'Informasi Kelompok'}
+                      </button>
+                    </div>
+                  </article>
+                `).join('')}
+              </div>
+            </div>
+            ${renderRisetSubSidebar()}
+          </div>
+        `;
+        return;
+      }
+
+      // 5. RISET -> PENGAJARAN & MATA KULIAH (TEACHING | COURSES)
+      if (currentRoute === 'riset-pengajaran') {
+        updateHeroBanner(false, dict.sub_pengajaran, [
+          { label: dict.nav_riset, route: 'riset' },
+          { label: dict.sub_pengajaran },
+        ]);
+
+        stage.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start animate-view">
+            <div class="lg:col-span-8 space-y-4 text-[12.5px] text-[#374151] leading-relaxed">
+              <h2 class="text-[16px] font-bold text-[#1F2937]">${currentLang === 'en' ? 'Education of Future Experts' : 'Pendidikan Pakar Masa Depan'}</h2>
+              <p>
+                ${currentLang === 'en'
+                  ? 'Researchers at IPT Research work closely with universities and academic institutions to teach and mentor undergraduate, master, and doctoral students in Data Science, Machine Learning, and Information Security.'
+                  : 'Para peneliti di IPT Research berkolaborasi aktif dengan perguruan tinggi untuk mengajar serta membimbing mahasiswa sarjana, magister, dan doktoral di bidang Data Science, Machine Learning, dan Keamanan Informasi.'}
+              </p>
+              <p>
+                ${currentLang === 'en'
+                  ? 'Education is a core pillar that complements our research activities by translating cutting-edge analytical methods into structured university courses and hands-on laboratory modules.'
+                  : 'Pendidikan merupakan pilar utama yang melengkapi kegiatan riset kami dengan menerjemahkan metode analitik mutakhir ke dalam mata kuliah terstruktur dan modul praktikum laboratorium.'}
+              </p>
+              <ul class="list-disc pl-5 space-y-1.5 pt-2">
+                <li><strong>Applied Data Mining &amp; Knowledge Discovery</strong> — Pemodelan pola data berskala besar dan evaluasi algoritma.</li>
+                <li><strong>Machine Learning &amp; Deep Neural Networks</strong> — Arsitektur pembelajaran mendalam untuk visi komputer dan pemrosesan bahasa alami.</li>
+                <li><strong>Recommender Systems &amp; Personalization</strong> — Algoritma penyaringan kolaboratif dan berbasis konten.</li>
+                <li><strong>AI System Security &amp; Data Governance</strong> — Perlindungan privasi, audit model, dan ketahanan sistem cerdas.</li>
+              </ul>
+            </div>
+            ${renderRisetSubSidebar()}
+          </div>
+        `;
+        return;
+      }
+
+      // 6. ALL OTHER RISET SUB-ROUTES
+      if (currentRoute === 'riset' || currentRoute.startsWith('riset-')) {
+        const subTitleMap = {
+          'riset': dict.nav_riset,
+          'riset-publikasi': dict.sub_publikasi,
+          'riset-pusat': dict.sub_pusat,
+          'riset-advisori': dict.sub_advisori,
+          'riset-bimbingan': dict.sub_bimbingan,
+          'riset-konferensi': dict.sub_konferensi,
+        };
+        const pageTitle = subTitleMap[currentRoute] || dict.nav_riset;
+        const crumbs = currentRoute === 'riset'
+          ? [{ label: dict.nav_riset }]
+          : [{ label: dict.nav_riset, route: 'riset' }, { label: pageTitle }];
+        updateHeroBanner(false, pageTitle, crumbs);
+
+        const filtered = risetItems.filter((item) => {
+          const cat = String(item.kategori || '').toLowerCase();
+          if (currentRoute === 'riset') return cat.startsWith('riset');
+          if (currentRoute === 'riset-publikasi') return cat.includes('publikasi') || cat === 'riset';
+          if (currentRoute === 'riset-pusat') return cat.includes('pusat') || cat === 'riset';
+          if (currentRoute === 'riset-advisori') return cat.includes('advisori') || cat.includes('kajian');
+          if (currentRoute === 'riset-bimbingan') return cat.includes('bimbingan');
+          if (currentRoute === 'riset-konferensi') return cat.includes('konferensi');
+          return true;
+        });
+
+        stage.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start animate-view">
+            <div class="lg:col-span-8 space-y-6">
+              <div class="divide-y divide-gray-200">
+                ${(filtered.length > 0 ? filtered : risetItems).map((item) => {
+                  const title = currentLang === 'en' ? (item.judul_en || item.judul_id) : item.judul_id;
+                  return `
+                    <article class="py-5 first:pt-0">
+                      <div class="text-[10.5px] font-bold uppercase tracking-wider text-[#0077B6]">${escapeHtml(item.kategori)} • ${escapeHtml(item.tahun)}</div>
+                      <h3 class="text-[15px] font-bold text-[#1F2937] mt-1">${escapeHtml(title)}</h3>
+                      <div class="text-[11.5px] text-[#6B7280] mt-0.5">${escapeHtml(item.koordinator)}</div>
+                      <p class="text-[12.5px] text-[#374151] mt-2 leading-relaxed">${escapeHtml(item.deskripsi)}</p>
+                      ${item.tautan ? `<div class="text-[11.5px] text-[#0077B6] font-medium mt-1.5">${escapeHtml(item.tautan)}</div>` : ''}
+                    </article>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+            ${renderRisetSubSidebar()}
+          </div>
+        `;
+        return;
+      }
+
+      // 7. PENELITIAN TERAPAN / LAYANAN / PELATIHAN / KARIR
+      if (['terapan', 'layanan', 'pelatihan', 'karir'].includes(currentRoute)) {
+        const metaMap = {
+          terapan: {
+            title: dict.nav_terapan,
+            italicLead: currentLang === 'en'
+              ? 'At IPT Research, Applied Research bridges scientific discovery and real-world deployment: transforming analytical prototypes into resilient AI and Data Science solutions for organizations.'
+              : 'Di IPT Research, Penelitian Terapan menjembatani penemuan ilmiah dan implementasi nyata: mengubah prototipe analitik menjadi solusi AI dan Data Science yang tangguh bagi institusi.',
+            filterFn: (c) => c.includes('terapan'),
+          },
+          layanan: {
+            title: dict.nav_layanan,
+            italicLead: currentLang === 'en'
+              ? 'Independent scientific consulting, machine learning model auditing, and data governance advisory tailored for enterprises and public institutions.'
+              : 'Konsultasi ilmiah independen, audit model machine learning, dan advisori tata kelola data yang dirancang khusus untuk korporasi dan institusi publik.',
+            filterFn: (c) => c.includes('layanan'),
+          },
+          pelatihan: {
+            title: dict.nav_pelatihan,
+            italicLead: currentLang === 'en'
+              ? 'Hands-on executive workshops and technical certification programs in AI System Security, Privacy Protection, and Applied Data Science.'
+              : 'Lokakarya eksekutif dan program pelatihan teknis intensif di bidang Keamanan Sistem AI, Perlindungan Privasi, dan Data Science Terapan.',
+            filterFn: (c) => c.includes('pelatihan'),
+          },
+          karir: {
+            title: dict.nav_karir,
+            italicLead: currentLang === 'en'
+              ? 'Join our interdisciplinary team of researchers, data scientists, and software engineers working at the forefront of AI innovation in Indonesia.'
+              : 'Bergabunglah bersama tim interdisipliner kami yang terdiri dari peneliti, data scientist, dan rekayasawan perangkat lunak di garis depan inovasi AI di Indonesia.',
+            filterFn: (c) => c.includes('bekerja') || c.includes('karir'),
+          },
+        };
+
+        const cfg = metaMap[currentRoute];
+        updateHeroBanner(false, cfg.title, [{ label: cfg.title }]);
+        const matched = risetItems.filter((item) => cfg.filterFn(String(item.kategori || '').toLowerCase()));
+
+        stage.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start animate-view">
+            <div class="lg:col-span-8 space-y-6">
+              <p class="text-[15.5px] sm:text-[17px] italic text-[#1F2937] leading-relaxed">
+                ${escapeHtml(cfg.italicLead)}
+              </p>
+              <div class="divide-y divide-gray-200 border-t border-gray-200">
+                ${matched.length === 0
+                  ? `<p class="py-6 text-xs text-[#6B7280]">Informasi program sedang diperbarui melalui Google Spreadsheets.</p>`
+                  : matched.map((item) => {
+                      const title = currentLang === 'en' ? (item.judul_en || item.judul_id) : item.judul_id;
+                      return `
+                        <article class="py-5">
+                          <div class="text-[10.5px] font-bold uppercase tracking-wider text-[#0077B6]">${escapeHtml(item.kategori)} • ${escapeHtml(item.tahun)}</div>
+                          <h3 class="text-[15px] font-bold text-[#0077B6] mt-1">${escapeHtml(title)}</h3>
+                          <div class="text-[11.5px] text-[#6B7280] mt-0.5">${escapeHtml(item.koordinator)}</div>
+                          <p class="text-[12.5px] text-[#374151] mt-2 leading-relaxed">${escapeHtml(item.deskripsi)}</p>
+                        </article>
+                      `;
+                    }).join('')}
+              </div>
+            </div>
+            ${renderEventsAndGlanceSidebar()}
+          </div>
+        `;
+        return;
+      }
+
+      // 8. ACARA (EVENTS) VIEW
+      if (currentRoute === 'acara') {
+        updateHeroBanner(false, dict.nav_acara, [{ label: dict.nav_acara }]);
+        stage.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start animate-view">
+            <div class="lg:col-span-8 divide-y divide-gray-200">
+              ${upcomingEvents.map((ev, idx) => `
+                <article class="py-5 first:pt-0 space-y-2">
+                  <button type="button" onclick="openEventDetailModal(${idx})" class="text-left text-[15.5px] font-bold text-[#0077B6] hover:underline">
+                    ${escapeHtml(currentLang === 'en' ? (ev.judul_en || ev.judul_id) : ev.judul_id)}
+                  </button>
+                  <div class="text-xs text-[#6B7280]">📅 ${escapeHtml(ev.tanggal)} • 📍 ${escapeHtml(ev.lokasi)}</div>
+                  <p class="text-[12.5px] text-[#374151] leading-relaxed">${escapeHtml(ev.deskripsi)}</p>
+                </article>
+              `).join('')}
+            </div>
+            ${renderEventsAndGlanceSidebar()}
           </div>
         `;
         return;
       }
 
       // 9. TENTANG (ABOUT) VIEW
-      updateHeroBanner(false, dict.nav_tentang, [{ label: dict.nav_tentang }]);
+      const aboutSubTitle = currentRoute === 'tentang-mitra'
+        ? dict.sub_mitra
+        : currentRoute === 'tentang-kontak'
+        ? dict.sub_kontak
+        : dict.nav_tentang;
+      const aboutCrumbs = currentRoute === 'tentang'
+        ? [{ label: dict.nav_tentang }]
+        : [{ label: dict.nav_tentang, route: 'tentang' }, { label: aboutSubTitle }];
+      updateHeroBanner(false, aboutSubTitle, aboutCrumbs);
       const glanceText = currentLang === 'en' ? siteProfile.glance_en : siteProfile.glance_id;
       stage.innerHTML = `
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start animate-view">
@@ -2011,6 +2005,12 @@
             <p>
               IPT Research menjembatani riset fundamental akademis dan aplikasi teknologi praktis bagi industri, perguruan tinggi, serta institusi publik di Indonesia melalui pengembangan model Kecerdasan Buatan (AI), Data Science, Computer Vision, dan tata kelola keamanan data.
             </p>
+            <div class="p-4 rounded-lg bg-gray-50 border border-gray-200 space-y-1.5 text-xs">
+              <div class="font-bold text-[#1F2937]">Alamat &amp; Kontak Resmi</div>
+              <div>${escapeHtml(siteProfile.address_footer_1)} — ${escapeHtml(siteProfile.address_footer_2)}</div>
+              <div>Email: <a href="mailto:${escapeHtml(siteProfile.email)}" class="text-[#0077B6] hover:underline">${escapeHtml(siteProfile.email)}</a></div>
+              <div>Telepon: ${escapeHtml(siteProfile.phone)}</div>
+            </div>
             <div class="pt-2 flex flex-wrap gap-3">
               <button type="button" onclick="navigateTo('tim')" class="px-4 py-2 rounded bg-[#0077B6] hover:bg-[#0082C8] text-white text-xs font-semibold">
                 Lihat Direktori Tim Peneliti →
@@ -2026,16 +2026,15 @@
     }
 
     // -------------------------------------------------------------------------
-    // GALLERY & MODAL INTERACTIONS
+    // GALLERY CAROUSEL, SEARCH & MODAL CONTROLLERS
     // -------------------------------------------------------------------------
     function stepProjectGallery(delta) {
-      const photos = getActiveProjectGalleryPhotos();
-      if (photos.length <= 1) return;
-      projectGalleryIndex = (projectGalleryIndex + delta + photos.length) % photos.length;
+      if (projectGalleryPhotos.length <= 1) return;
+      projectGalleryIndex = (projectGalleryIndex + delta + projectGalleryPhotos.length) % projectGalleryPhotos.length;
       renderCurrentRoute();
     }
 
-    function selectProjectGallery(idx) {
+    function selectProjectGallerySlide(idx) {
       projectGalleryIndex = idx;
       renderCurrentRoute();
     }
@@ -2054,119 +2053,136 @@
       m.classList.remove('flex');
     }
 
-    function openArticleModal(id) {
-      const art = newsArticles.find((n) => n.id === id);
+    function openArticleModal(idx) {
+      const art = newsArticles[idx];
       if (!art) return;
       const body = document.getElementById('article-modal-body');
-      const title = currentLang === 'en' ? art.judul_en : art.judul_id;
-      const content = currentLang === 'en' ? (art.konten_en || art.excerpt_en) : (art.konten_id || art.excerpt_id);
+      if (!body) return;
+      const title = currentLang === 'en' ? (art.judul_en || art.judul_id) : art.judul_id;
+      const content = currentLang === 'en' ? (art.konten_en || art.konten_id) : art.konten_id;
       const fb = art.fallback || FALLBACK_THUMB_AI;
-      const resolved = resolveSmartImageUrl(art.gambar, fb);
+      const res = resolveSmartImageUrl(art.gambar, fb);
 
       body.innerHTML = `
-        <h3 class="text-lg font-bold text-[#1F2937] leading-snug">${escapeHtml(title)}</h3>
+        <h2 class="text-lg font-bold text-[#1F2937] leading-snug">${escapeHtml(title)}</h2>
         <div class="text-xs text-[#6B7280]">${escapeHtml(art.tanggal)}</div>
-        <img
-          src="${escapeHtml(resolved.src)}"
-          data-fallbacks="${encodeFallbacksAttr(resolved.fallbacks)}"
-          onerror="handleSmartImageError(this, '${fb.replace(/'/g, "\\'")}')"
-          referrerpolicy="no-referrer"
-          alt="${escapeHtml(title)}"
-          class="w-full max-h-[300px] object-cover rounded-lg border border-gray-200"
-        />
-        <p class="text-sm text-[#374151] leading-relaxed whitespace-pre-line">${escapeHtml(content)}</p>
+        <img src="${escapeHtml(res.src)}" data-fallbacks="${encodeFallbacksAttr(res.fallbacks)}" onerror="handleSmartImageError(this, '${fb}')" referrerpolicy="no-referrer" alt="${escapeHtml(title)}" class="w-full max-h-[300px] object-cover rounded-lg border border-gray-200" />
+        <p class="text-xs sm:text-[13px] text-[#374151] leading-relaxed whitespace-pre-line">${escapeHtml(content)}</p>
       `;
       openPublicModal('article-modal');
     }
 
-    function openEventModal(id) {
-      const ev = upcomingEvents.find((e) => e.id === id);
+    function openEventDetailModal(idx) {
+      const ev = upcomingEvents[idx];
       if (!ev) return;
       const body = document.getElementById('event-modal-body');
-      const title = currentLang === 'en' ? ev.judul_en : ev.judul_id;
+      if (!body) return;
+      const title = currentLang === 'en' ? (ev.judul_en || ev.judul_id) : ev.judul_id;
       body.innerHTML = `
-        <h3 class="text-base font-bold text-[#0077B6] leading-snug">${escapeHtml(title)}</h3>
-        <div class="text-xs text-[#6B7280] space-y-1 bg-gray-50 p-3 rounded-lg border border-gray-200">
-          <div><strong>Tanggal:</strong> ${escapeHtml(ev.tanggal)}</div>
-          <div><strong>Lokasi:</strong> ${escapeHtml(ev.lokasi)}</div>
-        </div>
-        <p class="text-xs sm:text-sm text-[#374151] leading-relaxed">${escapeHtml(ev.deskripsi)}</p>
+        <h2 class="text-base sm:text-lg font-bold text-[#1F2937] leading-snug">${escapeHtml(title)}</h2>
+        <div class="text-xs text-[#0077B6] font-semibold">📅 ${escapeHtml(ev.tanggal)}</div>
+        <div class="text-xs text-[#6B7280]">📍 ${escapeHtml(ev.lokasi)}</div>
+        <p class="text-xs sm:text-[13px] text-[#374151] leading-relaxed">${escapeHtml(ev.deskripsi)}</p>
       `;
       openPublicModal('event-modal');
     }
 
-    function openProgramModal(id) {
-      const item = risetItems.find((r) => r.id === id);
-      if (!item) return;
-      const tag = document.getElementById('program-modal-tag');
-      const body = document.getElementById('program-modal-body');
-      const title = currentLang === 'en' ? item.judul_en : item.judul_id;
-      if (tag) tag.textContent = item.kategori;
-
-      const resolved = item.gambar ? resolveSmartImageUrl(item.gambar, FALLBACK_THUMB_AI) : null;
-      body.innerHTML = `
-        <h3 class="text-base sm:text-lg font-bold text-[#1F2937] leading-snug">${escapeHtml(title)}</h3>
-        <div class="text-xs text-[#6B7280]">
-          ${item.koordinator ? `<strong>Koordinator / Peneliti:</strong> ${escapeHtml(item.koordinator)} • ` : ''}
-          ${item.tahun ? `<strong>Tahun:</strong> ${escapeHtml(item.tahun)}` : ''}
-        </div>
-        ${resolved ? `
-          <img
-            src="${escapeHtml(resolved.src)}"
-            data-fallbacks="${encodeFallbacksAttr(resolved.fallbacks)}"
-            onerror="handleSmartImageError(this, FALLBACK_THUMB_AI)"
-            referrerpolicy="no-referrer"
-            alt="${escapeHtml(title)}"
-            class="w-full max-h-[260px] object-cover rounded-lg border border-gray-200"
-          />
-        ` : ''}
-        <p class="text-xs sm:text-sm text-[#374151] leading-relaxed">${escapeHtml(item.deskripsi)}</p>
-        ${item.tautan ? `<div class="text-xs text-[#0077B6] font-semibold">${escapeHtml(item.tautan)}</div>` : ''}
-      `;
-      openPublicModal('program-modal');
-    }
-
-    function openResearchGroupModal(rgId) {
-      const rg = RESEARCH_GROUPS.find((g) => g.id === rgId);
+    function openResearchGroupModal(idx) {
+      const rg = RESEARCH_GROUPS[idx];
       if (!rg) return;
       const tag = document.getElementById('program-modal-tag');
       const body = document.getElementById('program-modal-body');
-      if (tag) tag.textContent = 'Kelompok Riset IPT Research';
-      body.innerHTML = `
-        <h3 class="text-lg font-bold text-[#1F2937]">${escapeHtml(rg.name)}</h3>
-        <div class="text-xs text-[#4B5563]">
-          <strong>Research Group Lead:</strong>
-          <button type="button" onclick="closePublicModal('program-modal'); navigateTo('tim', '${escapeHtml(rg.leadId)}')" class="text-[#0077B6] hover:underline font-semibold ml-1">
-            ${escapeHtml(rg.leadName)}
-          </button>
-        </div>
-        <p class="text-xs sm:text-sm text-[#374151] leading-relaxed">
-          ${escapeHtml(currentLang === 'en' ? rg.summary_en : rg.summary_id)}
-        </p>
-        <div class="flex flex-wrap gap-1.5 pt-1">
-          ${rg.topics.map((t) => `<span class="text-xs bg-blue-50 text-[#0077B6] px-2.5 py-1 rounded font-medium">${escapeHtml(t)}</span>`).join('')}
-        </div>
-      `;
+      if (tag) tag.textContent = 'Research Group';
+      if (body) {
+        body.innerHTML = `
+          <h2 class="text-lg font-bold text-[#1F2937]">${escapeHtml(rg.name)}</h2>
+          <div class="text-xs text-[#6B7280]">Ketua Kelompok Riset: <strong class="text-[#0077B6]">${escapeHtml(rg.leadName)}</strong></div>
+          <p class="text-xs sm:text-[13px] text-[#374151] leading-relaxed">${escapeHtml(currentLang === 'en' ? rg.summary_en : rg.summary_id)}</p>
+          <div class="flex flex-wrap gap-1.5">
+            ${rg.topics.map((t) => `<span class="px-2.5 py-1 rounded bg-blue-50 text-[#0077B6] text-xs font-medium">${escapeHtml(t)}</span>`).join('')}
+          </div>
+        `;
+      }
       openPublicModal('program-modal');
     }
 
-    // -------------------------------------------------------------------------
-    // BOOTSTRAP ON PAGE LOAD
-    // -------------------------------------------------------------------------
-    function parseInitialHashRoute() {
-      const h = String(window.location.hash || '').replace(/^#/, '').trim();
-      if (!h) return;
-      if (h.startsWith('tim/')) {
-        currentRoute = 'tim';
-        selectedMemberId = decodeURIComponent(h.slice(4));
-      } else {
-        currentRoute = h;
+    function toggleGlobalSearchBar() {
+      const bar = document.getElementById('global-search-bar');
+      if (!bar) return;
+      const willShow = bar.classList.contains('hidden');
+      bar.classList.toggle('hidden');
+      if (willShow) {
+        const inp = document.getElementById('global-search-input');
+        if (inp) {
+          inp.focus();
+          inp.select();
+        }
       }
     }
 
+    let lastGlobalSearchMatches = [];
+
+    function executeGlobalSearchMatch(matchIdx) {
+      const item = lastGlobalSearchMatches[matchIdx];
+      if (!item) return;
+      if (item.kind === 'article') openArticleModal(item.idx);
+      else if (item.kind === 'member') navigateTo('tim', item.id);
+      else navigateTo('riset');
+      toggleGlobalSearchBar();
+    }
+
+    function handleGlobalSearch(q) {
+      const box = document.getElementById('global-search-results');
+      if (!box) return;
+      const term = String(q || '').trim().toLowerCase();
+      if (!term) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+
+      const matches = [];
+      newsArticles.forEach((b, idx) => {
+        if (`${b.judul_id} ${b.judul_en} ${b.excerpt_id}`.toLowerCase().includes(term)) {
+          matches.push({ type: 'Berita', title: b.judul_id, kind: 'article', idx });
+        }
+      });
+      teamMembers.forEach((m) => {
+        if (`${m.nama} ${m.jabatan_id} ${m.keahlian}`.toLowerCase().includes(term)) {
+          matches.push({ type: `Tim (${m.kategori})`, title: m.nama, kind: 'member', id: m.id });
+        }
+      });
+      risetItems.forEach((r) => {
+        if (`${r.judul_id} ${r.deskripsi} ${r.koordinator}`.toLowerCase().includes(term)) {
+          matches.push({ type: r.kategori, title: r.judul_id, kind: 'riset' });
+        }
+      });
+
+      lastGlobalSearchMatches = matches.slice(0, 8);
+      box.classList.remove('hidden');
+      box.innerHTML = lastGlobalSearchMatches.length === 0
+        ? `<div class="text-xs text-gray-500 py-2">Tidak ditemukan hasil untuk "${escapeHtml(q)}".</div>`
+        : `<div class="bg-white rounded-lg border border-gray-200 divide-y divide-gray-100 max-h-60 overflow-y-auto">
+            ${lastGlobalSearchMatches.map((m, idx) => `
+              <button type="button" onclick="executeGlobalSearchMatch(${idx})" class="w-full text-left px-3.5 py-2 hover:bg-blue-50/60 flex items-center justify-between gap-2 text-xs">
+                <span class="font-semibold text-[#1F2937] truncate">${escapeHtml(m.title)}</span>
+                <span class="text-[10.5px] font-semibold text-[#0077B6] shrink-0">${escapeHtml(m.type)}</span>
+              </button>
+            `).join('')}
+          </div>`;
+    }
+
+    function toggleMobileDrawer() {
+      const d = document.getElementById('mobile-nav-drawer');
+      if (d) d.classList.toggle('hidden');
+    }
+
+    // -------------------------------------------------------------------------
+    // BOOTSTRAP
+    // -------------------------------------------------------------------------
     window.addEventListener('DOMContentLoaded', () => {
-      hydrateFromLocalCaches();
-      applyStaticProfileElements();
+      hydrateFromLocalStorage();
+      applyProfileBindings();
       parseInitialHashRoute();
       renderCurrentRoute();
       syncGoogleSheetsData(false);
@@ -2175,6 +2191,14 @@
     window.addEventListener('hashchange', () => {
       parseInitialHashRoute();
       renderCurrentRoute();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closePublicModal('article-modal');
+        closePublicModal('event-modal');
+        closePublicModal('program-modal');
+      }
     });
   </script>
 </body>
