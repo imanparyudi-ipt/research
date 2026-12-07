@@ -55,10 +55,10 @@
   <!-- =====================================================================
        1. LOGIN GATE (PIN AUTHENTICATION)
        ===================================================================== -->
-  <div id="admin-login-gate" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/75 backdrop-blur-xs">
+  <div id="admin-login-gate" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/75 backdrop-blur-sm">
     <div class="bg-white rounded-2xl max-w-md w-full p-7 shadow-2xl border border-gray-200 space-y-5">
       <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl bg-[#0077B6] flex items-center justify-center text-white font-extrabold text-sm tracking-wider shadow-xs">
+        <div class="w-11 h-11 rounded-xl bg-[#0077B6] flex items-center justify-center text-white font-extrabold text-sm tracking-wider shadow-sm">
           IPT
         </div>
         <div>
@@ -91,7 +91,7 @@
           <a href="index.html" class="text-xs font-semibold text-gray-500 hover:text-[#0077B6]">
             ← Kembali ke Website
           </a>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0077B6] hover:bg-[#0082C8] text-white text-xs font-semibold shadow-xs transition-colors">
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0077B6] hover:bg-[#0082C8] text-white text-xs font-semibold shadow-sm transition-colors">
             Masuk ke Dashboard
           </button>
         </div>
@@ -105,7 +105,7 @@
   <header class="sticky top-0 z-30 bg-white border-b border-gray-200">
     <div class="max-w-[1280px] mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-[#0077B6] flex items-center justify-center text-white font-extrabold text-xs tracking-wider shadow-xs">
+        <div class="w-10 h-10 rounded-xl bg-[#0077B6] flex items-center justify-center text-white font-extrabold text-xs tracking-wider shadow-sm">
           IPT
         </div>
         <div>
@@ -131,7 +131,7 @@
         <button
           type="button"
           onclick="openPublicPreviewModal()"
-          class="px-3.5 py-1.5 rounded-lg bg-[#0077B6] hover:bg-[#0082C8] text-white text-xs font-semibold shadow-xs transition-colors"
+          class="px-3.5 py-1.5 rounded-lg bg-[#0077B6] hover:bg-[#0082C8] text-white text-xs font-semibold shadow-sm transition-colors"
         >
           👁 Pratinjau Halaman Publik
         </button>
@@ -255,7 +255,7 @@
        6. CRUD MODALS & LIVE PUBLIC PREVIEW MODAL
        ===================================================================== -->
   <!-- Modal: Berita -->
-  <div id="modal-berita" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+  <div id="modal-berita" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
     <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-gray-200">
       <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
         <h3 id="modal-berita-title" class="text-base font-bold text-[#1F2937]">Tambah / Edit Berita</h3>
@@ -344,7 +344,7 @@
   </div>
 
   <!-- Modal: Acara -->
-  <div id="modal-acara" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+  <div id="modal-acara" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
     <div class="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-gray-200">
       <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
         <h3 id="modal-acara-title" class="text-base font-bold text-[#1F2937]">Tambah / Edit Acara</h3>
@@ -397,7 +397,7 @@
   </div>
 
   <!-- Modal: Tim & Peneliti (4 Bagian: Management, Researcher, Staff, Alumni) -->
-  <div id="modal-tim" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+  <div id="modal-tim" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
     <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-gray-200">
       <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
         <h3 id="modal-tim-title" class="text-base font-bold text-[#1F2937]">Tambah / Edit Anggota Tim</h3>
@@ -474,6 +474,95 @@
 
         <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="font-semibold text-gray-700">Foto Profil Anggota Tim (Opsional)</label>
+            <label class="px-3 py-1.5 rounded-lg bg-[#0077B6] hover:bg-[#0082C8] text-white font-semibold cursor-pointer">
+              Upload Foto
+              <input type="file" accept="image/*" onchange="handleTimPhotoUpload(event)" class="hidden" />
+            </label>
+          </div>
+          <div class="flex items-center gap-3">
+            <input
+              type="text"
+              id="tim-foto"
+              oninput="previewTimPhoto(this.value)"
+              placeholder="URL Foto / Google Drive atau upload foto di atas..."
+              class="flex-1 px-3 py-2 rounded-lg border border-gray-300 bg-white"
+            />
+            <img id="tim-foto-preview" src="" alt="Preview" class="w-16 h-20 rounded-lg border border-gray-200 object-cover object-top bg-white shrink-0" />
+          </div>
+          <div id="tim-upload-status" class="text-[11px] text-gray-500">Mendukung upload langsung dari perangkat atau link Google Drive.</div>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-tim')" class="px-4 py-2 rounded-lg border border-gray-300 bg-white font-semibold text-gray-700">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-[#0077B6] hover:bg-[#0082C8] text-white font-semibold">Simpan Anggota Tim</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Riset, Layanan & Pelatihan -->
+  <div id="modal-riset" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-gray-200">
+      <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+        <h3 id="modal-riset-title" class="text-base font-bold text-[#1F2937]">Tambah / Edit Item Riset &amp; Layanan</h3>
+        <button type="button" onclick="closeModal('modal-riset')" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100">✕</button>
+      </div>
+      <form onsubmit="saveRisetForm(event)" class="p-6 overflow-y-auto space-y-4 text-xs">
+        <input type="hidden" id="riset-mode" value="create" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-semibold text-gray-700 mb-1">ID Item</label>
+            <input type="text" id="riset-id" readonly class="w-full px-3 py-2 rounded-lg border border-gray-200 bg-gray-50 font-mono" />
+          </div>
+          <div>
+            <label class="block font-semibold text-gray-700 mb-1">Kategori Menu</label>
+            <select id="riset-kategori" class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white">
+              <option value="Riset - Proyek Riset">Riset - Proyek Riset</option>
+              <option value="Riset">Riset (Umum)</option>
+              <option value="Publikasi Ilmiah">Publikasi Ilmiah</option>
+              <option value="Penelitian Terapan">Penelitian Terapan</option>
+              <option value="Layanan Profesional">Layanan Profesional</option>
+              <option value="Pelatihan Keamanan">Pelatihan Keamanan</option>
+              <option value="Bekerja di IPT">Bekerja di IPT</option>
+              <option value="Konferensi Ilmiah">Konferensi Ilmiah</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-gray-700 mb-1">Tahun</label>
+            <input type="text" id="riset-tahun" value="2026" class="w-full px-3 py-2 rounded-lg border border-gray-300" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-gray-700 mb-1">Judul Program / Publikasi (ID) *</label>
+            <input type="text" id="riset-judul-id" class="w-full px-3 py-2 rounded-lg border border-gray-300" required />
+          </div>
+          <div>
+            <label class="block font-semibold text-gray-700 mb-1">Judul Program / Publikasi (EN)</label>
+            <input type="text" id="riset-judul-en" class="w-full px-3 py-2 rounded-lg border border-gray-300" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-gray-700 mb-1">Koordinator / Penulis</label>
+            <input type="text" id="riset-koordinator" placeholder="Dr. Iman Paryudi" class="w-full px-3 py-2 rounded-lg border border-gray-300" />
+          </div>
+          <div>
+            <label class="block font-semibold text-gray-700 mb-1">Tautan / Label Publikasi</label>
+            <input type="text" id="riset-tautan" placeholder="https://... atau IEEE / ICIIRDS 2026" class="w-full px-3 py-2 rounded-lg border border-gray-300" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">Deskripsi Lengkap *</label>
+          <textarea id="riset-deskripsi" rows="4" class="w-full px-3 py-2 rounded-lg border border-gray-300" required></textarea>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <label class="font-semibold text-gray-700">Foto Dokumentasi Item (Opsional)</label>
             <label class="px-3 py-1.5 rounded-lg bg-[#0077B6] hover:bg-[#0082C8] text-white font-semibold cursor-pointer">
               Upload Foto
@@ -502,7 +591,7 @@
   </div>
 
   <!-- Modal: Live Public Preview -->
-  <div id="modal-public-preview" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/75 backdrop-blur-xs">
+  <div id="modal-public-preview" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/75 backdrop-blur-sm">
     <div class="bg-white rounded-2xl max-w-5xl w-full h-[90vh] flex flex-col shadow-2xl border border-gray-200 overflow-hidden">
       <div class="px-5 py-3.5 border-b border-gray-200 bg-gray-50 flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -937,7 +1026,6 @@
       try {
         localStorage.setItem(CMS_DATA_KEY, JSON.stringify(cmsData));
       } catch (e) {
-        // Fallback if inline base64 images exceed localStorage quota
         try {
           const slim = Object.assign({}, cmsData, {
             berita: cmsData.berita.map((b) => Object.assign({}, b, {
@@ -1305,7 +1393,6 @@
         };
       }
 
-      // Image upload: compress first so we always have a guaranteed Sheets-safe Data URL
       const safeDataUrl = await compressImageFileToDataUrl(file, maxWidth, 0.74);
 
       if (SheetsAPI.hasEndpoint()) {
@@ -1781,7 +1868,7 @@
           </div>
 
           <div class="flex justify-end">
-            <button type="button" onclick="saveTeamPageSettings()" class="px-5 py-2.5 rounded-xl bg-[#0077B6] hover:bg-[#0082C8] text-white text-xs font-semibold shadow-xs">
+            <button type="button" onclick="saveTeamPageSettings()" class="px-5 py-2.5 rounded-xl bg-[#0077B6] hover:bg-[#0082C8] text-white text-xs font-semibold shadow-sm">
               Simpan Pengaturan Halaman Tim
             </button>
           </div>
@@ -1809,7 +1896,7 @@
       const isVid = String(file.type || '').startsWith('video/') || /\.(mp4|webm|ogg|mov)$/i.test(file.name || '');
       if (statusEl) {
         statusEl.className = 'text-[11px] text-[#0077B6] font-semibold';
-        statusEl.textContent = isVid ? 'Mengunggah video ke Google Drive...' : 'Memproses foto grup tim...';
+        statusEl.textContent = isVid ? 'Mengoptimasi video loop...' : 'Memproses foto grup tim...';
       }
       try {
         const res = await processMediaFileUpload(file, { allowVideo: true, maxWidth: 960 });
@@ -1859,7 +1946,8 @@
 
     function openTimModal(mode, id = '') {
       document.getElementById('tim-mode').value = mode;
-      document.getElementById('tim-upload-status').textContent = 'Mendukung upload langsung dari perangkat atau link Google Drive.';
+      const st = document.getElementById('tim-upload-status');
+      if (st) st.textContent = 'Mendukung upload langsung dari perangkat atau link Google Drive.';
       if (mode === 'edit') {
         const item = cmsData.tim.find((x) => x.id === id);
         if (!item) return;
@@ -1907,14 +1995,16 @@
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const st = document.getElementById('tim-upload-status');
-      st.textContent = 'Memproses foto...';
+      if (st) st.textContent = 'Memproses foto...';
       try {
         const res = await processMediaFileUpload(file, { allowVideo: false, maxWidth: 480 });
         document.getElementById('tim-foto').value = res.url;
         previewTimPhoto(res.url);
-        st.textContent = res.note;
+        if (st) st.textContent = res.note;
+        showToast(res.note, 'success');
       } catch (err) {
-        st.textContent = `Gagal memproses foto: ${err.message}`;
+        if (st) st.textContent = `Gagal memproses foto: ${err.message}`;
+        showToast(`Gagal memproses foto: ${err.message}`, 'warn');
       }
       e.target.value = '';
     }
@@ -2142,7 +2232,17 @@
         if (!item) return;
         document.getElementById('modal-riset-title').textContent = `Edit Item (${item.id})`;
         document.getElementById('riset-id').value = item.id;
-        document.getElementById('riset-kategori').value = item.kategori || 'Riset';
+        const katSelect = document.getElementById('riset-kategori');
+        if (katSelect) {
+          const exists = Array.from(katSelect.options).some((opt) => opt.value === item.kategori);
+          if (!exists && item.kategori) {
+            const opt = document.createElement('option');
+            opt.value = item.kategori;
+            opt.textContent = item.kategori;
+            katSelect.appendChild(opt);
+          }
+          katSelect.value = item.kategori || 'Riset';
+        }
         document.getElementById('riset-tahun').value = item.tahun || '2026';
         document.getElementById('riset-judul-id').value = item.judul_id || '';
         document.getElementById('riset-judul-en').value = item.judul_en || '';
@@ -2154,7 +2254,7 @@
       } else {
         document.getElementById('modal-riset-title').textContent = 'Tambah Item Baru';
         document.getElementById('riset-id').value = nextEntityId('RST', cmsData.riset);
-        document.getElementById('riset-kategori').value = 'Riset';
+        document.getElementById('riset-kategori').value = 'Riset - Proyek Riset';
         document.getElementById('riset-tahun').value = '2026';
         document.getElementById('riset-judul-id').value = '';
         document.getElementById('riset-judul-en').value = '';
@@ -2296,7 +2396,7 @@
             </div>
 
             <div class="flex justify-end pt-2">
-              <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0077B6] hover:bg-[#0082C8] text-white font-semibold shadow-xs">
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0077B6] hover:bg-[#0082C8] text-white font-semibold shadow-sm">
                 Simpan Profil Website
               </button>
             </div>
@@ -2656,7 +2756,7 @@
         <div class="bg-white rounded-2xl border border-gray-200 p-6 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="text-sm font-bold text-[#1F2937]">Kode Backend Google Apps Script (Code.gs v3.8)</h3>
+              <h3 class="text-sm font-bold text-[#1F2937]">Kode Backend Google Apps Script (Code.gs v3.9)</h3>
               <p class="text-[11px] text-gray-500">Salin ke <strong>Extensions → Apps Script</strong> pada Spreadsheet Anda, lalu pilih <strong>Deploy → Web app (Execute as: Me, Who has access: Anyone)</strong>.</p>
             </div>
             <button type="button" onclick="copyAppsScriptCode()" class="px-3.5 py-1.5 rounded-lg bg-[#0077B6] hover:bg-[#0082C8] text-white text-xs font-semibold">
@@ -2712,7 +2812,7 @@
       box.select();
       box.setSelectionRange(0, box.value.length);
       document.execCommand('copy');
-      showToast('Kode Code.gs v3.8 berhasil disalin ke clipboard!', 'success');
+      showToast('Kode Code.gs v3.9 berhasil disalin ke clipboard!', 'success');
     }
 
     // -------------------------------------------------------------------------
