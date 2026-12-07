@@ -155,7 +155,7 @@
     <div class="max-w-[1160px] mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
       <!-- Brand Lockup -->
       <a href="#home" onclick="navigateTo('home'); return false;" class="flex items-center gap-3 group shrink-0">
-        <div class="w-[44px] h-[44px] rounded-xl bg-[#0077B6] group-hover:bg-[#0082C8] transition-colors flex items-center justify-center shadow-xs shrink-0">
+        <div class="w-[44px] h-[44px] rounded-xl bg-[#0077B6] group-hover:bg-[#0082C8] transition-colors flex items-center justify-center shadow-sm shrink-0">
           <svg class="w-7 h-7" viewBox="0 0 36 36" fill="none" aria-hidden="true">
             <circle cx="9" cy="9" r="1.8" fill="#BAE6FD"/>
             <circle cx="27" cy="9" r="1.8" fill="#BAE6FD"/>
@@ -419,9 +419,9 @@
        ===================================================================== -->
   <script>
     const DEFAULT_SHEETS_API_URL = "https://script.google.com/macros/s/AKfycbw6i9CuqAMD82O-EPMonVYZ8-C_acvHu13yV7vdhfqbB-phzqcyp8zq3RpA0wSAuhkqyg/exec"; // <-- TEMPEL URL /exec GOOGLE APPS SCRIPT ANDA DI SINI
-    const APP_BUILD_VERSION = "2026.12.06.v12";
+    const APP_BUILD_VERSION = "2026.12.07.v16";
     const PUBLIC_BUILD_KEY = "ipt_research_public_build_v";
-    const PUBLIC_CACHE_KEY = "ipt_research_public_sheets_cache_v7";
+    const PUBLIC_CACHE_KEY = "ipt_research_public_sheets_cache_v10";
     const CMS_DATA_KEY = "ipt_research_cms_data_v1";
     const CMS_CONFIG_KEY = "ipt_research_cms_config_v1";
     const LEGACY_API_KEY = "ipt_sheets_api_url";
@@ -433,52 +433,49 @@
     let projectGalleryPhotos = [];
 
     // -------------------------------------------------------------------------
-    // SVG FALLBACK DATA URIS
+    // BUILT-IN SVG PLACEHOLDERS (ZERO BROKEN IMAGES)
     // -------------------------------------------------------------------------
-    const FALLBACK_THUMB_CLOCK = "data:image/svg+xml;utf8," + encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" width="330" height="210" viewBox="0 0 330 210">' +
-      '<defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1E3A8A"/><stop offset="100%" stop-color="#0284C7"/></linearGradient></defs>' +
-      '<rect width="330" height="210" fill="url(#g1)"/>' +
-      '<circle cx="165" cy="105" r="56" fill="none" stroke="#BAE6FD" stroke-width="3"/>' +
-      '<line x1="165" y1="105" x2="165" y2="68" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>' +
-      '<line x1="165" y1="105" x2="195" y2="118" stroke="#7DD3FC" stroke-width="2.5" stroke-linecap="round"/></svg>'
+    const FALLBACK_THUMB_CLOCK = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200">' +
+      '<defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0F172A"/><stop offset="100%" stop-color="#0077B6"/></linearGradient></defs>' +
+      '<rect width="320" height="200" fill="url(#g1)"/>' +
+      '<circle cx="160" cy="100" r="46" fill="none" stroke="#38BDF8" stroke-width="3"/>' +
+      '<line x1="160" y1="100" x2="160" y2="70" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>' +
+      '<line x1="160" y1="100" x2="184" y2="112" stroke="#7DD3FC" stroke-width="2.5" stroke-linecap="round"/>' +
+      '</svg>'
     );
 
-    const FALLBACK_THUMB_AI = "data:image/svg+xml;utf8," + encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" width="330" height="210" viewBox="0 0 330 210">' +
-      '<defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#005F94"/><stop offset="100%" stop-color="#0082C8"/></linearGradient></defs>' +
-      '<rect width="330" height="210" fill="url(#g2)"/>' +
-      '<line x1="60" y1="45" x2="270" y2="165" stroke="#7DD3FC" stroke-opacity="0.45" stroke-width="1.5"/>' +
-      '<line x1="270" y1="45" x2="60" y2="165" stroke="#7DD3FC" stroke-opacity="0.45" stroke-width="1.5"/>' +
-      '<circle cx="165" cy="105" r="22" fill="#0F172A" stroke="#BAE6FD" stroke-width="2"/>' +
-      '<text x="165" y="109" fill="#FFFFFF" font-family="sans-serif" font-size="11" font-weight="bold" text-anchor="middle">AI</text></svg>'
+    const FALLBACK_THUMB_AI = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200">' +
+      '<defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#005F94"/><stop offset="100%" stop-color="#0284C7"/></linearGradient></defs>' +
+      '<rect width="320" height="200" fill="url(#g2)"/>' +
+      '<circle cx="110" cy="75" r="7" fill="#BAE6FD"/><circle cx="210" cy="75" r="7" fill="#BAE6FD"/>' +
+      '<circle cx="160" cy="130" r="9" fill="#FFFFFF"/>' +
+      '<line x1="110" y1="75" x2="210" y2="75" stroke="#7DD3FC" stroke-width="2"/>' +
+      '<line x1="110" y1="75" x2="160" y2="130" stroke="#7DD3FC" stroke-width="2"/>' +
+      '<line x1="210" y1="75" x2="160" y2="130" stroke="#7DD3FC" stroke-width="2"/>' +
+      '</svg>'
     );
 
-    const FALLBACK_AVATAR = "data:image/svg+xml;utf8," + encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="290" viewBox="0 0 240 290">' +
-      '<rect width="240" height="290" fill="#E2E8F0"/>' +
-      '<circle cx="120" cy="104" r="44" fill="#94A3B8"/>' +
-      '<path d="M46 266c0-42 33-74 74-74s74 32 74 74" fill="#94A3B8"/></svg>'
-    );
-
-    const FALLBACK_GROUP_BANNER = "data:image/svg+xml;utf8," + encodeURIComponent(
+    const FALLBACK_GROUP_BANNER = 'data:image/svg+xml;utf8,' + encodeURIComponent(
       '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="360" viewBox="0 0 900 360">' +
-      '<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0B3B60"/><stop offset="55%" stop-color="#0077B6"/><stop offset="100%" stop-color="#0096C7"/></linearGradient></defs>' +
-      '<rect width="900" height="360" fill="url(#bg)"/>' +
-      '<g fill="#E0F2FE" opacity="0.88">' +
-      '<circle cx="250" cy="135" r="22"/><rect x="220" y="165" width="60" height="82" rx="18"/>' +
-      '<circle cx="350" cy="125" r="24"/><rect x="318" y="157" width="64" height="90" rx="18"/>' +
-      '<circle cx="450" cy="115" r="26"/><rect x="416" y="149" width="68" height="98" rx="18"/>' +
-      '<circle cx="550" cy="125" r="24"/><rect x="518" y="157" width="64" height="90" rx="18"/>' +
-      '<circle cx="650" cy="135" r="22"/><rect x="620" y="165" width="60" height="82" rx="18"/>' +
-      '</g>' +
-      '<rect y="262" width="900" height="98" fill="#082F49" opacity="0.72"/>' +
-      '<text x="450" y="304" fill="#FFFFFF" font-family="sans-serif" font-size="20" font-weight="bold" text-anchor="middle">Iman Paryudi Team (IPT Research)</text>' +
-      '<text x="450" y="328" fill="#BAE6FD" font-family="sans-serif" font-size="12" text-anchor="middle">Applied Artificial Intelligence &amp; Data Science Research Group • Jakarta, Indonesia</text></svg>'
+      '<defs><linearGradient id="gb" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0077B6"/><stop offset="100%" stop-color="#0F172A"/></linearGradient></defs>' +
+      '<rect width="900" height="360" fill="url(#gb)"/>' +
+      '<text x="450" y="172" fill="#FFFFFF" font-family="sans-serif" font-size="22" font-weight="bold" text-anchor="middle">IMAN PARYUDI TEAM (IPT RESEARCH)</text>' +
+      '<text x="450" y="202" fill="#BAE6FD" font-family="sans-serif" font-size="13" text-anchor="middle">Applied Artificial Intelligence &amp; Data Science Research Center</text>' +
+      '</svg>'
+    );
+
+    const FALLBACK_AVATAR = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="300" viewBox="0 0 240 300">' +
+      '<rect width="240" height="300" fill="#E2E8F0"/>' +
+      '<circle cx="120" cy="108" r="42" fill="#94A3B8"/>' +
+      '<path d="M48 262 C48 206, 192 206, 192 262 Z" fill="#94A3B8"/>' +
+      '</svg>'
     );
 
     // -------------------------------------------------------------------------
-    // BILINGUAL UI DICTIONARY
+    // BILINGUAL DICTIONARY (ID / EN)
     // -------------------------------------------------------------------------
     const I18N = {
       id: {
@@ -504,11 +501,12 @@
         sub_mitra: 'Mitra & Jejaring',
         sub_kontak: 'Kontak',
         news_heading: 'Berita Terkini:',
+        read_more: 'Selengkapnya »',
         events_heading: 'Acara mendatang @ IPT',
         glance_heading: 'IPT Research sekilas',
-        read_more: 'Read More',
         footer_contact: 'Kontak',
         footer_rights: 'Seluruh hak cipta dilindungi.',
+        home_riset_heading: 'Riset, Penelitian Terapan & Layanan:',
         team_sections: ['Management', 'Researcher', 'Staff', 'Alumni'],
       },
       en: {
@@ -516,35 +514,36 @@
         nav_riset: 'Research',
         nav_terapan: 'Applied Research',
         nav_layanan: 'Professional Services',
-        nav_pelatihan: 'Security Trainings',
+        nav_pelatihan: 'Training',
         nav_acara: 'Events',
         nav_karir: 'Working at IPT',
         nav_tentang: 'About',
-        sub_publikasi: 'Publications',
+        sub_publikasi: 'Scientific Publications',
         sub_pusat: 'AI & Data Science Research Center',
         sub_proyek: 'Research Projects',
         sub_kelompok: 'Research Groups',
-        sub_advisori: 'AI Research Advisories',
+        sub_advisori: 'AI Studies & Advisory',
         sub_pengajaran: 'Teaching | Courses',
-        sub_bimbingan: 'Bachelor | Master | PhD - Thesis Supervision',
-        sub_konferensi: 'Conferences',
-        sub_terapan_all: 'Applied Research & PoC Programs',
+        sub_bimbingan: 'Thesis Supervision',
+        sub_konferensi: 'Scientific Conferences',
+        sub_terapan_all: 'Applied Research Programs & PoC',
         sub_tim: 'Team',
         sub_profil: 'Research Center Profile',
-        sub_mitra: 'Partners & Networks',
+        sub_mitra: 'Partners & Network',
         sub_kontak: 'Contact',
         news_heading: 'Recent News:',
+        read_more: 'More »',
         events_heading: 'Upcoming events @ IPT',
         glance_heading: 'IPT Research at a glance',
-        read_more: 'Read More',
         footer_contact: 'Contact',
         footer_rights: 'All rights reserved.',
+        home_riset_heading: 'Research, Applied Research & Services:',
         team_sections: ['Management', 'Researcher', 'Staff', 'Alumni'],
       },
     };
 
     // -------------------------------------------------------------------------
-    // DEFAULT DATA MODELS (HYDRATED FROM GOOGLE SHEETS / CMS)
+    // DEFAULT INSTITUTIONAL DATA (OVERWRITTEN AUTOMATICALLY BY CMS / SHEETS)
     // -------------------------------------------------------------------------
     let siteProfile = {
       hero_title_id: 'IPT Research adalah pusat penelitian untuk aplikasi AI dan Data Science',
@@ -563,14 +562,13 @@
       github: 'https://github.com',
       team_group_photo: '',
       team_intro_1_id: 'Kami adalah tim peneliti yang berdedikasi tinggi dan berpengalaman di bidang Kecerdasan Buatan (AI), Data Science, dan Keamanan Informasi. Sebagian besar anggota tim kami bergelar doktor maupun kandidat doktor serta aktif mempublikasikan karya ilmiah pada jurnal dan konferensi internasional bereputasi.',
-      team_intro_1_en: 'We are a team of highly educated and experienced researchers, the majority of us having or working towards a doctorate degree in theoretical and applied aspects of Artificial Intelligence and Data Science.',
+      team_intro_1_en: 'We are a team of highly educated and experienced researchers in Artificial Intelligence, Data Science, and Information Security.',
       team_intro_2_id: 'Sebagai bagian dari kontribusi akademik, para peneliti kami secara rutin mengajar mata kuliah pemodelan data, pembelajaran mesin, dan keamanan sistem informasi di perguruan tinggi mitra, sekaligus membimbing mahasiswa dan peneliti muda dalam riset terapan.',
-      team_intro_2_en: 'As part of our academic career, many of us regularly teach classes on data modeling, machine learning, and information security at partner universities while mentoring young researchers.',
+      team_intro_2_en: 'As part of our academic career, many of us regularly teach classes on data modeling, machine learning, and information security at partner universities.',
       team_intro_3_id: 'Selain kegiatan penelitian akademik, tim konsultan dan analis profesional kami memiliki keahlian serta sertifikasi industri dalam tata kelola data, audit sistem cerdas, dan keamanan siber untuk mendukung transformasi digital institusi di Indonesia.',
       team_intro_3_en: 'Apart from our academic education, our senior analysts and consultants hold industry certifications in data governance, intelligent system auditing, and cybersecurity.',
       project_gallery_intro_id: 'Dokumentasi kegiatan penelitian lapangan, kolaborasi industri, seminar ilmiah, dan implementasi sistem kecerdasan buatan yang dilaksanakan oleh tim peneliti IPT Research.',
       project_gallery_intro_en: 'Documentation of field research activities, industry collaborations, scientific seminars, and AI system deployments conducted by IPT Research.',
-      project_gallery_photos: [],
     };
 
     let newsArticles = [
@@ -581,8 +579,8 @@
         judul_en: 'Why Does Time Seem to Slow Down When Danger Approaches?',
         excerpt_id: 'JAKARTA - Penelitian terbaru menunjukkan bahwa sekadar mendengar suara yang mendekat dapat memberi otak waktu lebih lama dari yang sebenarnya untuk mempersiapkan diri menghadapi ba...',
         excerpt_en: 'JAKARTA - Recent studies show that merely hearing an approaching sound gives the brain expanded temporal perception to prepare for danger...',
-        konten_id: 'JAKARTA - Penelitian terbaru dalam ilmu kognitif dan pemodelan komputasi persepsi menunjukkan bahwa sekadar mendengar suara yang mendekat secara cepat dapat memberi otak persepsi waktu yang lebih panjang dari durasi sebenarnya untuk mempersiapkan diri menghadapi bahaya.',
-        konten_en: 'JAKARTA - Recent studies in cognitive science and computational perception modeling reveal that merely hearing a rapidly approaching sound grants the brain an expanded perception of time to prepare for danger.',
+        konten_id: 'JAKARTA - Penelitian terbaru menunjukkan bahwa sekadar mendengar suara yang mendekat dapat memberi otak waktu lebih lama dari yang sebenarnya untuk mempersiapkan diri menghadapi bahaya.',
+        konten_en: 'JAKARTA - Recent studies show that merely hearing an approaching sound gives the brain expanded temporal perception to prepare for danger.',
         gambar: '',
         fallback: FALLBACK_THUMB_CLOCK,
       },
@@ -593,8 +591,8 @@
         judul_en: 'AI Becomes More Human-Like, Humans Become More AI-Like',
         excerpt_id: 'KOMPAS.com - Terlalu sering berinteraksi dengan kecerdasan buatan (AI) ternyata berpotensi mengubah cara manusia berkomunikasi dan menampilkan dirinya. Hal tersebut diungkapkan par...',
         excerpt_en: 'KOMPAS.com - Frequent interaction with artificial intelligence has the potential to reshape how humans communicate and present themselves...',
-        konten_id: 'KOMPAS.com - Terlalu sering berinteraksi dengan kecerdasan buatan (AI) ternyata berpotensi mengubah cara manusia berkomunikasi, menyusun argumen, dan menampilkan dirinya di ruang digital.',
-        konten_en: 'KOMPAS.com - Frequent interaction with artificial intelligence can gradually reshape how humans communicate and structure arguments in digital spaces.',
+        konten_id: 'KOMPAS.com - Terlalu sering berinteraksi dengan kecerdasan buatan (AI) ternyata berpotensi mengubah cara manusia berkomunikasi dan menampilkan dirinya.',
+        konten_en: 'KOMPAS.com - Frequent interaction with artificial intelligence has the potential to reshape how humans communicate and present themselves.',
         gambar: '',
         fallback: FALLBACK_THUMB_AI,
       },
@@ -629,23 +627,8 @@
       },
       {
         id: 'TIM-002',
-        kategori: 'Management',
-        urutan: 2,
-        nama: 'Dr. Rina Kusumawardani',
-        jabatan_id: 'Kepala Divisi Riset Terapan',
-        jabatan_en: 'Head of Applied Research Division',
-        keahlian: 'Computer Vision, Industrial AI, Pattern Recognition',
-        bio_id: 'Memimpin portofolio hilirisasi riset dan kemitraan industri pada bidang Computer Vision serta inspeksi visual otomatis.',
-        bio_en: 'Leads applied research translation and industry partnerships in Computer Vision and automated visual inspection.',
-        email: 'rina@imanparyudi.com',
-        scholar: 'https://scholar.google.com',
-        linkedin: 'https://www.linkedin.com',
-        foto: '',
-      },
-      {
-        id: 'TIM-003',
         kategori: 'Researcher',
-        urutan: 1,
+        urutan: 2,
         nama: 'Dr. Aditya Pratama',
         jabatan_id: 'Senior Researcher — Deep Learning & NLP',
         jabatan_en: 'Senior Researcher — Deep Learning & NLP',
@@ -653,29 +636,14 @@
         bio_id: 'Peneliti utama pengembangan arsitektur Retrieval-Augmented Generation (RAG) terverifikasi untuk dokumen teknis berbahasa Indonesia.',
         bio_en: 'Principal researcher developing verified Retrieval-Augmented Generation (RAG) architectures for Indonesian technical documents.',
         email: 'aditya@imanparyudi.com',
-        scholar: 'https://scholar.google.com',
-        linkedin: 'https://www.linkedin.com',
+        scholar: '',
+        linkedin: '',
         foto: '',
       },
       {
-        id: 'TIM-004',
-        kategori: 'Researcher',
-        urutan: 2,
-        nama: 'Siti Rahmawati, M.Sc.',
-        jabatan_id: 'Researcher — Data Science & Predictive Analytics',
-        jabatan_en: 'Researcher — Data Science & Predictive Analytics',
-        keahlian: 'Statistical Modeling, Time-Series Forecasting, Explainable AI',
-        bio_id: 'Berfokus pada pemodelan prediktif deret waktu dan Explainable AI untuk pendukung keputusan organisasi.',
-        bio_en: 'Focuses on time-series predictive modeling and Explainable AI for institutional decision support.',
-        email: 'siti@imanparyudi.com',
-        scholar: 'https://scholar.google.com',
-        linkedin: 'https://www.linkedin.com',
-        foto: '',
-      },
-      {
-        id: 'TIM-005',
+        id: 'TIM-003',
         kategori: 'Staff',
-        urutan: 1,
+        urutan: 3,
         nama: 'Hendra Wijaya, M.Kom.',
         jabatan_id: 'Koordinator Infrastruktur Riset & Sistem Data',
         jabatan_en: 'Research Infrastructure & Data Systems Coordinator',
@@ -684,13 +652,13 @@
         bio_en: 'Manages computing infrastructure, dataset repositories, and information security standards at IPT Research.',
         email: 'hendra@imanparyudi.com',
         scholar: '',
-        linkedin: 'https://www.linkedin.com',
+        linkedin: '',
         foto: '',
       },
       {
-        id: 'TIM-006',
+        id: 'TIM-004',
         kategori: 'Alumni',
-        urutan: 1,
+        urutan: 4,
         nama: 'Dimas Saputra, M.T.',
         jabatan_id: 'Alumni Peneliti — Data Engineering (2023–2025)',
         jabatan_en: 'Research Alumni — Data Engineering (2023–2025)',
@@ -699,7 +667,7 @@
         bio_en: 'Contributed to large-scale data processing pipelines during his research tenure at IPT Research.',
         email: '',
         scholar: '',
-        linkedin: 'https://www.linkedin.com',
+        linkedin: '',
         foto: '',
       },
     ];
@@ -712,7 +680,7 @@
         judul_en: 'Adaptive Deep Image Recognition for Low-Latency Industrial Quality Inspection',
         koordinator: 'Dr. Iman Paryudi, A. Pratama, S. Rahmawati',
         tahun: '2026',
-        deskripsi: 'Pengembangan arsitektur Vision Transformer dan CNN ringan untuk inspeksi kualitas visual secara real-time dengan latensi rendah pada lingkungan industri.',
+        deskripsi: 'Pengembangan arsitektur Vision Transformer dan CNN ringan untuk inspeksi kualitas visual secara real-time dengan latensi rendah.',
         tautan: 'IEEE / ICIIRDS 2026',
         gambar: '',
       },
@@ -753,46 +721,43 @@
 
     const RESEARCH_GROUPS = [
       {
-        id: 'RG-01',
-        name: 'Applied Artificial Intelligence & Machine Learning',
+        name: 'Applied Machine Learning & Data Mining',
         leadId: 'TIM-001',
         leadName: 'Dr. Iman Paryudi',
-        summary_id: 'Kelompok riset ini berfokus pada pengembangan algoritma pembelajaran mesin, sistem rekomendasi cerdas, dan model deep learning yang dapat dijelaskan (Explainable AI) untuk pemecahan masalah kompleks.',
-        summary_en: 'This research group focuses on developing machine learning algorithms, intelligent recommender systems, and explainable deep learning models for real-world decision making.',
-        topics: ['Recommender Systems', 'Explainable AI (XAI)', 'Representation Learning', 'Automated Decision Support'],
+        summary_id: 'Mengembangkan algoritma pembelajaran mesin, sistem rekomendasi cerdas, dan penambangan pola data berskala besar untuk pengambilan keputusan berbasis bukti.',
+        summary_en: 'Developing machine learning algorithms, intelligent recommender systems, and large-scale data mining methods for evidence-based decision making.',
+        topics: ['Data Mining', 'Recommender Systems', 'Predictive Analytics', 'Tabular ML'],
       },
       {
-        id: 'RG-02',
-        name: 'Data Science & Predictive Analytics',
-        leadId: 'TIM-004',
-        leadName: 'Siti Rahmawati, M.Sc.',
-        summary_id: 'Meneliti metode penambangan data (data mining), pemodelan statistik multivariat, peramalan deret waktu, serta rekayasa data berskala besar untuk sektor industri dan publik.',
-        summary_en: 'Investigates data mining methodologies, multivariate statistical modeling, time-series forecasting, and large-scale data engineering for industry and public sectors.',
-        topics: ['Data Mining', 'Time-Series Forecasting', 'Statistical Modeling', 'Big Data Analytics'],
-      },
-      {
-        id: 'RG-03',
-        name: 'Computer Vision & Intelligent Image Recognition',
+        name: 'Natural Language Processing & Verified RAG Systems',
         leadId: 'TIM-002',
-        leadName: 'Dr. Rina Kusumawardani',
-        summary_id: 'Mengembangkan arsitektur visi komputer berbasis Vision Transformer dan Convolutional Neural Networks untuk deteksi objek, inspeksi kualitas otomatis, dan analisis citra.',
-        summary_en: 'Develops computer vision architectures based on Vision Transformers and Convolutional Neural Networks for object detection, automated inspection, and image analysis.',
-        topics: ['Vision Transformers', 'Industrial Visual Inspection', 'Medical & Remote Sensing Imagery', 'Edge Vision'],
+        leadName: 'Dr. Aditya Pratama',
+        summary_id: 'Fokus pada pemrosesan bahasa alami Bahasa Indonesia, ekstraksi pengetahuan dokumen teknis, dan arsitektur Retrieval-Augmented Generation yang dapat diaudit.',
+        summary_en: 'Focusing on Indonesian Natural Language Processing, technical document knowledge extraction, and auditable Retrieval-Augmented Generation architectures.',
+        topics: ['Indonesian NLP', 'Verified RAG', 'Knowledge Graphs', 'LLM Evaluation'],
       },
       {
-        id: 'RG-04',
-        name: 'Information Security & AI System Resilience',
+        name: 'Trustworthy AI, Privacy & Information Security',
         leadId: 'TIM-003',
-        leadName: 'Dr. Aditya Pratama',
-        summary_id: 'Mengkaji ketahanan sistem kecerdasan buatan terhadap serangan adversarial, perlindungan privasi data latih, serta tata kelola keamanan informasi modern.',
-        summary_en: 'Examines the resilience of AI systems against adversarial attacks, training data privacy protection, and modern information security governance.',
-        topics: ['Adversarial Machine Learning', 'Privacy-Preserving AI', 'Verified RAG Systems', 'AI Governance & Auditing'],
+        leadName: 'Hendra Wijaya, M.Kom.',
+        summary_id: 'Meneliti ketahanan model kecerdasan buatan terhadap serangan adversarial, perlindungan privasi data, serta tata kelola sistem AI yang aman.',
+        summary_en: 'Researching AI model robustness against adversarial attacks, data privacy preservation, and secure AI system governance.',
+        topics: ['AI Security', 'Privacy-Preserving ML', 'Model Auditing', 'MLOps Governance'],
       },
     ];
 
     // -------------------------------------------------------------------------
-    // SMART IMAGE RESOLVER (GOOGLE DRIVE INCOGNITO-SAFE + FALLBACK CHAIN)
+    // SMART MEDIA & GOOGLE DRIVE HELPERS
     // -------------------------------------------------------------------------
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     function extractGoogleDriveFileId(url) {
       const s = String(url || '').trim();
       if (!s) return '';
@@ -803,6 +768,341 @@
       m = s.match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
       if (m && m[1]) return m[1];
       return '';
+    }
+
+    function assembleSiteProfileChunkedVideo() {
+      const p = siteProfile || {};
+      const count = parseInt(p.team_vid_chunks || '0', 10);
+      if (!count || count < 1) return '';
+      let b64 = '';
+      for (let i = 0; i < count; i++) {
+        const part = p[`team_vid_c${i}`];
+        if (!part) return '';
+        b64 += part;
+      }
+      try {
+        const mime = p.team_vid_mime || 'video/webm';
+        const binary = atob(b64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        const blob = new Blob([bytes], { type: mime });
+        return URL.createObjectURL(blob);
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function detectTeamMediaDescriptor(rawInput) {
+      const raw = String(rawInput || '').trim();
+      if (!raw) return { kind: 'image', src: '' };
+
+      const forcedVideo = /#media=(video|chunked-video)\b/i.test(raw);
+      const cleanNoHash = raw.replace(/#media=(video|chunked-video|image)\b/gi, '').trim();
+
+      if (/^ipt:\/\/team-loop-video/i.test(cleanNoHash) || /#media=chunked-video\b/i.test(raw)) {
+        const blobUrl = assembleSiteProfileChunkedVideo();
+        if (blobUrl) {
+          return { kind: 'video-direct', src: blobUrl };
+        }
+        const savedDriveId = String((siteProfile && siteProfile.team_vid_drive_id) || '').trim();
+        if (savedDriveId) {
+          return { kind: 'video-drive', driveId: savedDriveId };
+        }
+      }
+
+      if (/^data:video\//i.test(cleanNoHash) || /^blob:/i.test(cleanNoHash) || /\.(mp4|webm|ogg|ogv|mov|m4v)(\?.*)?$/i.test(cleanNoHash)) {
+        return { kind: 'video-direct', src: cleanNoHash };
+      }
+
+      const ytMatch = cleanNoHash.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,})/);
+      if (ytMatch && ytMatch[1]) {
+        const vidId = ytMatch[1];
+        return {
+          kind: 'video-embed',
+          src: `https://www.youtube.com/embed/${vidId}?autoplay=1&mute=1&loop=1&playlist=${vidId}&controls=0&modestbranding=1&rel=0&playsinline=1`,
+        };
+      }
+
+      if (/drive\.google\.com|docs\.google\.com/i.test(cleanNoHash) && (forcedVideo || /\/preview(\?.*)?$/i.test(cleanNoHash))) {
+        const driveId = extractGoogleDriveFileId(cleanNoHash);
+        if (driveId) {
+          return {
+            kind: 'video-drive',
+            driveId,
+          };
+        }
+      }
+
+      return { kind: 'image', src: cleanNoHash };
+    }
+
+    function initAutoplayVideos() {
+      document.querySelectorAll('video[data-autoplay-loop="true"]').forEach((vid) => {
+        vid.muted = true;
+        vid.defaultMuted = true;
+        vid.loop = true;
+        vid.playsInline = true;
+        const tryPlay = () => {
+          const p = vid.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(() => {});
+          }
+        };
+        vid.addEventListener('loadedmetadata', tryPlay, { once: true });
+        vid.addEventListener('canplay', tryPlay, { once: true });
+        vid.addEventListener('ended', () => {
+          vid.currentTime = 0;
+          tryPlay();
+        });
+        tryPlay();
+      });
+
+      document.querySelectorAll('[data-drive-video-loader="true"]').forEach((container) => {
+        hydrateDriveVideoStream(container);
+      });
+    }
+
+    async function hydrateDriveVideoStream(container) {
+      if (!container || container.getAttribute('data-loading') === '1') return;
+      container.setAttribute('data-loading', '1');
+      const driveId = container.getAttribute('data-drive-id') || '';
+      const apiUrl = resolveConfiguredSheetsEndpoint();
+
+      if (driveId && apiUrl) {
+        try {
+          const sep = apiUrl.includes('?') ? '&' : '?';
+          const streamUrl = `${apiUrl}${sep}action=getMediaBase64&fileId=${encodeURIComponent(driveId)}&_t=${Date.now()}`;
+          const res = await fetch(streamUrl, { cache: 'no-store' });
+          const json = await res.json();
+          if (json && json.status === 'ok' && json.base64) {
+            const binary = atob(json.base64);
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+            const blob = new Blob([bytes], { type: json.mimeType || 'video/mp4' });
+            const blobUrl = URL.createObjectURL(blob);
+            container.innerHTML = `
+              <video
+                src="${escapeHtml(blobUrl)}"
+                data-autoplay-loop="true"
+                autoplay
+                muted
+                loop
+                playsinline
+                preload="auto"
+                class="w-full h-[240px] sm:h-[360px] object-cover bg-black"
+              ></video>
+            `;
+            initAutoplayVideos();
+            return;
+          }
+        } catch (e) {}
+      }
+
+      const directSrc = `https://drive.usercontent.google.com/download?id=${encodeURIComponent(driveId)}&export=download&confirm=t`;
+      container.innerHTML = `
+        <video
+          src="${escapeHtml(directSrc)}"
+          data-autoplay-loop="true"
+          autoplay
+          muted
+          loop
+          playsinline
+          preload="auto"
+          referrerpolicy="no-referrer"
+          onerror="showDriveVideoSetupNotice(this.parentElement)"
+          class="w-full h-[240px] sm:h-[360px] object-cover bg-black"
+        ></video>
+      `;
+      initAutoplayVideos();
+    }
+
+    function showDriveVideoSetupNotice(container) {
+      if (!container) return;
+      container.innerHTML = `
+        <div class="w-full h-[240px] sm:h-[340px] bg-slate-900 text-white flex flex-col items-center justify-center p-6 text-center space-y-2">
+          <div class="text-sm font-bold">Video Tim Belum Dapat Diputar Otomatis</div>
+          <p class="text-xs text-slate-300 max-w-md leading-relaxed">
+            Google Drive memblokir pemutaran otomatis langsung. Silakan unggah ulang video melalui <strong>Admin CMS → 3. Tim &amp; Peneliti</strong> (mode optimasi otomatis) atau tempel URL file <code class="text-sky-300">.mp4</code> langsung.
+          </p>
+        </div>
+      `;
+    }
+
+    function renderTeamTopMediaHtml(rawInput) {
+      const media = detectTeamMediaDescriptor(rawInput);
+
+      if (media.kind === 'video-drive') {
+        return `
+          <div
+            data-drive-video-loader="true"
+            data-drive-id="${escapeHtml(media.driveId || '')}"
+            class="rounded overflow-hidden border border-gray-200 bg-slate-900"
+          >
+            <div class="w-full h-[240px] sm:h-[360px] flex items-center justify-center text-xs text-slate-300">
+              Memuat video tim IPT Research...
+            </div>
+          </div>
+        `;
+      }
+
+      if (media.kind === 'video-direct') {
+        return `
+          <div class="rounded overflow-hidden border border-gray-200 bg-black">
+            <video
+              src="${escapeHtml(media.src)}"
+              data-autoplay-loop="true"
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="auto"
+              class="w-full h-[240px] sm:h-[360px] object-cover bg-black"
+            >
+              Browser Anda tidak mendukung pemutaran video HTML5.
+            </video>
+          </div>
+        `;
+      }
+
+      if (media.kind === 'video-embed') {
+        return `
+          <div class="rounded overflow-hidden border border-gray-200 bg-black aspect-video">
+            <iframe
+              src="${escapeHtml(media.src)}"
+              title="Video Tim IPT Research"
+              allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+              allowfullscreen
+              referrerpolicy="no-referrer"
+              class="w-full h-full border-0"
+            ></iframe>
+          </div>
+        `;
+      }
+
+      const resolvedGroup = resolveSmartImageUrl(media.src, FALLBACK_GROUP_BANNER);
+      return `
+        <div class="rounded overflow-hidden border border-gray-200 bg-gray-100">
+          <img
+            src="${escapeHtml(resolvedGroup.src)}"
+            data-fallbacks="${encodeFallbacksAttr(resolvedGroup.fallbacks)}"
+            onerror="handleSmartImageError(this, FALLBACK_GROUP_BANNER)"
+            referrerpolicy="no-referrer"
+            alt="Iman Paryudi Team"
+            class="w-full h-[240px] sm:h-[340px] object-cover"
+          />
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // DATA NORMALIZERS FOR GOOGLE SHEETS & CMS (CASE-INSENSITIVE HEADERS)
+    // -------------------------------------------------------------------------
+    function getSheetField(row, keys, fallback = '') {
+      if (!row || typeof row !== 'object') return fallback;
+      const keyMap = {};
+      Object.keys(row).forEach((k) => {
+        keyMap[String(k).trim().toLowerCase().replace(/\s+/g, '_')] = row[k];
+      });
+      for (const k of keys) {
+        const norm = String(k).trim().toLowerCase().replace(/\s+/g, '_');
+        if (keyMap[norm] !== undefined && String(keyMap[norm]).trim() !== '') {
+          return String(keyMap[norm]).trim();
+        }
+      }
+      return fallback;
+    }
+
+    function normalizeTeamCategory(raw) {
+      const s = String(raw || '').toLowerCase();
+      if (s.includes('manage') || s.includes('direk') || s.includes('pimpin')) return 'Management';
+      if (s.includes('alumni')) return 'Alumni';
+      if (s.includes('staff') || s.includes('staf') || s.includes('admin') || s.includes('teknisi')) return 'Staff';
+      return 'Researcher';
+    }
+
+    function normalizeBeritaRows(rows) {
+      if (!Array.isArray(rows) || rows.length === 0) return null;
+      return rows
+        .filter((r) => getSheetField(r, ['status'], 'Published').toLowerCase() !== 'draft')
+        .map((r, idx) => {
+          const judulId = getSheetField(r, ['judul_id', 'judul', 'title'], 'Berita IPT Research');
+          const excerptId = getSheetField(r, ['excerpt_id', 'ringkasan', 'konten_id', 'isi'], '');
+          return {
+            id: getSheetField(r, ['id'], `BRT-${String(idx + 1).padStart(3, '0')}`),
+            tanggal: getSheetField(r, ['tanggal', 'date'], '2026'),
+            judul_id: judulId,
+            judul_en: getSheetField(r, ['judul_en', 'title_en'], judulId),
+            excerpt_id: excerptId,
+            excerpt_en: getSheetField(r, ['excerpt_en', 'summary_en'], excerptId),
+            konten_id: getSheetField(r, ['konten_id', 'isi', 'content'], excerptId),
+            konten_en: getSheetField(r, ['konten_en', 'content_en'], excerptId),
+            gambar: getSheetField(r, ['gambar', 'image', 'foto'], ''),
+            fallback: idx % 2 === 0 ? FALLBACK_THUMB_CLOCK : FALLBACK_THUMB_AI,
+          };
+        });
+    }
+
+    function normalizeAcaraRows(rows) {
+      if (!Array.isArray(rows) || rows.length === 0) return null;
+      return rows
+        .filter((r) => getSheetField(r, ['status'], 'Upcoming').toLowerCase() !== 'cancelled')
+        .map((r, idx) => {
+          const judulId = getSheetField(r, ['judul_id', 'judul', 'title'], 'Acara IPT Research');
+          return {
+            id: getSheetField(r, ['id'], `ACR-${String(idx + 1).padStart(3, '0')}`),
+            judul_id: judulId,
+            judul_en: getSheetField(r, ['judul_en', 'title_en'], judulId),
+            tanggal: getSheetField(r, ['tanggal', 'date'], '2026'),
+            lokasi: getSheetField(r, ['lokasi', 'location'], 'Jakarta – lantai 2, 12640 Indonesia'),
+            deskripsi: getSheetField(r, ['deskripsi', 'description'], ''),
+          };
+        });
+    }
+
+    function normalizeTimRows(rows) {
+      if (!Array.isArray(rows) || rows.length === 0) return null;
+      return rows
+        .filter((r) => getSheetField(r, ['status'], 'Active').toLowerCase() !== 'hidden')
+        .map((r, idx) => {
+          const jabId = getSheetField(r, ['jabatan_id', 'jabatan', 'role', 'posisi'], 'Peneliti');
+          const bioId = getSheetField(r, ['bio_id', 'bio', 'biografi'], '');
+          return {
+            id: getSheetField(r, ['id'], `TIM-${String(idx + 1).padStart(3, '0')}`),
+            kategori: normalizeTeamCategory(getSheetField(r, ['kategori', 'divisi', 'category', 'bagian'], 'Researcher')),
+            urutan: Number(getSheetField(r, ['urutan', 'order'], String(idx + 1))) || (idx + 1),
+            nama: getSheetField(r, ['nama', 'nama_lengkap', 'name', 'full_name'], 'Peneliti IPT'),
+            jabatan_id: jabId,
+            jabatan_en: getSheetField(r, ['jabatan_en', 'role_en'], jabId),
+            keahlian: getSheetField(r, ['keahlian', 'expertise', 'bidang'], ''),
+            bio_id: bioId,
+            bio_en: getSheetField(r, ['bio_en'], bioId),
+            email: getSheetField(r, ['email'], ''),
+            scholar: getSheetField(r, ['scholar', 'google_scholar'], ''),
+            linkedin: getSheetField(r, ['linkedin'], ''),
+            foto: getSheetField(r, ['foto', 'gambar', 'photo', 'image'], ''),
+          };
+        })
+        .sort((a, b) => a.urutan - b.urutan);
+    }
+
+    function normalizeRisetRows(rows) {
+      if (!Array.isArray(rows) || rows.length === 0) return null;
+      return rows
+        .filter((r) => getSheetField(r, ['status'], 'Active').toLowerCase() !== 'archived')
+        .map((r, idx) => {
+          const judulId = getSheetField(r, ['judul_id', 'judul', 'title'], 'Program IPT Research');
+          return {
+            id: getSheetField(r, ['id'], `RST-${String(idx + 1).padStart(3, '0')}`),
+            kategori: getSheetField(r, ['kategori', 'category'], 'Riset'),
+            judul_id: judulId,
+            judul_en: getSheetField(r, ['judul_en', 'title_en'], judulId),
+            koordinator: getSheetField(r, ['koordinator', 'penulis', 'peneliti'], 'Tim Peneliti IPT'),
+            tahun: getSheetField(r, ['tahun', 'year'], '2026'),
+            deskripsi: getSheetField(r, ['deskripsi', 'ringkasan', 'description'], ''),
+            tautan: getSheetField(r, ['tautan', 'link', 'url'], ''),
+            gambar: getSheetField(r, ['gambar', 'foto', 'image', 'url_gambar'], ''),
+          };
+        });
     }
 
     function resolveSmartImageUrl(rawInput, fallbackSvg) {
@@ -858,181 +1158,94 @@
       imgEl.src = fallbackSvg || FALLBACK_THUMB_AI;
     }
 
-    // -------------------------------------------------------------------------
-    // SMART MEDIA DETECTOR (PHOTO & VIDEO FOR TEAM BANNER)
-    // -------------------------------------------------------------------------
-    function detectTeamMediaDescriptor(rawInput) {
-      const raw = String(rawInput || '').trim();
-      if (!raw) return { kind: 'image', src: '' };
-
-      const forcedVideo = /#media=video\b/i.test(raw);
-      const cleanNoHash = raw.replace(/#media=(video|image)\b/gi, '').trim();
-
-      if (/^data:video\//i.test(cleanNoHash) || /\.(mp4|webm|ogg|ogv|mov|m4v)(\?.*)?$/i.test(cleanNoHash)) {
-        return { kind: 'video-direct', src: cleanNoHash };
+    function formatTautanHtml(rawTautan) {
+      const text = String(rawTautan || '').trim();
+      if (!text) return '';
+      const tokenRegex = /(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+|mailto:[^\s<>"']+|[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/gi;
+      if (!tokenRegex.test(text)) {
+        return `<div class="text-[11.5px] text-[#0077B6] font-medium mt-2">${escapeHtml(text)}</div>`;
       }
-
-      const ytMatch = cleanNoHash.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,})/);
-      if (ytMatch && ytMatch[1]) {
-        return {
-          kind: 'video-embed',
-          src: `https://www.youtube.com/embed/${ytMatch[1]}?rel=0`,
-        };
-      }
-
-      if (/drive\.google\.com|docs\.google\.com/i.test(cleanNoHash) && (forcedVideo || /\/preview(\?.*)?$/i.test(cleanNoHash))) {
-        const driveId = extractGoogleDriveFileId(cleanNoHash);
-        if (driveId) {
-          return {
-            kind: 'video-embed',
-            src: `https://drive.google.com/file/d/${driveId}/preview`,
-          };
+      const parts = text.split(/(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+|mailto:[^\s<>"']+|[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/gi);
+      const rendered = parts.map((part) => {
+        if (!part) return '';
+        if (/^https?:\/\//i.test(part)) {
+          return `<a href="${escapeHtml(part)}" target="_blank" rel="noopener noreferrer" class="text-[#0077B6] hover:text-[#005F94] underline font-semibold inline-flex items-center gap-1 break-all">${escapeHtml(part)} <span aria-hidden="true">↗</span></a>`;
         }
-      }
-
-      return { kind: 'image', src: cleanNoHash };
+        if (/^www\./i.test(part)) {
+          return `<a href="https://${escapeHtml(part)}" target="_blank" rel="noopener noreferrer" class="text-[#0077B6] hover:text-[#005F94] underline font-semibold inline-flex items-center gap-1 break-all">${escapeHtml(part)} <span aria-hidden="true">↗</span></a>`;
+        }
+        if (/^mailto:/i.test(part)) {
+          return `<a href="${escapeHtml(part)}" class="text-[#0077B6] hover:text-[#005F94] underline font-semibold inline-flex items-center gap-1 break-all">${escapeHtml(part)} ✉</a>`;
+        }
+        if (/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/i.test(part)) {
+          return `<a href="mailto:${escapeHtml(part)}" class="text-[#0077B6] hover:text-[#005F94] underline font-semibold inline-flex items-center gap-1 break-all">${escapeHtml(part)} ✉</a>`;
+        }
+        return escapeHtml(part);
+      }).join('');
+      return `<div class="text-[12px] mt-2">${rendered}</div>`;
     }
 
-    function renderTeamTopMediaHtml(rawInput) {
-      const media = detectTeamMediaDescriptor(rawInput);
+    function renderRisetCardHtml(item) {
+      const title = currentLang === 'en' ? (item.judul_en || item.judul_id) : item.judul_id;
+      const hasImage = Boolean(item.gambar && String(item.gambar).trim());
+      const itemImg = hasImage ? resolveSmartImageUrl(item.gambar, FALLBACK_THUMB_AI) : null;
+      const rawLink = String(item.tautan || '').trim();
+      const directHref = /^https?:\/\//i.test(rawLink)
+        ? rawLink
+        : /^www\./i.test(rawLink)
+        ? `https://${rawLink}`
+        : /^mailto:/i.test(rawLink)
+        ? rawLink
+        : '';
 
-      if (media.kind === 'video-direct') {
-        return `
-          <div class="rounded overflow-hidden border border-gray-200 bg-black">
-            <video
-              src="${escapeHtml(media.src)}"
-              controls
-              autoplay
-              muted
-              loop
-              playsinline
-              class="w-full h-[240px] sm:h-[360px] object-cover"
-            >
-              Browser Anda tidak mendukung pemutaran video HTML5.
-            </video>
-          </div>
-        `;
-      }
-
-      if (media.kind === 'video-embed') {
-        return `
-          <div class="rounded overflow-hidden border border-gray-200 bg-black aspect-video">
-            <iframe
-              src="${escapeHtml(media.src)}"
-              title="Video Tim IPT Research"
-              allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
-              allowfullscreen
-              referrerpolicy="no-referrer"
-              class="w-full h-full border-0"
-            ></iframe>
-          </div>
-        `;
-      }
-
-      const resolvedGroup = resolveSmartImageUrl(media.src, FALLBACK_GROUP_BANNER);
       return `
-        <div class="rounded overflow-hidden border border-gray-200 bg-gray-100">
-          <img
-            src="${escapeHtml(resolvedGroup.src)}"
-            data-fallbacks="${encodeFallbacksAttr(resolvedGroup.fallbacks)}"
-            onerror="handleSmartImageError(this, FALLBACK_GROUP_BANNER)"
-            referrerpolicy="no-referrer"
-            alt="Iman Paryudi Team"
-            class="w-full h-[240px] sm:h-[340px] object-cover"
-          />
-        </div>
+        <article class="py-5 first:pt-0 flex flex-col sm:flex-row items-start justify-between gap-5">
+          <div class="flex-1 min-w-0">
+            <div class="text-[10.5px] font-bold uppercase tracking-wider text-[#0077B6]">${escapeHtml(item.kategori)} • ${escapeHtml(item.tahun)}</div>
+            <h3 class="text-[15px] font-bold text-[#1F2937] mt-1 leading-snug">
+              ${directHref
+                ? `<a href="${escapeHtml(directHref)}" ${directHref.startsWith('http') ? 'target="_blank" rel="noopener noreferrer"' : ''} class="text-left hover:text-[#0077B6] transition-colors">${escapeHtml(title)}</a>`
+                : `<button type="button" onclick="openRisetDetailModal('${escapeHtml(item.id)}')" class="text-left hover:text-[#0077B6] transition-colors">${escapeHtml(title)}</button>`}
+            </h3>
+            ${item.koordinator ? `<div class="text-[11.5px] text-[#6B7280] mt-0.5">${escapeHtml(item.koordinator)}</div>` : ''}
+            <p class="text-[12.5px] text-[#374151] mt-2 leading-relaxed">${escapeHtml(item.deskripsi)}</p>
+            ${formatTautanHtml(item.tautan)}
+          </div>
+          ${itemImg ? `
+            ${directHref
+              ? `<a
+                  href="${escapeHtml(directHref)}"
+                  ${directHref.startsWith('http') ? 'target="_blank" rel="noopener noreferrer"' : ''}
+                  title="Buka tautan: ${escapeHtml(rawLink)}"
+                  class="w-full sm:w-[180px] h-[116px] rounded border border-gray-200 overflow-hidden shrink-0 bg-gray-100 block group"
+                >
+                  <img
+                    src="${escapeHtml(itemImg.src)}"
+                    data-fallbacks="${encodeFallbacksAttr(itemImg.fallbacks)}"
+                    onerror="handleSmartImageError(this, FALLBACK_THUMB_AI)"
+                    referrerpolicy="no-referrer"
+                    alt="${escapeHtml(title)}"
+                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                </a>`
+              : `<button
+                  type="button"
+                  onclick="openRisetDetailModal('${escapeHtml(item.id)}')"
+                  title="Klik untuk memperbesar gambar &amp; detail"
+                  class="w-full sm:w-[180px] h-[116px] rounded border border-gray-200 overflow-hidden shrink-0 bg-gray-100 block group"
+                >
+                  <img
+                    src="${escapeHtml(itemImg.src)}"
+                    data-fallbacks="${encodeFallbacksAttr(itemImg.fallbacks)}"
+                    onerror="handleSmartImageError(this, FALLBACK_THUMB_AI)"
+                    referrerpolicy="no-referrer"
+                    alt="${escapeHtml(title)}"
+                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                </button>`}
+          ` : ''}
+        </article>
       `;
-    }
-
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    // -------------------------------------------------------------------------
-    // DATA NORMALIZERS FOR GOOGLE SHEETS & CMS
-    // -------------------------------------------------------------------------
-    function normalizeTeamCategory(raw) {
-      const s = String(raw || '').toLowerCase();
-      if (s.includes('manage') || s.includes('direk') || s.includes('pimpin')) return 'Management';
-      if (s.includes('alumni')) return 'Alumni';
-      if (s.includes('staff') || s.includes('staf') || s.includes('admin') || s.includes('teknisi')) return 'Staff';
-      return 'Researcher';
-    }
-
-    function normalizeBeritaRows(rows) {
-      if (!Array.isArray(rows) || rows.length === 0) return null;
-      return rows
-        .filter((r) => String(r.status || 'Published').toLowerCase() !== 'draft')
-        .map((r, idx) => ({
-          id: r.id || `BRT-${String(idx + 1).padStart(3, '0')}`,
-          tanggal: r.tanggal || r.date || '2026',
-          judul_id: r.judul_id || r.judul || r.title || 'Berita IPT Research',
-          judul_en: r.judul_en || r.judul_id || r.judul || 'IPT Research News',
-          excerpt_id: r.excerpt_id || r.ringkasan || r.konten_id || '',
-          excerpt_en: r.excerpt_en || r.excerpt_id || r.ringkasan || '',
-          konten_id: r.konten_id || r.excerpt_id || r.ringkasan || '',
-          konten_en: r.konten_en || r.konten_id || r.excerpt_en || '',
-          gambar: r.gambar || r.image || '',
-          fallback: idx % 2 === 0 ? FALLBACK_THUMB_CLOCK : FALLBACK_THUMB_AI,
-        }));
-    }
-
-    function normalizeAcaraRows(rows) {
-      if (!Array.isArray(rows) || rows.length === 0) return null;
-      return rows
-        .filter((r) => String(r.status || 'Upcoming').toLowerCase() !== 'cancelled')
-        .map((r, idx) => ({
-          id: r.id || `ACR-${String(idx + 1).padStart(3, '0')}`,
-          judul_id: r.judul_id || r.judul || r.title || 'Acara IPT Research',
-          judul_en: r.judul_en || r.judul_id || r.judul || 'IPT Research Event',
-          tanggal: r.tanggal || r.date || '2026',
-          lokasi: r.lokasi || r.location || 'Jakarta – lantai 2, 12640 Indonesia',
-          deskripsi: r.deskripsi || r.description || '',
-        }));
-    }
-
-    function normalizeTimRows(rows) {
-      if (!Array.isArray(rows) || rows.length === 0) return null;
-      return rows
-        .filter((r) => String(r.status || 'Active').toLowerCase() !== 'hidden')
-        .map((r, idx) => ({
-          id: r.id || `TIM-${String(idx + 1).padStart(3, '0')}`,
-          kategori: normalizeTeamCategory(r.kategori || r.divisi || r.category),
-          urutan: Number(r.urutan || idx + 1),
-          nama: r.nama || r.name || 'Peneliti IPT',
-          jabatan_id: r.jabatan_id || r.jabatan || r.role || 'Peneliti',
-          jabatan_en: r.jabatan_en || r.jabatan_id || r.jabatan || 'Researcher',
-          keahlian: r.keahlian || r.expertise || '',
-          bio_id: r.bio_id || r.bio || '',
-          bio_en: r.bio_en || r.bio_id || r.bio || '',
-          email: r.email || '',
-          scholar: r.scholar || '',
-          linkedin: r.linkedin || '',
-          foto: r.foto || r.gambar || r.photo || '',
-        }))
-        .sort((a, b) => a.urutan - b.urutan);
-    }
-
-    function normalizeRisetRows(rows) {
-      if (!Array.isArray(rows) || rows.length === 0) return null;
-      return rows
-        .filter((r) => String(r.status || 'Active').toLowerCase() !== 'archived')
-        .map((r, idx) => ({
-          id: r.id || `RST-${String(idx + 1).padStart(3, '0')}`,
-          kategori: r.kategori || 'Riset',
-          judul_id: r.judul_id || r.judul || r.title || 'Program IPT Research',
-          judul_en: r.judul_en || r.judul_id || r.judul || 'IPT Research Program',
-          koordinator: r.koordinator || r.penulis || 'Tim Peneliti IPT',
-          tahun: String(r.tahun || '2026'),
-          deskripsi: r.deskripsi || r.ringkasan || '',
-          tautan: r.tautan || r.link || '',
-          gambar: r.gambar || r.foto || '',
-        }));
     }
 
     function applySheetsPayload(payload) {
@@ -1050,7 +1263,11 @@
       if (r && r.length > 0) risetItems = r;
 
       if (payload.profil && typeof payload.profil === 'object') {
-        siteProfile = Object.assign({}, siteProfile, payload.profil);
+        const prevChunks = {};
+        Object.keys(siteProfile || {}).forEach((k) => {
+          if (/^team_vid_/.test(k) && siteProfile[k]) prevChunks[k] = siteProfile[k];
+        });
+        siteProfile = Object.assign({}, prevChunks, siteProfile, payload.profil);
         if (typeof siteProfile.project_gallery_photos === 'string') {
           try {
             siteProfile.project_gallery_photos = JSON.parse(siteProfile.project_gallery_photos);
@@ -1503,6 +1720,21 @@
                   `;
                 }).join('')}
               </div>
+
+              <!-- Riset, Penelitian Terapan & Layanan Unggulan (dengan Gambar & Tautan Aktif) -->
+              <div class="mt-10 pt-2">
+                <div class="flex items-center justify-between pb-2.5 border-b border-gray-200">
+                  <h2 class="text-[15.5px] font-bold text-[#1F2937]">
+                    ${escapeHtml(dict.home_riset_heading)}
+                  </h2>
+                  <button type="button" onclick="navigateTo('riset')" class="text-[11.5px] font-semibold text-[#0077B6] hover:underline">
+                    ${escapeHtml(dict.read_more)}
+                  </button>
+                </div>
+                <div class="divide-y divide-gray-200 pt-5">
+                  ${risetItems.map((item) => renderRisetCardHtml(item)).join('')}
+                </div>
+              </div>
             </div>
             ${renderEventsAndGlanceSidebar()}
           </div>
@@ -1510,107 +1742,271 @@
         return;
       }
 
-      // 2. TIM (TEAM DIRECTORY & INDIVIDUAL RESEARCHER PROFILE)
-      if (currentRoute === 'tim') {
-        if (selectedMemberId) {
-          const member = teamMembers.find((m) => m.id === selectedMemberId) || teamMembers[0];
-          if (member) {
-            updateHeroBanner(false, member.nama, [
-              { label: dict.nav_tentang, route: 'tentang' },
-              { label: dict.sub_tim, route: 'tim' },
-              { label: member.nama },
-            ]);
+      // 2. RISET & SEMUA SUB-MENU RISET
+      if (currentRoute.startsWith('riset')) {
+        const subTitles = {
+          'riset': dict.nav_riset,
+          'riset-publikasi': dict.sub_publikasi,
+          'riset-pusat': dict.sub_pusat,
+          'riset-proyek': dict.sub_proyek,
+          'riset-kelompok': dict.sub_kelompok,
+          'riset-advisori': dict.sub_advisori,
+          'riset-pengajaran': dict.sub_pengajaran,
+          'riset-bimbingan': dict.sub_bimbingan,
+          'riset-konferensi': dict.sub_konferensi,
+        };
+        const pageTitle = subTitles[currentRoute] || dict.nav_riset;
+        const crumbs = currentRoute === 'riset'
+          ? [{ label: dict.nav_riset }]
+          : [{ label: dict.nav_riset, route: 'riset' }, { label: pageTitle }];
+        updateHeroBanner(false, pageTitle, crumbs);
 
-            const roleText = currentLang === 'en' ? (member.jabatan_en || member.jabatan_id) : member.jabatan_id;
-            const bioText = currentLang === 'en' ? (member.bio_en || member.bio_id) : member.bio_id;
-            const resolvedPhoto = resolveSmartImageUrl(member.foto, FALLBACK_AVATAR);
-            const bioParagraphs = String(bioText || '').split(/\n+/).filter((p) => p.trim());
+        // 2a. Sub-menu: Proyek Riset (Galeri Multi-Foto Kegiatan + Daftar Proyek)
+        if (currentRoute === 'riset-proyek') {
+          const introText = currentLang === 'en'
+            ? (siteProfile.project_gallery_intro_en || siteProfile.project_gallery_intro_id)
+            : siteProfile.project_gallery_intro_id;
+          const activePhoto = projectGalleryPhotos.length > 0
+            ? projectGalleryPhotos[projectGalleryIndex % projectGalleryPhotos.length]
+            : null;
+          const activeImg = activePhoto
+            ? resolveSmartImageUrl(activePhoto.url, FALLBACK_GROUP_BANNER)
+            : { src: FALLBACK_GROUP_BANNER, fallbacks: [] };
+          const activeCaption = activePhoto
+            ? (currentLang === 'en' ? (activePhoto.caption_en || activePhoto.caption_id) : activePhoto.caption_id)
+            : (currentLang === 'en' ? 'IPT Research Project Documentation' : 'Dokumentasi Kegiatan Penelitian IPT Research');
+          const proyekList = risetItems.filter((r) => /riset|proyek/i.test(String(r.kategori || '')));
 
-            stage.innerHTML = `
-              <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start animate-view">
-                <div class="lg:col-span-8 space-y-8">
-                  <div class="flex flex-col sm:flex-row items-start gap-6">
-                    <div class="w-[180px] sm:w-[210px] aspect-[4/5] bg-gray-100 border border-gray-200 overflow-hidden shrink-0">
-                      <img
-                        src="${escapeHtml(resolvedPhoto.src)}"
-                        data-fallbacks="${encodeFallbacksAttr(resolvedPhoto.fallbacks)}"
-                        onerror="handleSmartImageError(this, FALLBACK_AVATAR)"
-                        referrerpolicy="no-referrer"
-                        alt="${escapeHtml(member.nama)}"
-                        class="w-full h-full object-cover object-top"
-                      />
-                    </div>
-                    <div class="space-y-2.5 text-[12.5px] text-[#374151]">
-                      <h2 class="text-[20px] font-bold text-[#1F2937]">${escapeHtml(member.nama)}</h2>
-                      <p class="text-[13px] text-[#4B5563]">${escapeHtml(roleText)} — IPT Research (${escapeHtml(normalizeTeamCategory(member.kategori))})</p>
-                      <div class="pt-2 space-y-1.5 text-[12px]">
-                        ${member.email ? `
-                          <div class="flex items-center gap-2">
-                            <span class="text-gray-400">✉</span>
-                            <a href="mailto:${escapeHtml(member.email)}" class="text-[#0077B6] hover:underline">${escapeHtml(member.email)}</a>
-                          </div>
-                        ` : ''}
-                        ${member.scholar ? `
-                          <div class="flex items-center gap-2">
-                            <span class="text-gray-400">🎓</span>
-                            <a href="${escapeHtml(member.scholar)}" target="_blank" rel="noopener noreferrer" class="text-[#0077B6] hover:underline">Google Scholar Profile ↗</a>
-                          </div>
-                        ` : ''}
-                        ${member.linkedin ? `
-                          <div class="flex items-center gap-2">
-                            <span class="text-gray-400">in</span>
-                            <a href="${escapeHtml(member.linkedin)}" target="_blank" rel="noopener noreferrer" class="text-[#0077B6] hover:underline">LinkedIn Profile ↗</a>
-                          </div>
-                        ` : ''}
-                      </div>
-                      <div class="pt-3">
-                        <button type="button" onclick="navigateTo('tim')" class="text-xs font-semibold text-[#0077B6] hover:underline">
-                          ← Kembali ke Daftar Seluruh Tim
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-
-                  ${member.keahlian ? `
-                    <div class="pt-5 border-t border-gray-200 space-y-2">
-                      <h3 class="text-[15px] font-bold text-[#1F2937]">${currentLang === 'en' ? 'Research Interests & Expertise' : 'Bidang Keahlian & Minat Penelitian'}</h3>
-                      <p class="text-[12.5px] text-[#374151] leading-relaxed">${escapeHtml(member.keahlian)}</p>
-                    </div>
+          stage.innerHTML = `
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start animate-view">
+              <div class="lg:col-span-8 space-y-6">
+                <div class="rounded overflow-hidden border border-gray-200 bg-gray-100 relative">
+                  <img
+                    src="${escapeHtml(activeImg.src)}"
+                    data-fallbacks="${encodeFallbacksAttr(activeImg.fallbacks)}"
+                    onerror="handleSmartImageError(this, FALLBACK_GROUP_BANNER)"
+                    referrerpolicy="no-referrer"
+                    alt="${escapeHtml(activeCaption)}"
+                    class="w-full h-[240px] sm:h-[340px] object-cover"
+                  />
+                  ${projectGalleryPhotos.length > 1 ? `
+                    <button type="button" onclick="stepProjectGallery(-1)" aria-label="Foto Sebelumnya" class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/55 hover:bg-black/75 text-white flex items-center justify-center text-sm font-bold">‹</button>
+                    <button type="button" onclick="stepProjectGallery(1)" aria-label="Foto Berikutnya" class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/55 hover:bg-black/75 text-white flex items-center justify-center text-sm font-bold">›</button>
                   ` : ''}
-
-                  <div class="pt-5 border-t border-gray-200 space-y-3">
-                    <h3 class="text-[15px] font-bold text-[#1F2937]">${currentLang === 'en' ? 'Bio' : 'Biografi'}</h3>
-                    ${bioParagraphs.length > 0
-                      ? bioParagraphs.map((p) => `<p class="text-[12.5px] text-[#374151] leading-relaxed">${escapeHtml(p)}</p>`).join('')
-                      : `<p class="text-[12.5px] text-[#6B7280]">Peneliti aktif di Iman Paryudi Team (IPT Research).</p>`}
+                  <div class="bg-[#003B5C] text-white px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
+                    <span class="truncate">${escapeHtml(activeCaption)}</span>
+                    ${projectGalleryPhotos.length > 0 ? `<span class="text-white/80 shrink-0 font-mono">${(projectGalleryIndex % projectGalleryPhotos.length) + 1} / ${projectGalleryPhotos.length}</span>` : ''}
                   </div>
                 </div>
-                ${renderTeamDirectorySidebar()}
+
+                ${projectGalleryPhotos.length > 1 ? `
+                  <div class="flex items-center gap-2 overflow-x-auto pb-1">
+                    ${projectGalleryPhotos.map((ph, idx) => {
+                      const th = resolveSmartImageUrl(ph.url, FALLBACK_THUMB_AI);
+                      const isSel = idx === (projectGalleryIndex % projectGalleryPhotos.length);
+                      return `
+                        <button type="button" onclick="selectProjectGallerySlide(${idx})" class="w-20 h-14 rounded overflow-hidden border-2 shrink-0 ${isSel ? 'border-[#0077B6]' : 'border-transparent opacity-70 hover:opacity-100'}">
+                          <img src="${escapeHtml(th.src)}" data-fallbacks="${encodeFallbacksAttr(th.fallbacks)}" onerror="handleSmartImageError(this, FALLBACK_THUMB_AI)" referrerpolicy="no-referrer" alt="" class="w-full h-full object-cover" />
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                ` : ''}
+
+                <p class="text-[13px] text-[#374151] leading-relaxed">${escapeHtml(introText)}</p>
+
+                <div class="pt-2">
+                  <h2 class="text-[15.5px] font-bold text-[#1F2937] pb-2.5 border-b border-gray-200">
+                    ${currentLang === 'en' ? 'Active Research Projects:' : 'Portofolio Proyek Riset:'}
+                  </h2>
+                  <div class="divide-y divide-gray-200 pt-5">
+                    ${(proyekList.length ? proyekList : risetItems).map((item) => renderRisetCardHtml(item)).join('')}
+                  </div>
+                </div>
               </div>
-            `;
-            return;
-          }
+              ${renderRisetSubSidebar()}
+            </div>
+          `;
+          return;
         }
 
-        // Team Directory View (4 Sections: Management, Researcher, Staff, Alumni)
+        // 2b. Sub-menu: Kelompok Riset
+        if (currentRoute === 'riset-kelompok') {
+          stage.innerHTML = `
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start animate-view">
+              <div class="lg:col-span-8 space-y-5">
+                <p class="text-[13px] text-[#374151] leading-relaxed">
+                  ${currentLang === 'en'
+                    ? 'IPT Research organizes its fundamental and applied scientific investigations across specialized research groups:'
+                    : 'IPT Research mengoordinasikan kegiatan penelitian fundamental dan terapan melalui kelompok-kelompok riset utama berikut:'}
+                </p>
+                <div class="divide-y divide-gray-200 border-t border-b border-gray-200">
+                  ${RESEARCH_GROUPS.map((rg, idx) => `
+                    <article class="py-5 space-y-2">
+                      <h3 class="text-[15.5px] font-bold text-[#0077B6]">
+                        <button type="button" onclick="openResearchGroupModal(${idx})" class="text-left hover:underline">${escapeHtml(rg.name)}</button>
+                      </h3>
+                      <div class="text-xs text-[#6B7280]">
+                        Koordinator:
+                        <button type="button" onclick="navigateTo('tim', '${escapeHtml(rg.leadId)}')" class="text-[#0077B6] font-semibold hover:underline">
+                          ${escapeHtml(rg.leadName)}
+                        </button>
+                      </div>
+                      <p class="text-[12.5px] text-[#374151] leading-relaxed">${escapeHtml(currentLang === 'en' ? rg.summary_en : rg.summary_id)}</p>
+                      <div class="flex flex-wrap gap-1.5 pt-1">
+                        ${rg.topics.map((t) => `<span class="px-2.5 py-0.5 rounded bg-blue-50 text-[#0077B6] text-[11px] font-medium">${escapeHtml(t)}</span>`).join('')}
+                      </div>
+                    </article>
+                  `).join('')}
+                </div>
+              </div>
+              ${renderRisetSubSidebar()}
+            </div>
+          `;
+          return;
+        }
+
+        // 2c. Sub-menu Riset Lainnya
+        const filterMap = {
+          'riset-publikasi': (r) => /publikasi|riset/i.test(String(r.kategori || '')),
+          'riset-pusat': (r) => /pusat|riset/i.test(String(r.kategori || '')),
+          'riset-advisori': (r) => /advisori|layanan|riset/i.test(String(r.kategori || '')),
+          'riset-pengajaran': (r) => /pengajaran|pelatihan|riset/i.test(String(r.kategori || '')),
+          'riset-bimbingan': (r) => /bimbingan|riset/i.test(String(r.kategori || '')),
+          'riset-konferensi': (r) => /konferensi|publikasi|riset/i.test(String(r.kategori || '')),
+        };
+        const fn = filterMap[currentRoute];
+        const filteredRiset = fn ? risetItems.filter(fn) : risetItems;
+        const listToRender = filteredRiset.length > 0 ? filteredRiset : risetItems;
+
+        stage.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start animate-view">
+            <div class="lg:col-span-8 divide-y divide-gray-200">
+              ${listToRender.map((item) => renderRisetCardHtml(item)).join('')}
+            </div>
+            ${renderRisetSubSidebar()}
+          </div>
+        `;
+        return;
+      }
+
+      // 3. PENELITIAN TERAPAN / LAYANAN PROFESIONAL / PELATIHAN / BEKERJA DI IPT
+      if (['terapan', 'layanan', 'pelatihan', 'karir'].includes(currentRoute)) {
+        const meta = {
+          terapan: { title: dict.nav_terapan, re: /terapan/i },
+          layanan: { title: dict.nav_layanan, re: /layanan/i },
+          pelatihan: { title: dict.nav_pelatihan, re: /pelatihan/i },
+          karir: { title: dict.nav_karir, re: /bekerja|karir/i },
+        }[currentRoute];
+
+        updateHeroBanner(false, meta.title, [{ label: meta.title }]);
+        const matched = risetItems.filter((r) => meta.re.test(String(r.kategori || '')));
+        stage.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start animate-view">
+            <div class="lg:col-span-8 divide-y divide-gray-200">
+              ${matched.length > 0
+                ? matched.map((item) => renderRisetCardHtml(item)).join('')
+                : `<div class="py-6 text-[13px] text-[#374151] leading-relaxed">
+                    Untuk informasi lebih lanjut mengenai program <strong>${escapeHtml(meta.title)}</strong> di IPT Research, silakan hubungi tim kami melalui email
+                    <a href="mailto:${escapeHtml(siteProfile.email)}" class="text-[#0077B6] font-semibold hover:underline">${escapeHtml(siteProfile.email)}</a>.
+                  </div>`}
+            </div>
+            ${renderEventsAndGlanceSidebar()}
+          </div>
+        `;
+        return;
+      }
+
+      // 4. TIM (TENTANG -> TIM + PROFIL INDIVIDU PENELITI ALA SBA RESEARCH)
+      if (currentRoute === 'tim') {
+        const activeMember = selectedMemberId
+          ? teamMembers.find((m) => m.id === selectedMemberId)
+          : null;
+
+        if (activeMember) {
+          updateHeroBanner(false, activeMember.nama, [
+            { label: dict.nav_tentang, route: 'tentang' },
+            { label: dict.sub_tim, route: 'tim' },
+            { label: activeMember.nama },
+          ]);
+          const photoRes = resolveSmartImageUrl(activeMember.foto, FALLBACK_AVATAR);
+          const roleText = currentLang === 'en' ? (activeMember.jabatan_en || activeMember.jabatan_id) : activeMember.jabatan_id;
+          const bioText = currentLang === 'en' ? (activeMember.bio_en || activeMember.bio_id) : activeMember.bio_id;
+          const bioParagraphs = String(bioText || '').split(/\n+/).filter(Boolean);
+          const relatedWorks = risetItems.filter((r) =>
+            String(r.koordinator || '').toLowerCase().includes(activeMember.nama.replace(/^dr\.\s*/i, '').split(' ')[0].toLowerCase())
+          );
+
+          stage.innerHTML = `
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start animate-view">
+              <div class="lg:col-span-8 space-y-7">
+                <div class="flex flex-col sm:flex-row items-start gap-6">
+                  <img
+                    src="${escapeHtml(photoRes.src)}"
+                    data-fallbacks="${encodeFallbacksAttr(photoRes.fallbacks)}"
+                    onerror="handleSmartImageError(this, FALLBACK_AVATAR)"
+                    referrerpolicy="no-referrer"
+                    alt="${escapeHtml(activeMember.nama)}"
+                    class="w-44 sm:w-52 aspect-[4/5] object-cover object-top border border-gray-200 bg-gray-100 shrink-0"
+                  />
+                  <div class="space-y-2 pt-1">
+                    <h2 class="text-[20px] font-bold text-[#1F2937] leading-snug">${escapeHtml(activeMember.nama)}</h2>
+                    <div class="text-[13px] text-[#4B5563]">${escapeHtml(roleText)}</div>
+                    <div class="pt-2 space-y-1.5 text-xs">
+                      ${activeMember.email ? `<div>✉ <a href="mailto:${escapeHtml(activeMember.email)}" class="text-[#0077B6] hover:underline">${escapeHtml(activeMember.email)}</a></div>` : ''}
+                      ${activeMember.scholar ? `<div>🎓 <a href="${escapeHtml(activeMember.scholar)}" target="_blank" rel="noopener noreferrer" class="text-[#0077B6] hover:underline">Google Scholar ↗</a></div>` : ''}
+                      ${activeMember.linkedin ? `<div>🔗 <a href="${escapeHtml(activeMember.linkedin)}" target="_blank" rel="noopener noreferrer" class="text-[#0077B6] hover:underline">LinkedIn ↗</a></div>` : ''}
+                    </div>
+                  </div>
+                </div>
+
+                ${activeMember.keahlian ? `
+                  <div class="pt-5 border-t border-gray-200 space-y-2">
+                    <h3 class="text-[14.5px] font-bold text-[#1F2937]">${currentLang === 'en' ? 'Research Interests & Expertise' : 'Bidang Keahlian & Minat Penelitian'}</h3>
+                    <p class="text-[13px] text-[#374151] leading-relaxed">${escapeHtml(activeMember.keahlian)}</p>
+                  </div>
+                ` : ''}
+
+                ${bioParagraphs.length > 0 ? `
+                  <div class="pt-5 border-t border-gray-200 space-y-3">
+                    <h3 class="text-[14.5px] font-bold text-[#1F2937]">${currentLang === 'en' ? 'Biography' : 'Biografi'}</h3>
+                    ${bioParagraphs.map((p) => `<p class="text-[13px] text-[#374151] leading-relaxed">${escapeHtml(p)}</p>`).join('')}
+                  </div>
+                ` : ''}
+
+                ${relatedWorks.length > 0 ? `
+                  <div class="pt-5 border-t border-gray-200 space-y-3">
+                    <h3 class="text-[14.5px] font-bold text-[#1F2937]">${currentLang === 'en' ? 'Selected Research & Publications' : 'Proyek & Publikasi Terkait'}</h3>
+                    <div class="divide-y divide-gray-200">
+                      ${relatedWorks.map((item) => renderRisetCardHtml(item)).join('')}
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+              ${renderTeamDirectorySidebar()}
+            </div>
+          `;
+          return;
+        }
+
+        // Halaman Utama Direktori Tim (Video/Foto Grup Looping di Atas + 3 Paragraf + 4 Bagian Tim)
         updateHeroBanner(false, dict.sub_tim, [
           { label: dict.nav_tentang, route: 'tentang' },
           { label: dict.sub_tim },
         ]);
-
-        const intro1 = currentLang === 'en' ? (siteProfile.team_intro_1_en || siteProfile.team_intro_1_id) : siteProfile.team_intro_1_id;
-        const intro2 = currentLang === 'en' ? (siteProfile.team_intro_2_en || siteProfile.team_intro_2_id) : siteProfile.team_intro_2_id;
-        const intro3 = currentLang === 'en' ? (siteProfile.team_intro_3_en || siteProfile.team_intro_3_id) : siteProfile.team_intro_3_id;
+        const p1 = currentLang === 'en' ? (siteProfile.team_intro_1_en || siteProfile.team_intro_1_id) : siteProfile.team_intro_1_id;
+        const p2 = currentLang === 'en' ? (siteProfile.team_intro_2_en || siteProfile.team_intro_2_id) : siteProfile.team_intro_2_id;
+        const p3 = currentLang === 'en' ? (siteProfile.team_intro_3_en || siteProfile.team_intro_3_id) : siteProfile.team_intro_3_id;
 
         stage.innerHTML = `
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start animate-view">
             <div class="lg:col-span-8 space-y-8">
-              ${renderTeamTopMediaHtml(siteProfile.team_group_photo)}
+              ${renderTeamTopMediaHtml(siteProfile.team_group_photo || '')}
 
-              <div class="space-y-3.5 text-[12.5px] text-[#374151] leading-relaxed">
-                <p>${escapeHtml(intro1)}</p>
-                <p>${escapeHtml(intro2)}</p>
-                <p>${escapeHtml(intro3)}</p>
+              <div class="space-y-3.5 text-[13px] text-[#374151] leading-relaxed">
+                ${p1 ? `<p>${escapeHtml(p1)}</p>` : ''}
+                ${p2 ? `<p>${escapeHtml(p2)}</p>` : ''}
+                ${p3 ? `<p>${escapeHtml(p3)}</p>` : ''}
               </div>
 
               ${dict.team_sections.map((sec) => {
@@ -1619,32 +2015,24 @@
                 return `
                   <section class="space-y-4">
                     <h2 class="text-[16px] font-bold text-[#1F2937] pb-2 border-b border-gray-200">${escapeHtml(sec)}</h2>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-5">
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-5">
                       ${members.map((m) => {
-                        const res = resolveSmartImageUrl(m.foto, FALLBACK_AVATAR);
+                        const ph = resolveSmartImageUrl(m.foto, FALLBACK_AVATAR);
                         const role = currentLang === 'en' ? (m.jabatan_en || m.jabatan_id) : m.jabatan_id;
                         return `
-                          <button
-                            type="button"
-                            onclick="navigateTo('tim', '${escapeHtml(m.id)}')"
-                            class="text-left group focus:outline-none"
-                          >
-                            <div class="aspect-[4/5] bg-gray-100 border border-gray-200 overflow-hidden">
+                          <button type="button" onclick="navigateTo('tim', '${escapeHtml(m.id)}')" class="text-left group">
+                            <div class="w-full aspect-[4/5] border border-gray-200 overflow-hidden bg-gray-100">
                               <img
-                                src="${escapeHtml(res.src)}"
-                                data-fallbacks="${encodeFallbacksAttr(res.fallbacks)}"
+                                src="${escapeHtml(ph.src)}"
+                                data-fallbacks="${encodeFallbacksAttr(ph.fallbacks)}"
                                 onerror="handleSmartImageError(this, FALLBACK_AVATAR)"
                                 referrerpolicy="no-referrer"
                                 alt="${escapeHtml(m.nama)}"
                                 class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
                               />
                             </div>
-                            <div class="mt-2 text-[12.5px] font-bold text-[#1F2937] group-hover:text-[#0077B6] transition-colors leading-snug">
-                              ${escapeHtml(m.nama)}
-                            </div>
-                            <div class="text-[11px] text-[#6B7280] leading-snug mt-0.5">
-                              ${escapeHtml(role)}
-                            </div>
+                            <div class="text-[12.5px] font-bold text-[#1F2937] group-hover:text-[#0077B6] mt-2 leading-snug">${escapeHtml(m.nama)}</div>
+                            <div class="text-[11px] text-[#6B7280] mt-0.5 leading-snug">${escapeHtml(role)}</div>
                           </button>
                         `;
                       }).join('')}
@@ -1656,311 +2044,7 @@
             ${renderTeamDirectorySidebar()}
           </div>
         `;
-        return;
-      }
-
-      // 3. RISET -> PROYEK RISET (WITH TOP MULTI-PHOTO GALLERY CAROUSEL)
-      if (currentRoute === 'riset-proyek') {
-        updateHeroBanner(false, dict.sub_proyek, [
-          { label: dict.nav_riset, route: 'riset' },
-          { label: dict.sub_proyek },
-        ]);
-
-        const slides = projectGalleryPhotos.length > 0
-          ? projectGalleryPhotos
-          : [{ url: '', caption_id: 'Dokumentasi Kegiatan Penelitian IPT Research', caption_en: 'IPT Research Activity Documentation' }];
-
-        if (projectGalleryIndex >= slides.length) projectGalleryIndex = 0;
-        const activeSlide = slides[projectGalleryIndex];
-        const resolvedSlide = resolveSmartImageUrl(activeSlide.url, FALLBACK_GROUP_BANNER);
-        const slideCaption = currentLang === 'en' ? (activeSlide.caption_en || activeSlide.caption_id) : activeSlide.caption_id;
-        const galleryIntro = currentLang === 'en'
-          ? (siteProfile.project_gallery_intro_en || siteProfile.project_gallery_intro_id)
-          : siteProfile.project_gallery_intro_id;
-
-        const proyekList = risetItems.filter((item) => {
-          const cat = String(item.kategori || '').toLowerCase();
-          return cat.includes('proyek') || cat.includes('project') || cat === 'riset';
-        });
-
-        stage.innerHTML = `
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start animate-view">
-            <div class="lg:col-span-8 space-y-7">
-              <div class="rounded overflow-hidden border border-gray-200 bg-gray-100 relative">
-                <img
-                  src="${escapeHtml(resolvedSlide.src)}"
-                  data-fallbacks="${encodeFallbacksAttr(resolvedSlide.fallbacks)}"
-                  onerror="handleSmartImageError(this, FALLBACK_GROUP_BANNER)"
-                  referrerpolicy="no-referrer"
-                  alt="${escapeHtml(slideCaption)}"
-                  class="w-full h-[240px] sm:h-[340px] object-cover"
-                />
-                ${slides.length > 1 ? `
-                  <button type="button" onclick="stepProjectGallery(-1)" aria-label="Sebelumnya" class="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/55 hover:bg-black/75 text-white flex items-center justify-center text-sm">‹</button>
-                  <button type="button" onclick="stepProjectGallery(1)" aria-label="Berikutnya" class="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/55 hover:bg-black/75 text-white flex items-center justify-center text-sm">›</button>
-                ` : ''}
-                <div class="bg-[#082F49]/90 text-white px-4 py-2.5 flex items-center justify-between gap-3 text-[11.5px]">
-                  <span class="truncate">${escapeHtml(slideCaption)}</span>
-                  <span class="font-mono shrink-0 text-sky-200">${projectGalleryIndex + 1} / ${slides.length}</span>
-                </div>
-              </div>
-
-              ${slides.length > 1 ? `
-                <div class="flex items-center gap-2 overflow-x-auto pb-1">
-                  ${slides.map((s, idx) => {
-                    const thumb = resolveSmartImageUrl(s.url, FALLBACK_GROUP_BANNER);
-                    return `
-                      <button
-                        type="button"
-                        onclick="selectProjectGallerySlide(${idx})"
-                        class="w-20 h-12 rounded overflow-hidden border-2 shrink-0 ${idx === projectGalleryIndex ? 'border-[#0077B6]' : 'border-transparent opacity-70 hover:opacity-100'}"
-                      >
-                        <img src="${escapeHtml(thumb.src)}" referrerpolicy="no-referrer" alt="" class="w-full h-full object-cover" />
-                      </button>
-                    `;
-                  }).join('')}
-                </div>
-              ` : ''}
-
-              <p class="text-[12.5px] text-[#374151] leading-relaxed">${escapeHtml(galleryIntro)}</p>
-
-              <div class="space-y-4">
-                <h2 class="text-[15.5px] font-bold text-[#1F2937] pb-2 border-b border-gray-200">
-                  Portofolio Proyek Riset &amp; Kolaborasi
-                </h2>
-                <div class="divide-y divide-gray-200">
-                  ${proyekList.map((item) => {
-                    const title = currentLang === 'en' ? (item.judul_en || item.judul_id) : item.judul_id;
-                    const itemImg = item.gambar ? resolveSmartImageUrl(item.gambar, FALLBACK_THUMB_AI) : null;
-                    return `
-                      <article class="py-5 flex flex-col sm:flex-row items-start justify-between gap-4">
-                        <div class="flex-1 min-w-0">
-                          <div class="text-[10.5px] font-bold uppercase tracking-wider text-[#0077B6]">${escapeHtml(item.kategori)} • ${escapeHtml(item.tahun)}</div>
-                          <h3 class="text-[14.5px] font-bold text-[#1F2937] mt-1">${escapeHtml(title)}</h3>
-                          <div class="text-[11.5px] text-[#6B7280] mt-1">${escapeHtml(item.koordinator)}</div>
-                          <p class="text-[12.5px] text-[#374151] mt-2 leading-relaxed">${escapeHtml(item.deskripsi)}</p>
-                        </div>
-                        ${itemImg ? `
-                          <img src="${escapeHtml(itemImg.src)}" referrerpolicy="no-referrer" alt="" class="w-full sm:w-[155px] h-[98px] border border-gray-200 object-cover shrink-0" />
-                        ` : ''}
-                      </article>
-                    `;
-                  }).join('')}
-                </div>
-              </div>
-            </div>
-            ${renderRisetSubSidebar()}
-          </div>
-        `;
-        return;
-      }
-
-      // 4. RISET -> KELOMPOK RISET (RESEARCH GROUPS)
-      if (currentRoute === 'riset-kelompok') {
-        updateHeroBanner(false, dict.sub_kelompok, [
-          { label: dict.nav_riset, route: 'riset' },
-          { label: dict.sub_kelompok },
-        ]);
-
-        stage.innerHTML = `
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start animate-view">
-            <div class="lg:col-span-8 space-y-7">
-              <div class="space-y-2.5">
-                <h2 class="text-[16px] font-bold text-[#1F2937]">${currentLang === 'en' ? 'Our Research Groups at a Glance' : 'Sekilas Kelompok Riset Kami'}</h2>
-                <p class="text-[12.5px] font-semibold text-[#1F2937] leading-relaxed">
-                  ${currentLang === 'en'
-                    ? 'Our mission is to advance trustworthy Artificial Intelligence, Data Science, and Information Security through rigorous fundamental and applied research.'
-                    : 'Misi kami adalah memajukan Kecerdasan Buatan, Data Science, dan Keamanan Informasi yang andal melalui penelitian fundamental dan terapan yang berdampak.'}
-                </p>
-              </div>
-
-              <div class="divide-y divide-gray-200 border-t border-gray-200">
-                ${RESEARCH_GROUPS.map((rg, idx) => `
-                  <article class="py-7 flex flex-col sm:flex-row items-start justify-between gap-6">
-                    <div class="flex-1 space-y-3">
-                      <h3 class="text-[16px] font-bold text-[#1F2937] leading-snug">${escapeHtml(rg.name)}</h3>
-                      <p class="text-[12.5px] text-[#374151] leading-relaxed">
-                        ${escapeHtml(currentLang === 'en' ? rg.summary_en : rg.summary_id)}
-                      </p>
-                      <div class="flex flex-wrap gap-1.5 pt-1">
-                        ${rg.topics.map((t) => `<span class="px-2.5 py-0.5 rounded bg-blue-50 text-[#0077B6] text-[11px] font-medium">${escapeHtml(t)}</span>`).join('')}
-                      </div>
-                    </div>
-                    <div class="w-full sm:w-[210px] shrink-0 space-y-2.5">
-                      <div class="h-[115px] rounded overflow-hidden border border-gray-200">
-                        <img src="${idx % 2 === 0 ? FALLBACK_THUMB_AI : FALLBACK_THUMB_CLOCK}" alt="${escapeHtml(rg.name)}" class="w-full h-full object-cover" />
-                      </div>
-                      <div class="text-[11.5px]">
-                        <div class="font-bold text-[#1F2937]">${currentLang === 'en' ? 'Research Group Lead' : 'Ketua Kelompok Riset'}</div>
-                        <button type="button" onclick="navigateTo('tim', '${escapeHtml(rg.leadId)}')" class="text-[#0077B6] hover:underline font-medium">
-                          ${escapeHtml(rg.leadName)}
-                        </button>
-                      </div>
-                      <button
-                        type="button"
-                        onclick="openResearchGroupModal(${idx})"
-                        class="w-full py-2 px-3 rounded bg-[#0077B6] hover:bg-[#0082C8] text-white text-xs font-semibold transition-colors"
-                      >
-                        ${currentLang === 'en' ? 'Group Information' : 'Informasi Kelompok'}
-                      </button>
-                    </div>
-                  </article>
-                `).join('')}
-              </div>
-            </div>
-            ${renderRisetSubSidebar()}
-          </div>
-        `;
-        return;
-      }
-
-      // 5. RISET -> PENGAJARAN & MATA KULIAH (TEACHING | COURSES)
-      if (currentRoute === 'riset-pengajaran') {
-        updateHeroBanner(false, dict.sub_pengajaran, [
-          { label: dict.nav_riset, route: 'riset' },
-          { label: dict.sub_pengajaran },
-        ]);
-
-        stage.innerHTML = `
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start animate-view">
-            <div class="lg:col-span-8 space-y-4 text-[12.5px] text-[#374151] leading-relaxed">
-              <h2 class="text-[16px] font-bold text-[#1F2937]">${currentLang === 'en' ? 'Education of Future Experts' : 'Pendidikan Pakar Masa Depan'}</h2>
-              <p>
-                ${currentLang === 'en'
-                  ? 'Researchers at IPT Research work closely with universities and academic institutions to teach and mentor undergraduate, master, and doctoral students in Data Science, Machine Learning, and Information Security.'
-                  : 'Para peneliti di IPT Research berkolaborasi aktif dengan perguruan tinggi untuk mengajar serta membimbing mahasiswa sarjana, magister, dan doktoral di bidang Data Science, Machine Learning, dan Keamanan Informasi.'}
-              </p>
-              <p>
-                ${currentLang === 'en'
-                  ? 'Education is a core pillar that complements our research activities by translating cutting-edge analytical methods into structured university courses and hands-on laboratory modules.'
-                  : 'Pendidikan merupakan pilar utama yang melengkapi kegiatan riset kami dengan menerjemahkan metode analitik mutakhir ke dalam mata kuliah terstruktur dan modul praktikum laboratorium.'}
-              </p>
-              <ul class="list-disc pl-5 space-y-1.5 pt-2">
-                <li><strong>Applied Data Mining &amp; Knowledge Discovery</strong> — Pemodelan pola data berskala besar dan evaluasi algoritma.</li>
-                <li><strong>Machine Learning &amp; Deep Neural Networks</strong> — Arsitektur pembelajaran mendalam untuk visi komputer dan pemrosesan bahasa alami.</li>
-                <li><strong>Recommender Systems &amp; Personalization</strong> — Algoritma penyaringan kolaboratif dan berbasis konten.</li>
-                <li><strong>AI System Security &amp; Data Governance</strong> — Perlindungan privasi, audit model, dan ketahanan sistem cerdas.</li>
-              </ul>
-            </div>
-            ${renderRisetSubSidebar()}
-          </div>
-        `;
-        return;
-      }
-
-      // 6. ALL OTHER RISET SUB-ROUTES
-      if (currentRoute === 'riset' || currentRoute.startsWith('riset-')) {
-        const subTitleMap = {
-          'riset': dict.nav_riset,
-          'riset-publikasi': dict.sub_publikasi,
-          'riset-pusat': dict.sub_pusat,
-          'riset-advisori': dict.sub_advisori,
-          'riset-bimbingan': dict.sub_bimbingan,
-          'riset-konferensi': dict.sub_konferensi,
-        };
-        const pageTitle = subTitleMap[currentRoute] || dict.nav_riset;
-        const crumbs = currentRoute === 'riset'
-          ? [{ label: dict.nav_riset }]
-          : [{ label: dict.nav_riset, route: 'riset' }, { label: pageTitle }];
-        updateHeroBanner(false, pageTitle, crumbs);
-
-        const filtered = risetItems.filter((item) => {
-          const cat = String(item.kategori || '').toLowerCase();
-          if (currentRoute === 'riset') return cat.startsWith('riset');
-          if (currentRoute === 'riset-publikasi') return cat.includes('publikasi') || cat === 'riset';
-          if (currentRoute === 'riset-pusat') return cat.includes('pusat') || cat === 'riset';
-          if (currentRoute === 'riset-advisori') return cat.includes('advisori') || cat.includes('kajian');
-          if (currentRoute === 'riset-bimbingan') return cat.includes('bimbingan');
-          if (currentRoute === 'riset-konferensi') return cat.includes('konferensi');
-          return true;
-        });
-
-        stage.innerHTML = `
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start animate-view">
-            <div class="lg:col-span-8 space-y-6">
-              <div class="divide-y divide-gray-200">
-                ${(filtered.length > 0 ? filtered : risetItems).map((item) => {
-                  const title = currentLang === 'en' ? (item.judul_en || item.judul_id) : item.judul_id;
-                  return `
-                    <article class="py-5 first:pt-0">
-                      <div class="text-[10.5px] font-bold uppercase tracking-wider text-[#0077B6]">${escapeHtml(item.kategori)} • ${escapeHtml(item.tahun)}</div>
-                      <h3 class="text-[15px] font-bold text-[#1F2937] mt-1">${escapeHtml(title)}</h3>
-                      <div class="text-[11.5px] text-[#6B7280] mt-0.5">${escapeHtml(item.koordinator)}</div>
-                      <p class="text-[12.5px] text-[#374151] mt-2 leading-relaxed">${escapeHtml(item.deskripsi)}</p>
-                      ${item.tautan ? `<div class="text-[11.5px] text-[#0077B6] font-medium mt-1.5">${escapeHtml(item.tautan)}</div>` : ''}
-                    </article>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-            ${renderRisetSubSidebar()}
-          </div>
-        `;
-        return;
-      }
-
-      // 7. PENELITIAN TERAPAN / LAYANAN / PELATIHAN / KARIR
-      if (['terapan', 'layanan', 'pelatihan', 'karir'].includes(currentRoute)) {
-        const metaMap = {
-          terapan: {
-            title: dict.nav_terapan,
-            italicLead: currentLang === 'en'
-              ? 'At IPT Research, Applied Research bridges scientific discovery and real-world deployment: transforming analytical prototypes into resilient AI and Data Science solutions for organizations.'
-              : 'Di IPT Research, Penelitian Terapan menjembatani penemuan ilmiah dan implementasi nyata: mengubah prototipe analitik menjadi solusi AI dan Data Science yang tangguh bagi institusi.',
-            filterFn: (c) => c.includes('terapan'),
-          },
-          layanan: {
-            title: dict.nav_layanan,
-            italicLead: currentLang === 'en'
-              ? 'Independent scientific consulting, machine learning model auditing, and data governance advisory tailored for enterprises and public institutions.'
-              : 'Konsultasi ilmiah independen, audit model machine learning, dan advisori tata kelola data yang dirancang khusus untuk korporasi dan institusi publik.',
-            filterFn: (c) => c.includes('layanan'),
-          },
-          pelatihan: {
-            title: dict.nav_pelatihan,
-            italicLead: currentLang === 'en'
-              ? 'Hands-on executive workshops and technical certification programs in AI System Security, Privacy Protection, and Applied Data Science.'
-              : 'Lokakarya eksekutif dan program pelatihan teknis intensif di bidang Keamanan Sistem AI, Perlindungan Privasi, dan Data Science Terapan.',
-            filterFn: (c) => c.includes('pelatihan'),
-          },
-          karir: {
-            title: dict.nav_karir,
-            italicLead: currentLang === 'en'
-              ? 'Join our interdisciplinary team of researchers, data scientists, and software engineers working at the forefront of AI innovation in Indonesia.'
-              : 'Bergabunglah bersama tim interdisipliner kami yang terdiri dari peneliti, data scientist, dan rekayasawan perangkat lunak di garis depan inovasi AI di Indonesia.',
-            filterFn: (c) => c.includes('bekerja') || c.includes('karir'),
-          },
-        };
-
-        const cfg = metaMap[currentRoute];
-        updateHeroBanner(false, cfg.title, [{ label: cfg.title }]);
-        const matched = risetItems.filter((item) => cfg.filterFn(String(item.kategori || '').toLowerCase()));
-
-        stage.innerHTML = `
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start animate-view">
-            <div class="lg:col-span-8 space-y-6">
-              <p class="text-[15.5px] sm:text-[17px] italic text-[#1F2937] leading-relaxed">
-                ${escapeHtml(cfg.italicLead)}
-              </p>
-              <div class="divide-y divide-gray-200 border-t border-gray-200">
-                ${matched.length === 0
-                  ? `<p class="py-6 text-xs text-[#6B7280]">Informasi program sedang diperbarui melalui Google Spreadsheets.</p>`
-                  : matched.map((item) => {
-                      const title = currentLang === 'en' ? (item.judul_en || item.judul_id) : item.judul_id;
-                      return `
-                        <article class="py-5">
-                          <div class="text-[10.5px] font-bold uppercase tracking-wider text-[#0077B6]">${escapeHtml(item.kategori)} • ${escapeHtml(item.tahun)}</div>
-                          <h3 class="text-[15px] font-bold text-[#0077B6] mt-1">${escapeHtml(title)}</h3>
-                          <div class="text-[11.5px] text-[#6B7280] mt-0.5">${escapeHtml(item.koordinator)}</div>
-                          <p class="text-[12.5px] text-[#374151] mt-2 leading-relaxed">${escapeHtml(item.deskripsi)}</p>
-                        </article>
-                      `;
-                    }).join('')}
-              </div>
-            </div>
-            ${renderEventsAndGlanceSidebar()}
-          </div>
-        `;
+        initAutoplayVideos();
         return;
       }
 
@@ -2106,6 +2190,37 @@
       openPublicModal('program-modal');
     }
 
+    function openRisetDetailModal(itemId) {
+      const item = risetItems.find((r) => r.id === itemId);
+      if (!item) return;
+      const tag = document.getElementById('program-modal-tag');
+      const body = document.getElementById('program-modal-body');
+      const title = currentLang === 'en' ? (item.judul_en || item.judul_id) : item.judul_id;
+      const hasImage = Boolean(item.gambar && String(item.gambar).trim());
+      const itemImg = hasImage ? resolveSmartImageUrl(item.gambar, FALLBACK_THUMB_AI) : null;
+
+      if (tag) tag.textContent = `${item.kategori} • ${item.tahun}`;
+      if (body) {
+        body.innerHTML = `
+          <h2 class="text-lg font-bold text-[#1F2937] leading-snug">${escapeHtml(title)}</h2>
+          ${item.koordinator ? `<div class="text-xs text-[#6B7280]">${escapeHtml(item.koordinator)}</div>` : ''}
+          ${itemImg ? `
+            <img
+              src="${escapeHtml(itemImg.src)}"
+              data-fallbacks="${encodeFallbacksAttr(itemImg.fallbacks)}"
+              onerror="handleSmartImageError(this, FALLBACK_THUMB_AI)"
+              referrerpolicy="no-referrer"
+              alt="${escapeHtml(title)}"
+              class="w-full max-h-[340px] object-cover rounded-lg border border-gray-200 bg-gray-100"
+            />
+          ` : ''}
+          <p class="text-xs sm:text-[13px] text-[#374151] leading-relaxed whitespace-pre-line">${escapeHtml(item.deskripsi)}</p>
+          ${formatTautanHtml(item.tautan)}
+        `;
+      }
+      openPublicModal('program-modal');
+    }
+
     function toggleGlobalSearchBar() {
       const bar = document.getElementById('global-search-bar');
       if (!bar) return;
@@ -2191,6 +2306,13 @@
     window.addEventListener('hashchange', () => {
       parseInitialHashRoute();
       renderCurrentRoute();
+    });
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === CMS_DATA_KEY || e.key === PUBLIC_CACHE_KEY) {
+        hydrateFromLocalStorage();
+        renderCurrentRoute();
+      }
     });
 
     window.addEventListener('keydown', (e) => {
