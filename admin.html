@@ -859,77 +859,105 @@
       }
       if (/drive\.google\.com|docs\.google\.com/i.test(clean) && (forcedVideo || /\/preview(\?.*)?$/i.test(clean))) {
         const id = extractGoogleDriveId(clean);
-        if (id) return { kind: 'video-embed', src: `https://drive.google.com/file/d/${id}/preview` };
+        if (id) {
+          return {
+            kind: 'video-drive',
+            sources: [
+              `https://drive.usercontent.google.com/download?id=${id}&export=download`,
+              `https://drive.google.com/uc?export=download&id=${id}`,
+            ],
+            embedFallback: `https://drive.google.com/file/d/${id}/preview`,
+          };
+        }
       }
       return { kind: 'image', src: clean };
     }
 
-    function extractSpreadsheetIdFromInput(input) {
-      const s = String(input || '').trim();
-      if (!s) return '';
-      const m = s.match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]{15,})/);
-      return m && m[1] ? m[1] : s;
+    function fallbackAdminDriveVideoToIframe(el) {
+      const videoEl = el && el.tagName === 'VIDEO' ? el : (el && el.parentElement);
+      const wrapper = videoEl && videoEl.parentElement;
+      const embedUrl = videoEl && videoEl.getAttribute('data-embed-fallback');
+      if (wrapper && embedUrl) {
+        wrapper.innerHTML = `<iframe src="${escapeHtml(embedUrl)}" title="Video Tim" allow="autoplay; fullscreen" class="w-full h-full border-0 bg-black"></iframe>`;
+      }
     }
 
     function normalizeTeamCategory(raw) {
       const s = String(raw || '').toLowerCase();
-      if (s.includes('manage') || s.includes('direk')) return 'Management';
+      if (s.includes('manage') || s.includes('direk') || s.includes('pimpin')) return 'Management';
       if (s.includes('alumni')) return 'Alumni';
-      if (s.includes('staff') || s.includes('staf')) return 'Staff';
+      if (s.includes('staff') || s.includes('staf') || s.includes('admin') || s.includes('teknisi')) return 'Staff';
       return 'Researcher';
+    }
+
+    function extractSpreadsheetIdFromInput(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return '';
+      const m = s.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+      return m && m[1] ? m[1] : s;
     }
 
     function nextEntityId(prefix, list) {
       let maxNum = 0;
-      (list || []).forEach((item) => {
-        const m = String(item.id || '').match(/(\d+)$/);
-        if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+      const re = new RegExp(`^${prefix}-(\\d+)$`, 'i');
+      (Array.isArray(list) ? list : []).forEach((item) => {
+        const m = String((item && item.id) || '').trim().match(re);
+        if (m && m[1]) {
+          const n = parseInt(m[1], 10);
+          if (!Number.isNaN(n) && n > maxNum) maxNum = n;
+        }
       });
       return `${prefix}-${String(maxNum + 1).padStart(3, '0')}`;
     }
 
-    function showToast(msg, type = 'info') {
+    let toastTimer = null;
+    function showToast(message, type = 'info') {
       const el = document.getElementById('toast-banner');
       if (!el) return;
-      const styles = {
-        success: 'bg-emerald-50 border-emerald-300 text-emerald-900',
-        warn: 'bg-amber-50 border-amber-300 text-amber-900',
-        info: 'bg-blue-50 border-blue-300 text-[#0077B6]',
+      const palette = {
+        success: 'bg-emerald-50 text-emerald-900 border-emerald-300',
+        warn: 'bg-amber-50 text-amber-900 border-amber-300',
+        info: 'bg-blue-50 text-[#005F94] border-blue-200',
       };
-      el.className = `fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl shadow-lg border text-xs font-semibold ${styles[type] || styles.info}`;
-      el.textContent = msg;
+      el.className = `fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl shadow-lg border text-xs font-semibold ${palette[type] || palette.info}`;
+      el.textContent = message;
       el.classList.remove('hidden');
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 4200);
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 4200);
     }
 
-    // -------------------------------------------------------------------------
-    // LOCAL STORAGE & GOOGLE SHEETS API CLIENT
-    // -------------------------------------------------------------------------
     function loadLocalState() {
       try {
-        const cfgRaw = localStorage.getItem(CMS_CONFIG_KEY);
-        if (cfgRaw) {
-          cmsConfig = Object.assign({}, cmsConfig, JSON.parse(cfgRaw));
-        } else {
-          const legacy = localStorage.getItem(LEGACY_API_KEY);
-          if (legacy) cmsConfig.apiUrl = legacy;
+        const rawCfg = localStorage.getItem(CMS_CONFIG_KEY);
+        if (rawCfg) {
+          const parsedCfg = JSON.parse(rawCfg);
+          if (parsedCfg && typeof parsedCfg === 'object') {
+            cmsConfig = Object.assign({}, cmsConfig, parsedCfg);
+          }
+        }
+        if (!cmsConfig.apiUrl) {
+          const legacyUrl = localStorage.getItem(LEGACY_API_KEY);
+          if (legacyUrl) cmsConfig.apiUrl = legacyUrl.trim();
         }
       } catch (e) {}
 
       try {
-        const dataRaw = localStorage.getItem(CMS_DATA_KEY);
-        if (dataRaw) {
-          const parsed = JSON.parse(dataRaw);
-          if (Array.isArray(parsed.berita) && parsed.berita.length) cmsData.berita = parsed.berita;
-          if (Array.isArray(parsed.acara) && parsed.acara.length) cmsData.acara = parsed.acara;
-          if (Array.isArray(parsed.tim) && parsed.tim.length) {
-            cmsData.tim = parsed.tim.map((t) => Object.assign({}, t, { kategori: normalizeTeamCategory(t.kategori) }));
-          }
-          if (Array.isArray(parsed.riset) && parsed.riset.length) cmsData.riset = parsed.riset;
-          if (Array.isArray(parsed.galeri_proyek)) cmsData.galeri_proyek = parsed.galeri_proyek;
-          if (parsed.profil && typeof parsed.profil === 'object') {
-            cmsData.profil = Object.assign({}, cmsData.profil, parsed.profil);
+        const rawData = localStorage.getItem(CMS_DATA_KEY);
+        if (rawData) {
+          const parsedData = JSON.parse(rawData);
+          if (parsedData && typeof parsedData === 'object') {
+            if (Array.isArray(parsedData.berita)) cmsData.berita = parsedData.berita;
+            if (Array.isArray(parsedData.acara)) cmsData.acara = parsedData.acara;
+            if (Array.isArray(parsedData.tim)) {
+              cmsData.tim = parsedData.tim.map((t) => Object.assign({}, t, { kategori: normalizeTeamCategory(t.kategori) }));
+            }
+            if (Array.isArray(parsedData.riset)) cmsData.riset = parsedData.riset;
+            if (Array.isArray(parsedData.galeri_proyek)) cmsData.galeri_proyek = parsedData.galeri_proyek;
+            if (parsedData.profil && typeof parsedData.profil === 'object') {
+              cmsData.profil = Object.assign({}, cmsData.profil, parsedData.profil);
+            }
           }
         }
       } catch (e) {}
@@ -938,63 +966,24 @@
     function persistLocalState() {
       try {
         localStorage.setItem(CMS_CONFIG_KEY, JSON.stringify(cmsConfig));
-        if (cmsConfig.apiUrl) localStorage.setItem(LEGACY_API_KEY, cmsConfig.apiUrl);
-        localStorage.setItem(CMS_DATA_KEY, JSON.stringify(cmsData));
+        localStorage.setItem(LEGACY_API_KEY, (cmsConfig.apiUrl || '').trim());
       } catch (e) {}
-      refreshHeaderAndStats();
-    }
 
-    const SheetsAPI = {
-      hasEndpoint() {
-        return Boolean(cmsConfig.apiUrl && cmsConfig.apiUrl.trim().startsWith('http'));
-      },
-      parseJsonSafe(rawText) {
+      try {
+        localStorage.setItem(CMS_DATA_KEY, JSON.stringify(cmsData));
+      } catch (e) {
+        // Fallback if inline base64 images exceed localStorage quota
         try {
-          return JSON.parse(rawText);
-        } catch (e) {
-          throw new Error('Respon server bukan JSON valid. Pastikan Apps Script di-deploy sebagai Web App dengan akses "Anyone".');
-        }
-      },
-      async fetchAll() {
-        if (!this.hasEndpoint()) return null;
-        const base = cmsConfig.apiUrl.trim();
-        const sep = base.includes('?') ? '&' : '?';
-        const ssParam = cmsConfig.spreadsheetId ? `&spreadsheetId=${encodeURIComponent(cmsConfig.spreadsheetId)}` : '';
-        const res = await fetch(`${base}${sep}_t=${Date.now()}${ssParam}`, { cache: 'no-store' });
-        const rawText = await res.text();
-        return this.parseJsonSafe(rawText);
-      },
-      async mutate(sheet, operation, payload) {
-        if (!this.hasEndpoint()) return { ok: false, localOnly: true };
-        try {
-          const res = await fetch(cmsConfig.apiUrl.trim(), {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              spreadsheetId: cmsConfig.spreadsheetId || '',
-              sheet,
-              operation,
-              payload,
-            }),
+          const slim = Object.assign({}, cmsData, {
+            berita: cmsData.berita.map((b) => Object.assign({}, b, {
+              gambar: String(b.gambar || '').startsWith('data:') ? '' : b.gambar,
+            })),
           });
-          const rawText = await res.text();
-          const json = this.parseJsonSafe(rawText);
-          if (json && json.status === 'error') {
-            return { ok: false, error: json.message || 'Error pada Google Apps Script', response: json };
-          }
-          return { ok: Boolean(json && json.status === 'ok'), response: json };
-        } catch (err) {
-          return { ok: false, error: err.message };
-        }
-      },
-    };
+          localStorage.setItem(CMS_DATA_KEY, JSON.stringify(slim));
+        } catch (err2) {}
+      }
 
-    function markLastSyncNow(label = 'Google Sheets') {
-      const badge = document.getElementById('header-sync-badge');
-      if (!badge) return;
-      const t = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-      badge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200';
-      badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span>Terhubung: ${escapeHtml(label)} (${t})`;
+      refreshHeaderAndStats();
     }
 
     function refreshHeaderAndStats() {
@@ -1002,27 +991,113 @@
       const aEl = document.getElementById('stat-acara-count');
       const tEl = document.getElementById('stat-tim-count');
       const rEl = document.getElementById('stat-riset-count');
-      if (bEl) bEl.textContent = String(cmsData.berita.length);
-      if (aEl) aEl.textContent = String(cmsData.acara.length);
-      if (tEl) tEl.textContent = String(cmsData.tim.length);
-      if (rEl) rEl.textContent = String(cmsData.riset.length);
+      if (bEl) bEl.textContent = String((cmsData.berita || []).length);
+      if (aEl) aEl.textContent = String((cmsData.acara || []).length);
+      if (tEl) tEl.textContent = String((cmsData.tim || []).length);
+      if (rEl) rEl.textContent = String((cmsData.riset || []).length);
 
       const badge = document.getElementById('header-sync-badge');
       const callout = document.getElementById('connection-callout');
-      if (SheetsAPI.hasEndpoint()) {
-        if (badge && badge.textContent.includes('Mode Lokal')) {
+      const connected = SheetsAPI.hasEndpoint();
+
+      if (badge) {
+        if (connected) {
           badge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200';
-          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span>Terhubung ke Google Sheets`;
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span>Terhubung ke Google Sheets';
+        } else {
+          badge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200';
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span>Mode Lokal (Belum Terhubung Sheets)';
         }
-        if (callout) {
+      }
+
+      if (callout) {
+        if (connected) {
           callout.className = 'bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-emerald-900';
           callout.innerHTML = `
-            <div><strong>Terhubung ke Google Spreadsheets:</strong> Semua perubahan berita, acara, anggota tim, dan riset tersinkronisasi secara real-time.</div>
-            <button type="button" onclick="switchModule('koneksi')" class="px-3 py-1.5 rounded-lg bg-white border border-emerald-300 hover:bg-emerald-100 text-emerald-900 font-semibold shrink-0">Atur Koneksi Sheets →</button>
+            <div>
+              <strong>Terhubung ke Google Spreadsheets:</strong> Semua perubahan berita, acara, anggota tim, dan riset langsung tersinkronisasi secara real-time.
+            </div>
+            <button type="button" onclick="switchModule('koneksi')" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold shrink-0">
+              Atur Koneksi Sheets →
+            </button>
+          `;
+        } else {
+          callout.className = 'bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-amber-900';
+          callout.innerHTML = `
+            <div>
+              <strong>Perhatian Koneksi Database:</strong> URL Web App Google Sheets belum diatur. Data saat ini tersimpan di browser lokal.
+            </div>
+            <button type="button" onclick="switchModule('koneksi')" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold shrink-0">
+              Atur Koneksi Sheets →
+            </button>
           `;
         }
       }
     }
+
+    function markLastSyncNow(label = 'Sheets Sync') {
+      const badge = document.getElementById('header-sync-badge');
+      if (!badge) return;
+      const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      badge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200';
+      badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span>Terhubung: ${escapeHtml(label)} (${nowStr})`;
+    }
+
+    const SheetsAPI = {
+      hasEndpoint() {
+        return Boolean(cmsConfig && cmsConfig.apiUrl && /^https?:\/\//i.test(String(cmsConfig.apiUrl).trim()));
+      },
+
+      async fetchAll() {
+        if (!this.hasEndpoint()) {
+          throw new Error('URL Web App Google Apps Script belum diatur.');
+        }
+        const base = String(cmsConfig.apiUrl).trim();
+        const sep = base.includes('?') ? '&' : '?';
+        const ssParam = cmsConfig.spreadsheetId ? `&spreadsheetId=${encodeURIComponent(cmsConfig.spreadsheetId.trim())}` : '';
+        const url = `${base}${sep}_t=${Date.now()}${ssParam}`;
+        const res = await fetch(url, { cache: 'no-store' });
+        const rawText = await res.text();
+        try {
+          return JSON.parse(rawText);
+        } catch (err) {
+          throw new Error('Respon server bukan JSON valid. Pastikan Google Apps Script di-deploy sebagai Web App dengan akses "Anyone".');
+        }
+      },
+
+      async mutate(sheet, operation, payload) {
+        if (!this.hasEndpoint()) {
+          return { ok: false, localOnly: true };
+        }
+        try {
+          const url = String(cmsConfig.apiUrl).trim();
+          const bodyStr = JSON.stringify({
+            spreadsheetId: (cmsConfig.spreadsheetId || '').trim(),
+            sheet,
+            operation,
+            payload,
+          });
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: bodyStr,
+          });
+          const rawText = await res.text();
+          let json = null;
+          try {
+            json = JSON.parse(rawText);
+          } catch (e) {
+            return { ok: false, error: 'Respon Google Apps Script bukan JSON valid. Periksa pengaturan Deploy → Anyone.' };
+          }
+          if (json && json.status === 'ok') {
+            return { ok: true, response: json };
+          }
+          return { ok: false, error: (json && json.message) || 'Gagal menyimpan data ke Google Sheets.' };
+        } catch (err) {
+          return { ok: false, error: err.message || 'Gagal menghubungi server Google Apps Script.' };
+        }
+      },
+    };
 
     async function pullFromSheets() {
       if (!SheetsAPI.hasEndpoint()) {
@@ -1501,6 +1576,25 @@
     // -------------------------------------------------------------------------
     function renderTeamGroupMediaPreviewHtml(rawVal) {
       const m = detectTeamMediaType(rawVal);
+      if (m.kind === 'video-drive') {
+        return `
+          <div class="w-40 h-24 rounded-xl border border-gray-200 overflow-hidden bg-black shrink-0">
+            <video
+              controls
+              muted
+              loop
+              playsinline
+              preload="metadata"
+              referrerpolicy="no-referrer"
+              data-embed-fallback="${escapeHtml(m.embedFallback)}"
+              class="w-full h-full object-cover bg-black"
+            >
+              <source src="${escapeHtml(m.sources[0])}" type="video/mp4" />
+              <source src="${escapeHtml(m.sources[1])}" type="video/mp4" onerror="fallbackAdminDriveVideoToIframe(this)" />
+            </video>
+          </div>
+        `;
+      }
       if (m.kind === 'video-direct') {
         return `<video src="${escapeHtml(m.src)}" controls muted loop playsinline class="w-40 h-24 rounded-xl border border-gray-200 object-cover bg-black shrink-0"></video>`;
       }
