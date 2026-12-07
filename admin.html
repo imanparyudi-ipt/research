@@ -1031,6 +1031,9 @@
             berita: cmsData.berita.map((b) => Object.assign({}, b, {
               gambar: String(b.gambar || '').startsWith('data:') ? '' : b.gambar,
             })),
+            riset: cmsData.riset.map((r) => Object.assign({}, r, {
+              gambar: String(r.gambar || '').startsWith('data:') ? '' : r.gambar,
+            })),
           });
           localStorage.setItem(CMS_DATA_KEY, JSON.stringify(slim));
         } catch (err2) {}
