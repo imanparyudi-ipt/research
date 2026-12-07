@@ -1378,17 +1378,23 @@
 
         if (SheetsAPI.hasEndpoint()) {
           try {
-            await SheetsAPI.mutate('MEDIA', 'uploadMedia', {
+            const upRes = await SheetsAPI.mutate('MEDIA', 'uploadMedia', {
               fileName: file.name || `ipt_team_loop_${Date.now()}.webm`,
               mimeType: finalMime,
               base64Data: finalBase64,
             });
+            if (upRes.ok && upRes.response && upRes.response.url) {
+              const drvId = extractGoogleDriveId(upRes.response.url);
+              if (drvId) {
+                cmsData.profil.team_vid_drive_id = drvId;
+              }
+            }
           } catch (e) {}
         }
 
         return {
           url: 'ipt://team-loop-video#media=chunked-video',
-          note: '✓ Video loop web-ready berhasil dioptimasi! Klik "Simpan Pengaturan Halaman Tim" agar langsung autoplay & looping di web publik.',
+          note: '✓ Video loop web-ready berhasil dioptimasi & disimpan otomatis! Langsung autoplay & looping di web publik.',
           isWarning: false,
         };
       }
@@ -1902,7 +1908,18 @@
         const res = await processMediaFileUpload(file, { allowVideo: true, maxWidth: 960 });
         const inp = document.getElementById('team-group-media-url');
         if (inp) inp.value = res.url;
+        cmsData.profil.team_group_photo = res.url;
+        if (!isVid) {
+          clearChunkedTeamVideoData();
+          delete cmsData.profil.team_vid_drive_id;
+        }
+        persistLocalState();
         refreshTeamGroupMediaPreview(res.url);
+        if (SheetsAPI.hasEndpoint()) {
+          SheetsAPI.mutate('Profil_Web', 'saveProfile', cmsData.profil).then((syncRes) => {
+            if (syncRes && syncRes.ok) markLastSyncNow('Sheets Sync');
+          });
+        }
         if (statusEl) {
           statusEl.className = res.isWarning ? 'text-[11px] text-amber-700 font-semibold' : 'text-[11px] text-emerald-700 font-semibold';
           statusEl.textContent = res.note;
@@ -1926,6 +1943,7 @@
         cmsData.profil.team_group_photo = nextUrl;
         if (!/team-loop-video|#media=chunked-video/i.test(nextUrl)) {
           clearChunkedTeamVideoData();
+          delete cmsData.profil.team_vid_drive_id;
         }
       }
       if (p1) cmsData.profil.team_intro_1_id = p1.value.trim();
@@ -2100,7 +2118,16 @@
                     </div>
                     <div class="text-xs font-bold text-[#1F2937] mt-0.5">${escapeHtml(r.judul_id)}</div>
                     <div class="text-[11px] text-gray-500 mt-0.5">${escapeHtml(r.koordinator || '')}</div>
-                    ${r.tautan ? `<div class="text-[11px] text-[#0077B6] truncate mt-0.5">${escapeHtml(r.tautan)}</div>` : ''}
+                    ${r.tautan ? (() => {
+                      const t = String(r.tautan).trim();
+                      if (/^(https?:\/\/|mailto:)/i.test(t)) {
+                        return `<a href="${escapeHtml(t)}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-[#0077B6] hover:underline truncate mt-0.5 inline-block">${escapeHtml(t)} ↗</a>`;
+                      }
+                      if (/^www\./i.test(t)) {
+                        return `<a href="https://${escapeHtml(t)}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-[#0077B6] hover:underline truncate mt-0.5 inline-block">${escapeHtml(t)} ↗</a>`;
+                      }
+                      return `<div class="text-[11px] text-[#0077B6] truncate mt-0.5">${escapeHtml(t)}</div>`;
+                    })() : ''}
                   </div>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
