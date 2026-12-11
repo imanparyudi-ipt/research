@@ -643,18 +643,6 @@
     let cmsData = {
       berita: [
         {
-          id: 'BRT-001',
-          tanggal: 'Tue Sep 15 2026 00:00:00 GMT+0700 (Waktu Indonesia Barat)',
-          judul_id: 'Mengapa Waktu Seolah Melambat ketika Bahaya Datang?',
-          judul_en: 'Why Does Time Seem to Slow Down When Danger Approaches?',
-          excerpt_id: 'JAKARTA - Penelitian terbaru menunjukkan bahwa sekadar mendengar suara yang mendekat dapat memberi otak waktu lebih lama dari yang sebenarnya untuk mempersiapkan diri menghadapi ba...',
-          excerpt_en: 'JAKARTA - Recent studies show that merely hearing an approaching sound gives the brain expanded temporal perception to prepare for danger...',
-          konten_id: 'JAKARTA - Penelitian terbaru menunjukkan bahwa sekadar mendengar suara yang mendekat dapat memberi otak waktu lebih lama dari yang sebenarnya untuk mempersiapkan diri menghadapi bahaya.',
-          konten_en: 'JAKARTA - Recent studies show that merely hearing an approaching sound gives the brain expanded temporal perception to prepare for danger.',
-          gambar: '',
-          status: 'Published',
-        },
-        {
           id: 'BRT-002',
           tanggal: 'Wed Sep 16 2026 00:00:00 GMT+0700 (Waktu Indonesia Barat)',
           judul_id: 'AI Makin Mirip Manusia, Manusia Makin Mirip AI',
@@ -663,6 +651,18 @@
           excerpt_en: 'KOMPAS.com - Frequent interaction with artificial intelligence has the potential to reshape how humans communicate and present themselves...',
           konten_id: 'KOMPAS.com - Terlalu sering berinteraksi dengan kecerdasan buatan (AI) ternyata berpotensi mengubah cara manusia berkomunikasi dan menampilkan dirinya.',
           konten_en: 'KOMPAS.com - Frequent interaction with artificial intelligence has the potential to reshape how humans communicate and present themselves.',
+          gambar: '',
+          status: 'Published',
+        },
+        {
+          id: 'BRT-001',
+          tanggal: 'Tue Sep 15 2026 00:00:00 GMT+0700 (Waktu Indonesia Barat)',
+          judul_id: 'Mengapa Waktu Seolah Melambat ketika Bahaya Datang?',
+          judul_en: 'Why Does Time Seem to Slow Down When Danger Approaches?',
+          excerpt_id: 'JAKARTA - Penelitian terbaru menunjukkan bahwa sekadar mendengar suara yang mendekat dapat memberi otak waktu lebih lama dari yang sebenarnya untuk mempersiapkan diri menghadapi ba...',
+          excerpt_en: 'JAKARTA - Recent studies show that merely hearing an approaching sound gives the brain expanded temporal perception to prepare for danger...',
+          konten_id: 'JAKARTA - Penelitian terbaru menunjukkan bahwa sekadar mendengar suara yang mendekat dapat memberi otak waktu lebih lama dari yang sebenarnya untuk mempersiapkan diri menghadapi bahaya.',
+          konten_en: 'JAKARTA - Recent studies show that merely hearing an approaching sound gives the brain expanded temporal perception to prepare for danger.',
           gambar: '',
           status: 'Published',
         },
@@ -964,6 +964,71 @@
       return `${prefix}-${String(maxNum + 1).padStart(3, '0')}`;
     }
 
+    function parseBeritaTimestamp(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return NaN;
+      const cleaned = s.replace(/\s*\([^)]*\)\s*$/g, '').trim();
+      const direct = Date.parse(cleaned);
+      if (!Number.isNaN(direct)) return direct;
+
+      const dmy = cleaned.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+      if (dmy) {
+        return new Date(
+          Number(dmy[3]),
+          Number(dmy[2]) - 1,
+          Number(dmy[1]),
+          Number(dmy[4] || 0),
+          Number(dmy[5] || 0),
+          Number(dmy[6] || 0)
+        ).getTime();
+      }
+
+      const bulanMap = {
+        januari: 0, jan: 0,
+        februari: 1, feb: 1,
+        maret: 2, mar: 2,
+        april: 3, apr: 3,
+        mei: 4, may: 4,
+        juni: 5, jun: 5,
+        juli: 6, jul: 6,
+        agustus: 7, agu: 7, agt: 7, aug: 7,
+        september: 8, sep: 8, sept: 8,
+        oktober: 9, okt: 9, oct: 9,
+        november: 10, nov: 10,
+        desember: 11, des: 11, dec: 11,
+      };
+      const idMatch = cleaned.toLowerCase().match(/(\d{1,2})\s+([a-z]+)\s+(\d{4})/);
+      if (idMatch && bulanMap[idMatch[2]] !== undefined) {
+        return new Date(Number(idMatch[3]), bulanMap[idMatch[2]], Number(idMatch[1])).getTime();
+      }
+      return NaN;
+    }
+
+    function extractBeritaIdNumber(idStr) {
+      const m = String(idStr || '').trim().match(/(\d+)/);
+      return m ? parseInt(m[1], 10) : -1;
+    }
+
+    function sortBeritaNewestFirst(list) {
+      if (!Array.isArray(list)) return [];
+      return list
+        .map((item, originalIdx) => ({ item, originalIdx }))
+        .sort((a, b) => {
+          const tA = parseBeritaTimestamp(a.item.tanggal);
+          const tB = parseBeritaTimestamp(b.item.tanggal);
+          if (!Number.isNaN(tA) && !Number.isNaN(tB) && tB !== tA) {
+            return tB - tA;
+          }
+          const idA = extractBeritaIdNumber(a.item.id);
+          const idB = extractBeritaIdNumber(b.item.id);
+          if (idB !== idA) {
+            return idB - idA;
+          }
+          return b.originalIdx - a.originalIdx;
+        })
+        .map((entry) => entry.item);
+    }
+
     let toastTimer = null;
     function showToast(message, type = 'info') {
       const el = document.getElementById('toast-banner');
@@ -1002,7 +1067,7 @@
         if (rawData) {
           const parsedData = JSON.parse(rawData);
           if (parsedData && typeof parsedData === 'object') {
-            if (Array.isArray(parsedData.berita)) cmsData.berita = parsedData.berita;
+            if (Array.isArray(parsedData.berita)) cmsData.berita = sortBeritaNewestFirst(parsedData.berita);
             if (Array.isArray(parsedData.acara)) cmsData.acara = parsedData.acara;
             if (Array.isArray(parsedData.tim)) {
               cmsData.tim = parsedData.tim.map((t) => Object.assign({}, t, { kategori: normalizeTeamCategory(t.kategori) }));
@@ -1167,7 +1232,7 @@
         if (!res || res.status === 'error') {
           throw new Error((res && res.message) || 'Gagal membaca data dari Google Sheets.');
         }
-        if (Array.isArray(res.berita) && res.berita.length) cmsData.berita = res.berita;
+        if (Array.isArray(res.berita) && res.berita.length) cmsData.berita = sortBeritaNewestFirst(res.berita);
         if (Array.isArray(res.acara) && res.acara.length) cmsData.acara = res.acara;
         if (Array.isArray(res.tim) && res.tim.length) {
           cmsData.tim = res.tim.map((t) => Object.assign({}, t, { kategori: normalizeTeamCategory(t.kategori) }));
@@ -1497,13 +1562,14 @@
     // MODULE 1: BERITA TERKINI
     // -------------------------------------------------------------------------
     function renderBeritaModule() {
+      cmsData.berita = sortBeritaNewestFirst(cmsData.berita);
       const stage = document.getElementById('admin-module-stage');
       stage.innerHTML = `
         <div class="bg-white rounded-2xl border border-gray-200 p-6 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="text-base font-bold text-[#1F2937]">Manajemen Berita Terkini</h2>
-              <p class="text-xs text-gray-500">Kelola artikel berita dwibahasa (ID / EN) yang tampil di halaman utama.</p>
+              <p class="text-xs text-gray-500">Kelola artikel berita dwibahasa (ID / EN) yang tampil di halaman utama (diurutkan terbaru di atas).</p>
             </div>
             <button type="button" onclick="openBeritaModal('create')" class="px-4 py-2 rounded-xl bg-[#0077B6] hover:bg-[#0082C8] text-white text-xs font-semibold">
               + Tambah Berita Baru
@@ -1613,6 +1679,7 @@
       } else {
         cmsData.berita.unshift(item);
       }
+      cmsData.berita = sortBeritaNewestFirst(cmsData.berita);
 
       persistLocalState();
       closeModal('modal-berita');
@@ -2644,51 +2711,11 @@
       '    var s = item[h] !== undefined ? String(item[h]) : "";',
       '    return s.length > 49500 ? s.slice(0, 49500) : s;',
       '  });',
-      '  sheet.appendRow(row);',
-      '}',
-      '',
-      'function updateSheetObjectById(ss, name, item) {',
-      '  var sheet = getOrCreateSheet(ss, name);',
-      '  var values = sheet.getDataRange().getValues();',
-      '  if (values.length < 2) {',
-      '    appendSheetObject(ss, name, item);',
-      '    return;',
-      '  }',
-      '  var headers = values[0].map(function(h) { return String(h).trim(); }).filter(Boolean);',
-      '  Object.keys(item).forEach(function(k) {',
-      '    if (headers.indexOf(k) === -1) {',
-      '      headers.push(k);',
-      '      sheet.getRange(1, headers.length).setValue(k);',
-      '    }',
-      '  });',
-      '  var idCol = headers.indexOf("id");',
-      '  if (idCol === -1) return;',
-      '  for (var i = 1; i < values.length; i++) {',
-      '    if (String(values[i][idCol]).trim() === String(item.id).trim()) {',
-      '      var row = headers.map(function(h) {',
-      '        var oldCol = values[0].map(function(x) { return String(x).trim(); }).indexOf(h);',
-      '        var prevVal = oldCol >= 0 ? values[i][oldCol] : "";',
-      '        var s = item[h] !== undefined ? String(item[h]) : String(prevVal || "");',
-      '        return s.length > 49500 ? s.slice(0, 49500) : s;',
-      '      });',
-      '      sheet.getRange(i + 1, 1, 1, headers.length).setValues([row]);',
-      '      return;',
-      '    }',
-      '  }',
-      '  appendSheetObject(ss, name, item);',
-      '}',
-      '',
-      'function deleteSheetObjectById(ss, name, id) {',
-      '  var sheet = getOrCreateSheet(ss, name);',
-      '  var values = sheet.getDataRange().getValues();',
-      '  if (values.length < 2) return;',
-      '  var headers = values[0].map(function(h) { return String(h).trim(); });',
-      '  var idCol = headers.indexOf("id");',
-      '  if (idCol === -1) return;',
-      '  for (var i = values.length - 1; i >= 1; i--) {',
-      '    if (String(values[i][idCol]).trim() === String(id).trim()) {',
-      '      sheet.deleteRow(i + 1);',
-      '    }',
+      '  if (String(name).trim().toLowerCase() === "berita") {',
+      '    sheet.insertRowBefore(2);',
+      '    sheet.getRange(2, 1, 1, headers.length).setValues([row]);',
+      '  } else {',
+      '    sheet.appendRow(row);',
       '  }',
       '}',
       '',
