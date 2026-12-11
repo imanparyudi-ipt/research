@@ -573,18 +573,6 @@
 
     let newsArticles = [
       {
-        id: 'BRT-001',
-        tanggal: 'Tue Sep 15 2026 00:00:00 GMT+0700 (Waktu Indonesia Barat)',
-        judul_id: 'Mengapa Waktu Seolah Melambat ketika Bahaya Datang?',
-        judul_en: 'Why Does Time Seem to Slow Down When Danger Approaches?',
-        excerpt_id: 'JAKARTA - Penelitian terbaru menunjukkan bahwa sekadar mendengar suara yang mendekat dapat memberi otak waktu lebih lama dari yang sebenarnya untuk mempersiapkan diri menghadapi ba...',
-        excerpt_en: 'JAKARTA - Recent studies show that merely hearing an approaching sound gives the brain expanded temporal perception to prepare for danger...',
-        konten_id: 'JAKARTA - Penelitian terbaru menunjukkan bahwa sekadar mendengar suara yang mendekat dapat memberi otak waktu lebih lama dari yang sebenarnya untuk mempersiapkan diri menghadapi bahaya.',
-        konten_en: 'JAKARTA - Recent studies show that merely hearing an approaching sound gives the brain expanded temporal perception to prepare for danger.',
-        gambar: '',
-        fallback: FALLBACK_THUMB_CLOCK,
-      },
-      {
         id: 'BRT-002',
         tanggal: 'Wed Sep 16 2026 00:00:00 GMT+0700 (Waktu Indonesia Barat)',
         judul_id: 'AI Makin Mirip Manusia, Manusia Makin Mirip AI',
@@ -595,6 +583,18 @@
         konten_en: 'KOMPAS.com - Frequent interaction with artificial intelligence has the potential to reshape how humans communicate and present themselves.',
         gambar: '',
         fallback: FALLBACK_THUMB_AI,
+      },
+      {
+        id: 'BRT-001',
+        tanggal: 'Tue Sep 15 2026 00:00:00 GMT+0700 (Waktu Indonesia Barat)',
+        judul_id: 'Mengapa Waktu Seolah Melambat ketika Bahaya Datang?',
+        judul_en: 'Why Does Time Seem to Slow Down When Danger Approaches?',
+        excerpt_id: 'JAKARTA - Penelitian terbaru menunjukkan bahwa sekadar mendengar suara yang mendekat dapat memberi otak waktu lebih lama dari yang sebenarnya untuk mempersiapkan diri menghadapi ba...',
+        excerpt_en: 'JAKARTA - Recent studies show that merely hearing an approaching sound gives the brain expanded temporal perception to prepare for danger...',
+        konten_id: 'JAKARTA - Penelitian terbaru menunjukkan bahwa sekadar mendengar suara yang mendekat dapat memberi otak waktu lebih lama dari yang sebenarnya untuk mempersiapkan diri menghadapi bahaya.',
+        konten_en: 'JAKARTA - Recent studies show that merely hearing an approaching sound gives the brain expanded temporal perception to prepare for danger.',
+        gambar: '',
+        fallback: FALLBACK_THUMB_CLOCK,
       },
     ];
 
@@ -1020,9 +1020,74 @@
       return 'Researcher';
     }
 
+    function parseBeritaTimestamp(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return NaN;
+      const cleaned = s.replace(/\s*\([^)]*\)\s*$/g, '').trim();
+      const direct = Date.parse(cleaned);
+      if (!Number.isNaN(direct)) return direct;
+
+      const dmy = cleaned.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+      if (dmy) {
+        return new Date(
+          Number(dmy[3]),
+          Number(dmy[2]) - 1,
+          Number(dmy[1]),
+          Number(dmy[4] || 0),
+          Number(dmy[5] || 0),
+          Number(dmy[6] || 0)
+        ).getTime();
+      }
+
+      const bulanMap = {
+        januari: 0, jan: 0,
+        februari: 1, feb: 1,
+        maret: 2, mar: 2,
+        april: 3, apr: 3,
+        mei: 4, may: 4,
+        juni: 5, jun: 5,
+        juli: 6, jul: 6,
+        agustus: 7, agu: 7, agt: 7, aug: 7,
+        september: 8, sep: 8, sept: 8,
+        oktober: 9, okt: 9, oct: 9,
+        november: 10, nov: 10,
+        desember: 11, des: 11, dec: 11,
+      };
+      const idMatch = cleaned.toLowerCase().match(/(\d{1,2})\s+([a-z]+)\s+(\d{4})/);
+      if (idMatch && bulanMap[idMatch[2]] !== undefined) {
+        return new Date(Number(idMatch[3]), bulanMap[idMatch[2]], Number(idMatch[1])).getTime();
+      }
+      return NaN;
+    }
+
+    function extractBeritaIdNumber(idStr) {
+      const m = String(idStr || '').trim().match(/(\d+)/);
+      return m ? parseInt(m[1], 10) : -1;
+    }
+
+    function sortBeritaNewestFirst(list) {
+      if (!Array.isArray(list)) return [];
+      return list
+        .map((item, originalIdx) => ({ item, originalIdx }))
+        .sort((a, b) => {
+          const tA = parseBeritaTimestamp(a.item.tanggal);
+          const tB = parseBeritaTimestamp(b.item.tanggal);
+          if (!Number.isNaN(tA) && !Number.isNaN(tB) && tB !== tA) {
+            return tB - tA;
+          }
+          const idA = extractBeritaIdNumber(a.item.id);
+          const idB = extractBeritaIdNumber(b.item.id);
+          if (idB !== idA) {
+            return idB - idA;
+          }
+          return b.originalIdx - a.originalIdx;
+        })
+        .map((entry) => entry.item);
+    }
+
     function normalizeBeritaRows(rows) {
       if (!Array.isArray(rows) || rows.length === 0) return null;
-      return rows
+      const mapped = rows
         .filter((r) => getSheetField(r, ['status'], 'Published').toLowerCase() !== 'draft')
         .map((r, idx) => {
           const judulId = getSheetField(r, ['judul_id', 'judul', 'title'], 'Berita IPT Research');
@@ -1040,6 +1105,7 @@
             fallback: idx % 2 === 0 ? FALLBACK_THUMB_CLOCK : FALLBACK_THUMB_AI,
           };
         });
+      return sortBeritaNewestFirst(mapped);
     }
 
     function normalizeAcaraRows(rows) {
@@ -1667,6 +1733,7 @@
 
       // 1. HOME VIEW
       if (currentRoute === 'home') {
+        newsArticles = sortBeritaNewestFirst(newsArticles);
         updateHeroBanner(true);
         stage.innerHTML = `
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start animate-view">
