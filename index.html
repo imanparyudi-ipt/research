@@ -1283,7 +1283,7 @@
                   href="${escapeHtml(directHref)}"
                   ${directHref.startsWith('http') ? 'target="_blank" rel="noopener noreferrer"' : ''}
                   title="Buka tautan: ${escapeHtml(rawLink)}"
-                  class="w-full sm:w-[180px] h-[116px] rounded border border-gray-200 overflow-hidden shrink-0 bg-gray-100 block group"
+                  class="w-full sm:w-[188px] h-[124px] rounded border border-gray-200 overflow-hidden shrink-0 bg-slate-50 flex items-center justify-center group"
                 >
                   <img
                     src="${escapeHtml(itemImg.src)}"
@@ -1291,14 +1291,14 @@
                     onerror="handleSmartImageError(this, FALLBACK_THUMB_AI)"
                     referrerpolicy="no-referrer"
                     alt="${escapeHtml(title)}"
-                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
                   />
                 </a>`
               : `<button
                   type="button"
                   onclick="openRisetDetailModal('${escapeHtml(item.id)}')"
                   title="Klik untuk memperbesar gambar &amp; detail"
-                  class="w-full sm:w-[180px] h-[116px] rounded border border-gray-200 overflow-hidden shrink-0 bg-gray-100 block group"
+                  class="w-full sm:w-[188px] h-[124px] rounded border border-gray-200 overflow-hidden shrink-0 bg-slate-50 flex items-center justify-center group"
                 >
                   <img
                     src="${escapeHtml(itemImg.src)}"
@@ -1306,7 +1306,7 @@
                     onerror="handleSmartImageError(this, FALLBACK_THUMB_AI)"
                     referrerpolicy="no-referrer"
                     alt="${escapeHtml(title)}"
-                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
                   />
                 </button>`}
           ` : ''}
@@ -1847,14 +1847,14 @@
           stage.innerHTML = `
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start animate-view">
               <div class="lg:col-span-8 space-y-6">
-                <div class="rounded overflow-hidden border border-gray-200 bg-gray-100 relative">
+                <div class="rounded overflow-hidden border border-gray-200 bg-slate-50 relative">
                   <img
                     src="${escapeHtml(activeImg.src)}"
                     data-fallbacks="${encodeFallbacksAttr(activeImg.fallbacks)}"
                     onerror="handleSmartImageError(this, FALLBACK_GROUP_BANNER)"
                     referrerpolicy="no-referrer"
                     alt="${escapeHtml(activeCaption)}"
-                    class="w-full h-[240px] sm:h-[340px] object-cover"
+                    class="w-full h-auto max-h-[680px] object-contain mx-auto block"
                   />
                   ${projectGalleryPhotos.length > 1 ? `
                     <button type="button" onclick="stepProjectGallery(-1)" aria-label="Foto Sebelumnya" class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/55 hover:bg-black/75 text-white flex items-center justify-center text-sm font-bold">‹</button>
@@ -1867,13 +1867,13 @@
                 </div>
 
                 ${projectGalleryPhotos.length > 1 ? `
-                  <div class="flex items-center gap-2 overflow-x-auto pb-1">
+                  <div class="flex items-center gap-2.5 overflow-x-auto pb-1">
                     ${projectGalleryPhotos.map((ph, idx) => {
                       const th = resolveSmartImageUrl(ph.url, FALLBACK_THUMB_AI);
                       const isSel = idx === (projectGalleryIndex % projectGalleryPhotos.length);
                       return `
-                        <button type="button" onclick="selectProjectGallerySlide(${idx})" class="w-20 h-14 rounded overflow-hidden border-2 shrink-0 ${isSel ? 'border-[#0077B6]' : 'border-transparent opacity-70 hover:opacity-100'}">
-                          <img src="${escapeHtml(th.src)}" data-fallbacks="${encodeFallbacksAttr(th.fallbacks)}" onerror="handleSmartImageError(this, FALLBACK_THUMB_AI)" referrerpolicy="no-referrer" alt="" class="w-full h-full object-cover" />
+                        <button type="button" onclick="selectProjectGallerySlide(${idx})" class="w-24 h-16 rounded overflow-hidden border-2 shrink-0 bg-slate-50 flex items-center justify-center ${isSel ? 'border-[#0077B6]' : 'border-gray-200 opacity-75 hover:opacity-100'}">
+                          <img src="${escapeHtml(th.src)}" data-fallbacks="${encodeFallbacksAttr(th.fallbacks)}" onerror="handleSmartImageError(this, FALLBACK_THUMB_AI)" referrerpolicy="no-referrer" alt="" class="w-full h-full object-contain" />
                         </button>
                       `;
                     }).join('')}
@@ -2278,7 +2278,7 @@
               onerror="handleSmartImageError(this, FALLBACK_THUMB_AI)"
               referrerpolicy="no-referrer"
               alt="${escapeHtml(title)}"
-              class="w-full max-h-[340px] object-cover rounded-lg border border-gray-200 bg-gray-100"
+              class="w-full h-auto max-h-[70vh] object-contain rounded-lg border border-gray-200 bg-slate-50"
             />
           ` : ''}
           <p class="text-xs sm:text-[13px] text-[#374151] leading-relaxed whitespace-pre-line">${escapeHtml(item.deskripsi)}</p>
