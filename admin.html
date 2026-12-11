@@ -2956,7 +2956,7 @@
             </div>
           </div>
           <div class="max-w-4xl mx-auto px-6 py-8 space-y-5">
-            <img src="${escapeHtml(resolvePreviewImageUrl(firstUrl))}" onerror="this.src=FALLBACK_PLACEHOLDER" alt="" class="w-full h-60 object-cover rounded border border-gray-200 bg-gray-100" />
+            <img src="${escapeHtml(resolvePreviewImageUrl(firstUrl))}" onerror="this.src=FALLBACK_PLACEHOLDER" alt="" class="w-full h-auto max-h-[540px] object-contain rounded border border-gray-200 bg-slate-50" />
             <p class="text-xs text-gray-700 leading-relaxed">${escapeHtml(previewLang === 'en' ? (p.project_gallery_intro_en || p.project_gallery_intro_id) : p.project_gallery_intro_id)}</p>
           </div>
         `;
