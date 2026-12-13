@@ -552,12 +552,30 @@
           </div>
           <div>
             <label class="block font-semibold text-gray-700 mb-1">Tautan / Label Publikasi</label>
-            <input type="text" id="riset-tautan" placeholder="https://... atau IEEE / ICIIRDS 2026" class="w-full px-3 py-2 rounded-lg border border-gray-300" />
+            <input type="text" id="riset-tautan" placeholder="https://doi.org/... atau IEEE / ICIIRDS 2026" class="w-full px-3 py-2 rounded-lg border border-gray-300" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 rounded-xl bg-blue-50/50 border border-blue-100">
+          <div>
+            <label class="block font-semibold text-gray-700 mb-1">Jurnal / Konferensi (Khusus Publikasi)</label>
+            <input type="text" id="riset-venue" placeholder="IEEE Access / ICIIRDS 2026" class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white" />
+          </div>
+          <div>
+            <label class="block font-semibold text-gray-700 mb-1">Nomor DOI (Opsional)</label>
+            <input type="text" id="riset-doi" placeholder="10.1109/ACCESS.2026..." class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white" />
+          </div>
+          <div class="flex flex-col justify-center">
+            <label class="block font-semibold text-gray-700 mb-1">Status Unggulan</label>
+            <label class="inline-flex items-center gap-2 text-xs text-gray-700 cursor-pointer pt-1">
+              <input type="checkbox" id="riset-unggulan" class="rounded border-gray-300 text-[#0077B6]" />
+              <span>Publikasi Unggulan (★)</span>
+            </label>
           </div>
         </div>
 
         <div>
-          <label class="block font-semibold text-gray-700 mb-1">Deskripsi Lengkap *</label>
+          <label class="block font-semibold text-gray-700 mb-1">Deskripsi / Abstrak Lengkap *</label>
           <textarea id="riset-deskripsi" rows="4" class="w-full px-3 py-2 rounded-lg border border-gray-300" required></textarea>
         </div>
 
@@ -783,6 +801,20 @@
           tahun: '2026',
           deskripsi: 'Pelatihan intensif berbasis studi kasus mengenai ketahanan model AI terhadap adversarial attacks, kebocoran data latih, dan kepatuhan privasi.',
           tautan: 'Program Sertifikasi Pelatihan',
+          gambar: '',
+        },
+        {
+          id: 'PUB-001',
+          kategori: 'Publikasi Ilmiah',
+          judul_id: 'Multi-Criteria Collaborative Filtering with Hybrid Knowledge Graph Embeddings for Cold-Start Mitigation',
+          judul_en: 'Multi-Criteria Collaborative Filtering with Hybrid Knowledge Graph Embeddings for Cold-Start Mitigation',
+          koordinator: 'Dr. Iman Paryudi, Dr. Aditya Pratama, S. Rahmawati',
+          venue: 'IEEE Access — Special Section on Applied Artificial Intelligence & Data Science',
+          tahun: '2026',
+          doi: '10.1109/ACCESS.2026.3410928',
+          unggulan: 'Ya',
+          deskripsi: 'Penelitian ini mengusulkan arsitektur penyematan graf pengetahuan hibrida pada sistem rekomendasi multi-kriteria untuk mengatasi masalah cold-start pada skala data industri.',
+          tautan: 'https://doi.org/10.1109/ACCESS.2026.3410928',
           gambar: '',
         },
       ],
@@ -2159,8 +2191,8 @@
         <div class="bg-white rounded-2xl border border-gray-200 p-6 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 class="text-base font-bold text-[#1F2937]">Manajemen Riset, Layanan &amp; Pelatihan</h2>
-              <p class="text-xs text-gray-500">Kelola konten untuk menu <em>Riset</em>, <em>Penelitian Terapan</em>, <em>Layanan Profesional</em>, <em>Pelatihan</em>, dan <em>Bekerja di IPT</em>.</p>
+              <h2 class="text-base font-bold text-[#1F2937]">Manajemen Riset, Publikasi, Layanan &amp; Pelatihan</h2>
+              <p class="text-xs text-gray-500">Kelola konten untuk menu <em>Riset</em>, <em>Publikasi Ilmiah</em>, <em>Penelitian Terapan</em>, <em>Layanan Profesional</em>, <em>Pelatihan</em>, dan <em>Bekerja di IPT</em>.</p>
             </div>
             <button type="button" onclick="openRisetModal('create')" class="px-4 py-2 rounded-xl bg-[#0077B6] hover:bg-[#0082C8] text-white text-xs font-semibold">
               + Tambah Item Baru
@@ -2168,7 +2200,7 @@
           </div>
 
           <div class="flex flex-wrap gap-2">
-            ${['ALL', 'Riset', 'Penelitian Terapan', 'Layanan Profesional', 'Pelatihan Keamanan', 'Bekerja di IPT'].map((cat) => `
+            ${['ALL', 'Publikasi Ilmiah', 'Riset', 'Penelitian Terapan', 'Layanan Profesional', 'Pelatihan Keamanan', 'Bekerja di IPT'].map((cat) => `
               <button type="button" onclick="risetCategoryFilter = '${cat}'; renderRisetModule()" class="px-3 py-1.5 rounded-lg text-xs font-semibold border ${risetCategoryFilter === cat ? 'bg-[#0077B6] text-white border-[#0077B6]' : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-50'}">
                 ${cat === 'ALL' ? `Semua (${cmsData.riset.length})` : cat}
               </button>
@@ -2187,7 +2219,7 @@
                       <span class="text-[11px] text-gray-400">${escapeHtml(r.tahun || '2026')}</span>
                     </div>
                     <div class="text-xs font-bold text-[#1F2937] mt-0.5">${escapeHtml(r.judul_id)}</div>
-                    <div class="text-[11px] text-gray-500 mt-0.5">${escapeHtml(r.koordinator || '')}</div>
+                    <div class="text-[11px] text-gray-500 mt-0.5">${escapeHtml(r.koordinator || '')}${r.venue ? ` • ${escapeHtml(r.venue)}` : ''}</div>
                     ${r.tautan ? (() => {
                       const t = String(r.tautan).trim();
                       if (/^(https?:\/\/|mailto:)/i.test(t)) {
@@ -2345,18 +2377,24 @@
         document.getElementById('riset-judul-en').value = item.judul_en || '';
         document.getElementById('riset-koordinator').value = item.koordinator || '';
         document.getElementById('riset-tautan').value = item.tautan || '';
+        document.getElementById('riset-venue').value = item.venue || '';
+        document.getElementById('riset-doi').value = item.doi || '';
+        document.getElementById('riset-unggulan').checked = ['ya', 'yes', 'true', '1', 'top', 'unggulan'].includes(String(item.unggulan || '').toLowerCase());
         document.getElementById('riset-deskripsi').value = item.deskripsi || '';
         document.getElementById('riset-gambar').value = item.gambar || '';
         previewRisetImage(item.gambar || '');
       } else {
         document.getElementById('modal-riset-title').textContent = 'Tambah Item Baru';
         document.getElementById('riset-id').value = nextEntityId('RST', cmsData.riset);
-        document.getElementById('riset-kategori').value = 'Riset - Proyek Riset';
+        document.getElementById('riset-kategori').value = 'Publikasi Ilmiah';
         document.getElementById('riset-tahun').value = '2026';
         document.getElementById('riset-judul-id').value = '';
         document.getElementById('riset-judul-en').value = '';
         document.getElementById('riset-koordinator').value = 'Dr. Iman Paryudi';
         document.getElementById('riset-tautan').value = '';
+        document.getElementById('riset-venue').value = '';
+        document.getElementById('riset-doi').value = '';
+        document.getElementById('riset-unggulan').checked = true;
         document.getElementById('riset-deskripsi').value = '';
         document.getElementById('riset-gambar').value = '';
         previewRisetImage('');
@@ -2375,14 +2413,14 @@
       const st = document.getElementById('riset-upload-status');
       if (st) st.textContent = 'Memproses foto...';
       try {
-        const res = await processMediaFileUpload(file, { allowVideo: false, maxWidth: 680 });
+        const res = await processMediaFileUpload(file, { allowVideo: false, maxWidth: 720 });
         document.getElementById('riset-gambar').value = res.url;
         previewRisetImage(res.url);
         if (st) st.textContent = res.note;
         showToast(res.note, 'success');
       } catch (err) {
-        if (st) st.textContent = `Gagal upload foto: ${err.message}`;
-        showToast(`Gagal upload foto: ${err.message}`, 'warn');
+        if (st) st.textContent = `Gagal memproses foto: ${err.message}`;
+        showToast(`Gagal memproses foto: ${err.message}`, 'warn');
       }
       e.target.value = '';
     }
@@ -2398,6 +2436,9 @@
         judul_en: document.getElementById('riset-judul-en').value.trim() || document.getElementById('riset-judul-id').value.trim(),
         koordinator: document.getElementById('riset-koordinator').value.trim(),
         tautan: document.getElementById('riset-tautan').value.trim(),
+        venue: document.getElementById('riset-venue').value.trim(),
+        doi: document.getElementById('riset-doi').value.trim(),
+        unggulan: document.getElementById('riset-unggulan').checked ? 'Ya' : 'Tidak',
         deskripsi: document.getElementById('riset-deskripsi').value.trim(),
         gambar: document.getElementById('riset-gambar').value.trim(),
       };
@@ -2716,6 +2757,55 @@
       '    sheet.getRange(2, 1, 1, headers.length).setValues([row]);',
       '  } else {',
       '    sheet.appendRow(row);',
+      '  }',
+      '}',
+      '',
+      'function updateSheetObjectById(ss, name, item) {',
+      '  var sheet = getOrCreateSheet(ss, name);',
+      '  var values = sheet.getDataRange().getValues();',
+      '  if (values.length < 2) {',
+      '    appendSheetObject(ss, name, item);',
+      '    return;',
+      '  }',
+      '  var headers = values[0].map(function(h) { return String(h).trim(); });',
+      '  var idCol = headers.indexOf("id");',
+      '  if (idCol === -1) {',
+      '    appendSheetObject(ss, name, item);',
+      '    return;',
+      '  }',
+      '  Object.keys(item).forEach(function(k) {',
+      '    if (headers.indexOf(k) === -1) {',
+      '      headers.push(k);',
+      '      sheet.getRange(1, headers.length).setValue(k);',
+      '    }',
+      '  });',
+      '  for (var r = 1; r < values.length; r++) {',
+      '    if (String(values[r][idCol]).trim() === String(item.id).trim()) {',
+      '      var updatedRow = headers.map(function(h, idx) {',
+      '        if (item[h] !== undefined) {',
+      '          var s = String(item[h]);',
+      '          return s.length > 49500 ? s.slice(0, 49500) : s;',
+      '        }',
+      '        return values[r][idx] !== undefined ? values[r][idx] : "";',
+      '      });',
+      '      sheet.getRange(r + 1, 1, 1, headers.length).setValues([updatedRow]);',
+      '      return;',
+      '    }',
+      '  }',
+      '  appendSheetObject(ss, name, item);',
+      '}',
+      '',
+      'function deleteSheetObjectById(ss, name, targetId) {',
+      '  var sheet = getOrCreateSheet(ss, name);',
+      '  var values = sheet.getDataRange().getValues();',
+      '  if (values.length < 2) return;',
+      '  var headers = values[0].map(function(h) { return String(h).trim(); });',
+      '  var idCol = headers.indexOf("id");',
+      '  if (idCol === -1) return;',
+      '  for (var r = values.length - 1; r >= 1; r--) {',
+      '    if (String(values[r][idCol]).trim() === String(targetId).trim()) {',
+      '      sheet.deleteRow(r + 1);',
+      '    }',
       '  }',
       '}',
       '',
