@@ -419,7 +419,7 @@
        ===================================================================== -->
   <script>
     const DEFAULT_SHEETS_API_URL = "https://script.google.com/macros/s/AKfycbw6i9CuqAMD82O-EPMonVYZ8-C_acvHu13yV7vdhfqbB-phzqcyp8zq3RpA0wSAuhkqyg/exec"; // <-- TEMPEL URL /exec GOOGLE APPS SCRIPT ANDA DI SINI
-    const APP_BUILD_VERSION = "2026.12.07.v16";
+    const APP_BUILD_VERSION = "2026.12.13.v17";
     const PUBLIC_BUILD_KEY = "ipt_research_public_build_v";
     const PUBLIC_CACHE_KEY = "ipt_research_public_sheets_cache_v10";
     const CMS_DATA_KEY = "ipt_research_cms_data_v1";
@@ -506,7 +506,6 @@
         glance_heading: 'IPT Research sekilas',
         footer_contact: 'Kontak',
         footer_rights: 'Seluruh hak cipta dilindungi.',
-        home_riset_heading: 'Riset, Penelitian Terapan & Layanan:',
         team_sections: ['Management', 'Researcher', 'Staff', 'Alumni'],
       },
       en: {
@@ -514,7 +513,7 @@
         nav_riset: 'Research',
         nav_terapan: 'Applied Research',
         nav_layanan: 'Professional Services',
-        nav_pelatihan: 'Training',
+        nav_pelatihan: 'Trainings',
         nav_acara: 'Events',
         nav_karir: 'Working at IPT',
         nav_tentang: 'About',
@@ -523,27 +522,26 @@
         sub_proyek: 'Research Projects',
         sub_kelompok: 'Research Groups',
         sub_advisori: 'AI Studies & Advisory',
-        sub_pengajaran: 'Teaching | Courses',
-        sub_bimbingan: 'Thesis Supervision',
+        sub_pengajaran: 'Teaching & Courses',
+        sub_bimbingan: 'Thesis & Dissertation Supervision',
         sub_konferensi: 'Scientific Conferences',
-        sub_terapan_all: 'Applied Research Programs & PoC',
+        sub_terapan_all: 'Applied Research & PoC Programs',
         sub_tim: 'Team',
         sub_profil: 'Research Center Profile',
         sub_mitra: 'Partners & Network',
         sub_kontak: 'Contact',
         news_heading: 'Recent News:',
-        read_more: 'More »',
+        read_more: 'Read more »',
         events_heading: 'Upcoming events @ IPT',
         glance_heading: 'IPT Research at a glance',
         footer_contact: 'Contact',
         footer_rights: 'All rights reserved.',
-        home_riset_heading: 'Research, Applied Research & Services:',
         team_sections: ['Management', 'Researcher', 'Staff', 'Alumni'],
       },
     };
 
     // -------------------------------------------------------------------------
-    // DEFAULT INSTITUTIONAL DATA (OVERWRITTEN AUTOMATICALLY BY CMS / SHEETS)
+    // DEFAULT DATA MODELS (SYNCHRONIZED WITH ADMIN CMS & GOOGLE SHEETS)
     // -------------------------------------------------------------------------
     let siteProfile = {
       hero_title_id: 'IPT Research adalah pusat penelitian untuk aplikasi AI dan Data Science',
@@ -579,10 +577,11 @@
         judul_en: 'AI Becomes More Human-Like, Humans Become More AI-Like',
         excerpt_id: 'KOMPAS.com - Terlalu sering berinteraksi dengan kecerdasan buatan (AI) ternyata berpotensi mengubah cara manusia berkomunikasi dan menampilkan dirinya. Hal tersebut diungkapkan par...',
         excerpt_en: 'KOMPAS.com - Frequent interaction with artificial intelligence has the potential to reshape how humans communicate and present themselves...',
-        konten_id: 'KOMPAS.com - Terlalu sering berinteraksi dengan kecerdasan buatan (AI) ternyata berpotensi mengubah cara manusia berkomunikasi dan menampilkan dirinya.',
-        konten_en: 'KOMPAS.com - Frequent interaction with artificial intelligence has the potential to reshape how humans communicate and present themselves.',
+        konten_id: 'KOMPAS.com - Terlalu sering berinteraksi dengan kecerdasan buatan (AI) ternyata berpotensi mengubah cara manusia berkomunikasi dan menampilkan dirinya. Para peneliti IPT Research menyoroti pentingnya etika interaksi manusia-AI serta penguatan literasi kritis.',
+        konten_en: 'KOMPAS.com - Frequent interaction with artificial intelligence has the potential to reshape how humans communicate and present themselves. IPT Research scientists highlight human-AI interaction ethics and critical literacy.',
         gambar: '',
         fallback: FALLBACK_THUMB_AI,
+        status: 'Published',
       },
       {
         id: 'BRT-001',
@@ -591,10 +590,11 @@
         judul_en: 'Why Does Time Seem to Slow Down When Danger Approaches?',
         excerpt_id: 'JAKARTA - Penelitian terbaru menunjukkan bahwa sekadar mendengar suara yang mendekat dapat memberi otak waktu lebih lama dari yang sebenarnya untuk mempersiapkan diri menghadapi ba...',
         excerpt_en: 'JAKARTA - Recent studies show that merely hearing an approaching sound gives the brain expanded temporal perception to prepare for danger...',
-        konten_id: 'JAKARTA - Penelitian terbaru menunjukkan bahwa sekadar mendengar suara yang mendekat dapat memberi otak waktu lebih lama dari yang sebenarnya untuk mempersiapkan diri menghadapi bahaya.',
-        konten_en: 'JAKARTA - Recent studies show that merely hearing an approaching sound gives the brain expanded temporal perception to prepare for danger.',
+        konten_id: 'JAKARTA - Penelitian terbaru menunjukkan bahwa sekadar mendengar suara yang mendekat dapat memberi otak waktu lebih lama dari yang sebenarnya untuk mempersiapkan diri menghadapi bahaya. Temuan pemodelan kognitif ini membuka peluang baru dalam perancangan sistem peringatan dini cerdas.',
+        konten_en: 'JAKARTA - Recent studies show that merely hearing an approaching sound gives the brain expanded temporal perception to prepare for danger. These cognitive modeling findings open new avenues in intelligent early-warning systems.',
         gambar: '',
         fallback: FALLBACK_THUMB_CLOCK,
+        status: 'Published',
       },
     ];
 
@@ -606,6 +606,7 @@
         tanggal: '1 Oktober 2026 - 1 Oktober 2026',
         lokasi: 'Jakarta – lantai 2, 12640 Indonesia & Hybrid',
         deskripsi: 'Konferensi internasional tahunan yang mempertemukan peneliti akademis, praktisi industri, dan pakar kebijakan untuk mempresentasikan kemajuan terkini di bidang AI-driven Image Recognition dan Data Science.',
+        status: 'Upcoming',
       },
     ];
 
@@ -721,33 +722,33 @@
 
     const RESEARCH_GROUPS = [
       {
-        name: 'Applied Machine Learning & Data Mining',
+        name: 'Applied Artificial Intelligence & Machine Learning',
         leadId: 'TIM-001',
         leadName: 'Dr. Iman Paryudi',
-        summary_id: 'Mengembangkan algoritma pembelajaran mesin, sistem rekomendasi cerdas, dan penambangan pola data berskala besar untuk pengambilan keputusan berbasis bukti.',
-        summary_en: 'Developing machine learning algorithms, intelligent recommender systems, and large-scale data mining methods for evidence-based decision making.',
-        topics: ['Data Mining', 'Recommender Systems', 'Predictive Analytics', 'Tabular ML'],
+        summary_id: 'Fokus pada pengembangan model pembelajaran mesin terapan, sistem rekomendasi cerdas, dan otomatisasi pengambilan keputusan berbasis data.',
+        summary_en: 'Focuses on applied machine learning models, intelligent recommender systems, and data-driven decision automation.',
+        topics: ['Recommender Systems', 'AutoML', 'Explainable AI', 'Predictive Modeling'],
       },
       {
-        name: 'Natural Language Processing & Verified RAG Systems',
+        name: 'Computer Vision & Intelligent Image Recognition',
+        leadId: 'TIM-001',
+        leadName: 'Dr. Iman Paryudi',
+        summary_id: 'Penelitian pengenalan citra medis, penginderaan jauh perkebunan, serta inspeksi kualitas visual industri dengan latensi rendah.',
+        summary_en: 'Research in medical imaging, plantation remote sensing, and low-latency industrial visual quality inspection.',
+        topics: ['Vision Transformers', 'Medical Image Analysis', 'Precision Agriculture', 'Edge Vision'],
+      },
+      {
+        name: 'Natural Language Processing & Verified Knowledge Systems',
         leadId: 'TIM-002',
         leadName: 'Dr. Aditya Pratama',
-        summary_id: 'Fokus pada pemrosesan bahasa alami Bahasa Indonesia, ekstraksi pengetahuan dokumen teknis, dan arsitektur Retrieval-Augmented Generation yang dapat diaudit.',
-        summary_en: 'Focusing on Indonesian Natural Language Processing, technical document knowledge extraction, and auditable Retrieval-Augmented Generation architectures.',
-        topics: ['Indonesian NLP', 'Verified RAG', 'Knowledge Graphs', 'LLM Evaluation'],
-      },
-      {
-        name: 'Trustworthy AI, Privacy & Information Security',
-        leadId: 'TIM-003',
-        leadName: 'Hendra Wijaya, M.Kom.',
-        summary_id: 'Meneliti ketahanan model kecerdasan buatan terhadap serangan adversarial, perlindungan privasi data, serta tata kelola sistem AI yang aman.',
-        summary_en: 'Researching AI model robustness against adversarial attacks, data privacy preservation, and secure AI system governance.',
-        topics: ['AI Security', 'Privacy-Preserving ML', 'Model Auditing', 'MLOps Governance'],
+        summary_id: 'Pengembangan pemrosesan bahasa alami Bahasa Indonesia dan sistem Retrieval-Augmented Generation (RAG) yang dapat diaudit.',
+        summary_en: 'Advancing Indonesian natural language processing and auditable Retrieval-Augmented Generation (RAG) systems.',
+        topics: ['Indonesian NLP', 'Verified RAG', 'Document Intelligence', 'Knowledge Graphs'],
       },
     ];
 
     // -------------------------------------------------------------------------
-    // SMART MEDIA & GOOGLE DRIVE HELPERS
+    // HELPERS: ESCAPING, SMART IMAGE & VIDEO RESOLVERS, SORTING
     // -------------------------------------------------------------------------
     function escapeHtml(str) {
       return String(str || '')
@@ -770,246 +771,59 @@
       return '';
     }
 
-    function assembleSiteProfileChunkedVideo() {
-      const p = siteProfile || {};
-      const count = parseInt(p.team_vid_chunks || '0', 10);
-      if (!count || count < 1) return '';
-      let b64 = '';
-      for (let i = 0; i < count; i++) {
-        const part = p[`team_vid_c${i}`];
-        if (!part) return '';
-        b64 += part;
+    function resolveSmartImageUrl(rawUrl, fallbackUrl) {
+      let s = String(rawUrl || '').trim();
+      if (!s) return { src: fallbackUrl, fallbacks: [] };
+
+      if (/^=IMAGE\(/i.test(s)) {
+        const q = s.match(/["']([^"']+)["']/);
+        if (q && q[1]) s = q[1].trim();
       }
+
+      if (s.startsWith('data:')) {
+        return { src: s, fallbacks: [fallbackUrl] };
+      }
+
+      if (/github\.com\/.+\/blob\//i.test(s)) {
+        s = s.replace('https://github.com/', 'https://raw.githubusercontent.com/').replace('/blob/', '/');
+        return { src: s, fallbacks: [fallbackUrl] };
+      }
+
+      const driveId = extractGoogleDriveFileId(s);
+      if (driveId && /drive\.google\.com|docs\.google\.com|googleusercontent\.com/i.test(s)) {
+        const candidates = [
+          `https://drive.google.com/thumbnail?id=${driveId}&sz=w1200`,
+          `https://lh3.googleusercontent.com/d/${driveId}=w1200`,
+          `https://drive.usercontent.google.com/download?id=${driveId}&export=view`,
+          `https://drive.google.com/uc?export=view&id=${driveId}`,
+        ];
+        return { src: candidates[0], fallbacks: candidates.slice(1).concat([fallbackUrl]) };
+      }
+
+      return { src: s, fallbacks: [fallbackUrl] };
+    }
+
+    function encodeFallbacksAttr(arr) {
+      return escapeHtml(JSON.stringify(Array.isArray(arr) ? arr : []));
+    }
+
+    function handleSmartImageError(imgEl, finalFallback) {
       try {
-        const mime = p.team_vid_mime || 'video/webm';
-        const binary = atob(b64);
-        const bytes = new Uint8Array(binary.length);
-        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-        const blob = new Blob([bytes], { type: mime });
-        return URL.createObjectURL(blob);
-      } catch (e) {
-        return '';
-      }
-    }
-
-    function detectTeamMediaDescriptor(rawInput) {
-      const raw = String(rawInput || '').trim();
-      if (!raw) return { kind: 'image', src: '' };
-
-      const forcedVideo = /#media=(video|chunked-video)\b/i.test(raw);
-      const cleanNoHash = raw.replace(/#media=(video|chunked-video|image)\b/gi, '').trim();
-
-      if (/^ipt:\/\/team-loop-video/i.test(cleanNoHash) || /#media=chunked-video\b/i.test(raw)) {
-        const blobUrl = assembleSiteProfileChunkedVideo();
-        if (blobUrl) {
-          return { kind: 'video-direct', src: blobUrl };
-        }
-        const savedDriveId = String((siteProfile && siteProfile.team_vid_drive_id) || '').trim();
-        if (savedDriveId) {
-          return { kind: 'video-drive', driveId: savedDriveId };
-        }
-      }
-
-      if (/^data:video\//i.test(cleanNoHash) || /^blob:/i.test(cleanNoHash) || /\.(mp4|webm|ogg|ogv|mov|m4v)(\?.*)?$/i.test(cleanNoHash)) {
-        return { kind: 'video-direct', src: cleanNoHash };
-      }
-
-      const ytMatch = cleanNoHash.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,})/);
-      if (ytMatch && ytMatch[1]) {
-        const vidId = ytMatch[1];
-        return {
-          kind: 'video-embed',
-          src: `https://www.youtube.com/embed/${vidId}?autoplay=1&mute=1&loop=1&playlist=${vidId}&controls=0&modestbranding=1&rel=0&playsinline=1`,
-        };
-      }
-
-      if (/drive\.google\.com|docs\.google\.com/i.test(cleanNoHash) && (forcedVideo || /\/preview(\?.*)?$/i.test(cleanNoHash))) {
-        const driveId = extractGoogleDriveFileId(cleanNoHash);
-        if (driveId) {
-          return {
-            kind: 'video-drive',
-            driveId,
-          };
-        }
-      }
-
-      return { kind: 'image', src: cleanNoHash };
-    }
-
-    function initAutoplayVideos() {
-      document.querySelectorAll('video[data-autoplay-loop="true"]').forEach((vid) => {
-        vid.muted = true;
-        vid.defaultMuted = true;
-        vid.loop = true;
-        vid.playsInline = true;
-        const tryPlay = () => {
-          const p = vid.play();
-          if (p && typeof p.catch === 'function') {
-            p.catch(() => {});
-          }
-        };
-        vid.addEventListener('loadedmetadata', tryPlay, { once: true });
-        vid.addEventListener('canplay', tryPlay, { once: true });
-        vid.addEventListener('ended', () => {
-          vid.currentTime = 0;
-          tryPlay();
-        });
-        tryPlay();
-      });
-
-      document.querySelectorAll('[data-drive-video-loader="true"]').forEach((container) => {
-        hydrateDriveVideoStream(container);
-      });
-    }
-
-    async function hydrateDriveVideoStream(container) {
-      if (!container || container.getAttribute('data-loading') === '1') return;
-      container.setAttribute('data-loading', '1');
-      const driveId = container.getAttribute('data-drive-id') || '';
-      const apiUrl = resolveConfiguredSheetsEndpoint();
-
-      if (driveId && apiUrl) {
-        try {
-          const sep = apiUrl.includes('?') ? '&' : '?';
-          const streamUrl = `${apiUrl}${sep}action=getMediaBase64&fileId=${encodeURIComponent(driveId)}&_t=${Date.now()}`;
-          const res = await fetch(streamUrl, { cache: 'no-store' });
-          const json = await res.json();
-          if (json && json.status === 'ok' && json.base64) {
-            const binary = atob(json.base64);
-            const bytes = new Uint8Array(binary.length);
-            for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-            const blob = new Blob([bytes], { type: json.mimeType || 'video/mp4' });
-            const blobUrl = URL.createObjectURL(blob);
-            container.innerHTML = `
-              <video
-                src="${escapeHtml(blobUrl)}"
-                data-autoplay-loop="true"
-                autoplay
-                muted
-                loop
-                playsinline
-                preload="auto"
-                class="w-full h-[240px] sm:h-[360px] object-cover bg-black"
-              ></video>
-            `;
-            initAutoplayVideos();
+        const raw = imgEl.getAttribute('data-fallbacks');
+        const list = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(list) && list.length > 0) {
+          const next = list.shift();
+          imgEl.setAttribute('data-fallbacks', JSON.stringify(list));
+          if (next && imgEl.src !== next) {
+            imgEl.src = next;
             return;
           }
-        } catch (e) {}
-      }
-
-      const directSrc = `https://drive.usercontent.google.com/download?id=${encodeURIComponent(driveId)}&export=download&confirm=t`;
-      container.innerHTML = `
-        <video
-          src="${escapeHtml(directSrc)}"
-          data-autoplay-loop="true"
-          autoplay
-          muted
-          loop
-          playsinline
-          preload="auto"
-          referrerpolicy="no-referrer"
-          onerror="showDriveVideoSetupNotice(this.parentElement)"
-          class="w-full h-[240px] sm:h-[360px] object-cover bg-black"
-        ></video>
-      `;
-      initAutoplayVideos();
-    }
-
-    function showDriveVideoSetupNotice(container) {
-      if (!container) return;
-      container.innerHTML = `
-        <div class="w-full h-[240px] sm:h-[340px] bg-slate-900 text-white flex flex-col items-center justify-center p-6 text-center space-y-2">
-          <div class="text-sm font-bold">Video Tim Belum Dapat Diputar Otomatis</div>
-          <p class="text-xs text-slate-300 max-w-md leading-relaxed">
-            Google Drive memblokir pemutaran otomatis langsung. Silakan unggah ulang video melalui <strong>Admin CMS → 3. Tim &amp; Peneliti</strong> (mode optimasi otomatis) atau tempel URL file <code class="text-sky-300">.mp4</code> langsung.
-          </p>
-        </div>
-      `;
-    }
-
-    function renderTeamTopMediaHtml(rawInput) {
-      const media = detectTeamMediaDescriptor(rawInput);
-
-      if (media.kind === 'video-drive') {
-        return `
-          <div
-            data-drive-video-loader="true"
-            data-drive-id="${escapeHtml(media.driveId || '')}"
-            class="rounded overflow-hidden border border-gray-200 bg-slate-900"
-          >
-            <div class="w-full h-[240px] sm:h-[360px] flex items-center justify-center text-xs text-slate-300">
-              Memuat video tim IPT Research...
-            </div>
-          </div>
-        `;
-      }
-
-      if (media.kind === 'video-direct') {
-        return `
-          <div class="rounded overflow-hidden border border-gray-200 bg-black">
-            <video
-              src="${escapeHtml(media.src)}"
-              data-autoplay-loop="true"
-              autoplay
-              muted
-              loop
-              playsinline
-              preload="auto"
-              class="w-full h-[240px] sm:h-[360px] object-cover bg-black"
-            >
-              Browser Anda tidak mendukung pemutaran video HTML5.
-            </video>
-          </div>
-        `;
-      }
-
-      if (media.kind === 'video-embed') {
-        return `
-          <div class="rounded overflow-hidden border border-gray-200 bg-black aspect-video">
-            <iframe
-              src="${escapeHtml(media.src)}"
-              title="Video Tim IPT Research"
-              allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
-              allowfullscreen
-              referrerpolicy="no-referrer"
-              class="w-full h-full border-0"
-            ></iframe>
-          </div>
-        `;
-      }
-
-      const resolvedGroup = resolveSmartImageUrl(media.src, FALLBACK_GROUP_BANNER);
-      return `
-        <div class="rounded overflow-hidden border border-gray-200 bg-gray-100">
-          <img
-            src="${escapeHtml(resolvedGroup.src)}"
-            data-fallbacks="${encodeFallbacksAttr(resolvedGroup.fallbacks)}"
-            onerror="handleSmartImageError(this, FALLBACK_GROUP_BANNER)"
-            referrerpolicy="no-referrer"
-            alt="Iman Paryudi Team"
-            class="w-full h-[240px] sm:h-[340px] object-cover"
-          />
-        </div>
-      `;
-    }
-
-    // -------------------------------------------------------------------------
-    // DATA NORMALIZERS FOR GOOGLE SHEETS & CMS (CASE-INSENSITIVE HEADERS)
-    // -------------------------------------------------------------------------
-    function getSheetField(row, keys, fallback = '') {
-      if (!row || typeof row !== 'object') return fallback;
-      const keyMap = {};
-      Object.keys(row).forEach((k) => {
-        keyMap[String(k).trim().toLowerCase().replace(/\s+/g, '_')] = row[k];
-      });
-      for (const k of keys) {
-        const norm = String(k).trim().toLowerCase().replace(/\s+/g, '_');
-        if (keyMap[norm] !== undefined && String(keyMap[norm]).trim() !== '') {
-          return String(keyMap[norm]).trim();
         }
+      } catch (e) {}
+      imgEl.onerror = null;
+      if (finalFallback && imgEl.src !== finalFallback) {
+        imgEl.src = finalFallback;
       }
-      return fallback;
     }
 
     function normalizeTeamCategory(raw) {
@@ -1085,517 +899,564 @@
         .map((entry) => entry.item);
     }
 
-    function normalizeBeritaRows(rows) {
-      if (!Array.isArray(rows) || rows.length === 0) return null;
-      const mapped = rows
-        .filter((r) => getSheetField(r, ['status'], 'Published').toLowerCase() !== 'draft')
-        .map((r, idx) => {
-          const judulId = getSheetField(r, ['judul_id', 'judul', 'title'], 'Berita IPT Research');
-          const excerptId = getSheetField(r, ['excerpt_id', 'ringkasan', 'konten_id', 'isi'], '');
-          return {
-            id: getSheetField(r, ['id'], `BRT-${String(idx + 1).padStart(3, '0')}`),
-            tanggal: getSheetField(r, ['tanggal', 'date'], '2026'),
-            judul_id: judulId,
-            judul_en: getSheetField(r, ['judul_en', 'title_en'], judulId),
-            excerpt_id: excerptId,
-            excerpt_en: getSheetField(r, ['excerpt_en', 'summary_en'], excerptId),
-            konten_id: getSheetField(r, ['konten_id', 'isi', 'content'], excerptId),
-            konten_en: getSheetField(r, ['konten_en', 'content_en'], excerptId),
-            gambar: getSheetField(r, ['gambar', 'image', 'foto'], ''),
-            fallback: idx % 2 === 0 ? FALLBACK_THUMB_CLOCK : FALLBACK_THUMB_AI,
-          };
-        });
-      return sortBeritaNewestFirst(mapped);
-    }
-
-    function normalizeAcaraRows(rows) {
-      if (!Array.isArray(rows) || rows.length === 0) return null;
-      return rows
-        .filter((r) => getSheetField(r, ['status'], 'Upcoming').toLowerCase() !== 'cancelled')
-        .map((r, idx) => {
-          const judulId = getSheetField(r, ['judul_id', 'judul', 'title'], 'Acara IPT Research');
-          return {
-            id: getSheetField(r, ['id'], `ACR-${String(idx + 1).padStart(3, '0')}`),
-            judul_id: judulId,
-            judul_en: getSheetField(r, ['judul_en', 'title_en'], judulId),
-            tanggal: getSheetField(r, ['tanggal', 'date'], '2026'),
-            lokasi: getSheetField(r, ['lokasi', 'location'], 'Jakarta – lantai 2, 12640 Indonesia'),
-            deskripsi: getSheetField(r, ['deskripsi', 'description'], ''),
-          };
-        });
-    }
-
-    function normalizeTimRows(rows) {
-      if (!Array.isArray(rows) || rows.length === 0) return null;
-      return rows
-        .filter((r) => getSheetField(r, ['status'], 'Active').toLowerCase() !== 'hidden')
-        .map((r, idx) => {
-          const jabId = getSheetField(r, ['jabatan_id', 'jabatan', 'role', 'posisi'], 'Peneliti');
-          const bioId = getSheetField(r, ['bio_id', 'bio', 'biografi'], '');
-          return {
-            id: getSheetField(r, ['id'], `TIM-${String(idx + 1).padStart(3, '0')}`),
-            kategori: normalizeTeamCategory(getSheetField(r, ['kategori', 'divisi', 'category', 'bagian'], 'Researcher')),
-            urutan: Number(getSheetField(r, ['urutan', 'order'], String(idx + 1))) || (idx + 1),
-            nama: getSheetField(r, ['nama', 'nama_lengkap', 'name', 'full_name'], 'Peneliti IPT'),
-            jabatan_id: jabId,
-            jabatan_en: getSheetField(r, ['jabatan_en', 'role_en'], jabId),
-            keahlian: getSheetField(r, ['keahlian', 'expertise', 'bidang'], ''),
-            bio_id: bioId,
-            bio_en: getSheetField(r, ['bio_en'], bioId),
-            email: getSheetField(r, ['email'], ''),
-            scholar: getSheetField(r, ['scholar', 'google_scholar'], ''),
-            linkedin: getSheetField(r, ['linkedin'], ''),
-            foto: getSheetField(r, ['foto', 'gambar', 'photo', 'image'], ''),
-          };
-        })
-        .sort((a, b) => a.urutan - b.urutan);
-    }
-
-    function normalizeRisetRows(rows) {
-      if (!Array.isArray(rows) || rows.length === 0) return null;
-      return rows
-        .filter((r) => getSheetField(r, ['status'], 'Active').toLowerCase() !== 'archived')
-        .map((r, idx) => {
-          const judulId = getSheetField(r, ['judul_id', 'judul', 'title'], 'Program IPT Research');
-          return {
-            id: getSheetField(r, ['id'], `RST-${String(idx + 1).padStart(3, '0')}`),
-            kategori: getSheetField(r, ['kategori', 'category'], 'Riset'),
-            judul_id: judulId,
-            judul_en: getSheetField(r, ['judul_en', 'title_en'], judulId),
-            koordinator: getSheetField(r, ['koordinator', 'penulis', 'peneliti'], 'Tim Peneliti IPT'),
-            tahun: getSheetField(r, ['tahun', 'year'], '2026'),
-            deskripsi: getSheetField(r, ['deskripsi', 'ringkasan', 'description'], ''),
-            tautan: getSheetField(r, ['tautan', 'link', 'url'], ''),
-            gambar: getSheetField(r, ['gambar', 'foto', 'image', 'url_gambar'], ''),
-          };
-        });
-    }
-
-    function resolveSmartImageUrl(rawInput, fallbackSvg) {
-      let url = String(rawInput || '').trim();
-      if (/^=IMAGE\s*\(/i.test(url)) {
-        url = url.replace(/^=IMAGE\s*\(\s*["']?/i, '').replace(/["']?\s*(?:,.*)?\)\s*$/, '').trim();
+    // -------------------------------------------------------------------------
+    // TEAM TOP MEDIA RENDERER (IMAGE + SEAMLESS AUTOPLAY LOOPING VIDEO)
+    // -------------------------------------------------------------------------
+    function assembleChunkedTeamVideoBlobUrl() {
+      const p = siteProfile || {};
+      const count = parseInt(p.team_vid_chunks || '0', 10);
+      if (!count || count < 1) return '';
+      let b64 = '';
+      for (let i = 0; i < count; i++) {
+        const part = p[`team_vid_c${i}`];
+        if (!part) return '';
+        b64 += part;
       }
-      if (!url) return { src: fallbackSvg || FALLBACK_THUMB_AI, fallbacks: [] };
-      if (url.startsWith('data:')) return { src: url, fallbacks: [] };
+      try {
+        const mime = p.team_vid_mime || 'video/webm';
+        const binary = atob(b64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        const blob = new Blob([bytes], { type: mime });
+        return URL.createObjectURL(blob);
+      } catch (e) {
+        return '';
+      }
+    }
 
-      if (/drive\.google\.com|docs\.google\.com|googleusercontent\.com/i.test(url)) {
-        const fileId = extractGoogleDriveFileId(url);
-        if (fileId) {
-          const candidates = [
-            `https://drive.google.com/thumbnail?id=${fileId}&sz=w1200`,
-            `https://lh3.googleusercontent.com/d/${fileId}=w1200`,
-            `https://drive.usercontent.google.com/download?id=${fileId}&export=view`,
-            `https://drive.google.com/uc?export=view&id=${fileId}`,
-          ];
-          return { src: candidates[0], fallbacks: candidates.slice(1) };
+    function renderTeamTopMediaHtml(rawInput) {
+      const raw = String(rawInput || '').trim();
+      const forcedVideo = /#media=(video|chunked-video)\b/i.test(raw);
+      const clean = raw.replace(/#media=(video|chunked-video|image)\b/gi, '').trim();
+
+      if (/^ipt:\/\/team-loop-video/i.test(clean) || /#media=chunked-video\b/i.test(raw)) {
+        const blobUrl = assembleChunkedTeamVideoBlobUrl();
+        if (blobUrl) {
+          return `
+            <div class="w-full overflow-hidden border border-gray-200 bg-black">
+              <video src="${escapeHtml(blobUrl)}" autoplay muted loop playsinline preload="auto" class="w-full h-auto max-h-[520px] object-contain mx-auto block bg-black"></video>
+            </div>
+          `;
+        }
+        if (siteProfile && siteProfile.team_vid_drive_id) {
+          const did = siteProfile.team_vid_drive_id;
+          return `
+            <div class="w-full overflow-hidden border border-gray-200 bg-black aspect-video">
+              <video
+                autoplay
+                muted
+                loop
+                playsinline
+                preload="auto"
+                referrerpolicy="no-referrer"
+                data-drive-id="${escapeHtml(did)}"
+                data-embed-fallback="https://drive.google.com/file/d/${escapeHtml(did)}/preview?autoplay=1&mute=1&loop=1"
+                class="w-full h-full object-contain bg-black"
+              >
+                <source src="https://drive.usercontent.google.com/download?id=${escapeHtml(did)}&export=download&confirm=t" type="video/mp4" />
+                <source src="https://drive.google.com/uc?export=download&confirm=t&id=${escapeHtml(did)}" type="video/mp4" onerror="fallbackTeamDriveVideo(this)" />
+              </video>
+            </div>
+          `;
         }
       }
 
-      if (/github\.com\/[^/]+\/[^/]+\/blob\//i.test(url)) {
-        url = url.replace(/github\.com\/([^/]+)\/([^/]+)\/blob\//i, 'raw.githubusercontent.com/$1/$2/');
+      if (/^data:video\//i.test(clean) || /^blob:/i.test(clean) || /\.(mp4|webm|ogg|ogv|mov|m4v)(\?.*)?$/i.test(clean)) {
+        return `
+          <div class="w-full overflow-hidden border border-gray-200 bg-black">
+            <video src="${escapeHtml(clean)}" autoplay muted loop playsinline preload="auto" class="w-full h-auto max-h-[520px] object-contain mx-auto block bg-black"></video>
+          </div>
+        `;
       }
-      if (/dropbox\.com/i.test(url) && /[?&]dl=0/i.test(url)) {
-        url = url.replace(/[?&]dl=0/i, '?raw=1');
+
+      const yt = clean.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,})/);
+      if (yt && yt[1]) {
+        return `
+          <div class="w-full overflow-hidden border border-gray-200 bg-black aspect-video">
+            <iframe src="https://www.youtube.com/embed/${escapeHtml(yt[1])}?autoplay=1&mute=1&loop=1&playlist=${escapeHtml(yt[1])}&rel=0" title="IPT Research Team Video" allow="autoplay; fullscreen" class="w-full h-full border-0"></iframe>
+          </div>
+        `;
       }
-      return { src: url, fallbacks: [] };
+
+      if (/drive\.google\.com|docs\.google\.com/i.test(clean) && (forcedVideo || /\/preview(\?.*)?$/i.test(clean))) {
+        const id = extractGoogleDriveFileId(clean);
+        if (id) {
+          return `
+            <div class="w-full overflow-hidden border border-gray-200 bg-black aspect-video">
+              <video
+                autoplay
+                muted
+                loop
+                playsinline
+                preload="auto"
+                referrerpolicy="no-referrer"
+                data-drive-id="${escapeHtml(id)}"
+                data-embed-fallback="https://drive.google.com/file/d/${escapeHtml(id)}/preview?autoplay=1&mute=1&loop=1"
+                class="w-full h-full object-contain bg-black"
+              >
+                <source src="https://drive.usercontent.google.com/download?id=${escapeHtml(id)}&export=download&confirm=t" type="video/mp4" />
+                <source src="https://drive.google.com/uc?export=download&confirm=t&id=${escapeHtml(id)}" type="video/mp4" onerror="fallbackTeamDriveVideo(this)" />
+              </video>
+            </div>
+          `;
+        }
+      }
+
+      const imgRes = resolveSmartImageUrl(clean, FALLBACK_GROUP_BANNER);
+      return `
+        <div class="w-full overflow-hidden border border-gray-200 bg-slate-50">
+          <img
+            src="${escapeHtml(imgRes.src)}"
+            data-fallbacks="${encodeFallbacksAttr(imgRes.fallbacks)}"
+            onerror="handleSmartImageError(this, FALLBACK_GROUP_BANNER)"
+            referrerpolicy="no-referrer"
+            alt="Iman Paryudi Team (IPT Research)"
+            class="w-full h-auto max-h-[520px] object-contain mx-auto block"
+          />
+        </div>
+      `;
     }
 
-    function encodeFallbacksAttr(list) {
-      if (!Array.isArray(list) || list.length === 0) return '';
-      return encodeURIComponent(JSON.stringify(list));
-    }
+    async function fallbackTeamDriveVideo(el) {
+      const videoEl = el && el.tagName === 'VIDEO' ? el : (el && el.parentElement);
+      const wrapper = videoEl && videoEl.parentElement;
+      const driveId = videoEl && videoEl.getAttribute('data-drive-id');
+      const embedUrl = videoEl && videoEl.getAttribute('data-embed-fallback');
+      const endpoint = getActiveSheetsEndpoint();
 
-    function handleSmartImageError(imgEl, fallbackSvg) {
-      if (!imgEl) return;
-      const encoded = imgEl.getAttribute('data-fallbacks');
-      if (encoded) {
+      if (driveId && endpoint && videoEl) {
         try {
-          const list = JSON.parse(decodeURIComponent(encoded));
-          const idx = parseInt(imgEl.getAttribute('data-fb-idx') || '0', 10);
-          if (idx < list.length) {
-            imgEl.setAttribute('data-fb-idx', String(idx + 1));
-            imgEl.src = list[idx];
+          const sep = endpoint.includes('?') ? '&' : '?';
+          const res = await fetch(`${endpoint}${sep}action=getMediaBase64&fileId=${encodeURIComponent(driveId)}`);
+          const data = await res.json();
+          if (data && data.status === 'ok' && data.base64) {
+            const binary = atob(data.base64);
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+            const blob = new Blob([bytes], { type: data.mimeType || 'video/mp4' });
+            videoEl.src = URL.createObjectURL(blob);
+            videoEl.muted = true;
+            videoEl.loop = true;
+            videoEl.play().catch(() => {});
             return;
           }
         } catch (e) {}
       }
-      imgEl.onerror = null;
-      imgEl.src = fallbackSvg || FALLBACK_THUMB_AI;
-    }
 
-    function formatTautanHtml(rawTautan) {
-      const text = String(rawTautan || '').trim();
-      if (!text) return '';
-      const tokenRegex = /(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+|mailto:[^\s<>"']+|[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/gi;
-      if (!tokenRegex.test(text)) {
-        return `<div class="text-[11.5px] text-[#0077B6] font-medium mt-2">${escapeHtml(text)}</div>`;
+      if (wrapper && embedUrl) {
+        wrapper.innerHTML = `<iframe src="${escapeHtml(embedUrl)}" title="IPT Research Team Video" allow="autoplay; fullscreen" class="w-full h-full border-0 bg-black"></iframe>`;
       }
-      const parts = text.split(/(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+|mailto:[^\s<>"']+|[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/gi);
-      const rendered = parts.map((part) => {
-        if (!part) return '';
-        if (/^https?:\/\//i.test(part)) {
-          return `<a href="${escapeHtml(part)}" target="_blank" rel="noopener noreferrer" class="text-[#0077B6] hover:text-[#005F94] underline font-semibold inline-flex items-center gap-1 break-all">${escapeHtml(part)} <span aria-hidden="true">↗</span></a>`;
-        }
-        if (/^www\./i.test(part)) {
-          return `<a href="https://${escapeHtml(part)}" target="_blank" rel="noopener noreferrer" class="text-[#0077B6] hover:text-[#005F94] underline font-semibold inline-flex items-center gap-1 break-all">${escapeHtml(part)} <span aria-hidden="true">↗</span></a>`;
-        }
-        if (/^mailto:/i.test(part)) {
-          return `<a href="${escapeHtml(part)}" class="text-[#0077B6] hover:text-[#005F94] underline font-semibold inline-flex items-center gap-1 break-all">${escapeHtml(part)} ✉</a>`;
-        }
-        if (/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/i.test(part)) {
-          return `<a href="mailto:${escapeHtml(part)}" class="text-[#0077B6] hover:text-[#005F94] underline font-semibold inline-flex items-center gap-1 break-all">${escapeHtml(part)} ✉</a>`;
-        }
-        return escapeHtml(part);
-      }).join('');
-      return `<div class="text-[12px] mt-2">${rendered}</div>`;
     }
 
-    function renderRisetCardHtml(item) {
-      const title = currentLang === 'en' ? (item.judul_en || item.judul_id) : item.judul_id;
-      const hasImage = Boolean(item.gambar && String(item.gambar).trim());
-      const itemImg = hasImage ? resolveSmartImageUrl(item.gambar, FALLBACK_THUMB_AI) : null;
-      const rawLink = String(item.tautan || '').trim();
-      const directHref = /^https?:\/\//i.test(rawLink)
-        ? rawLink
-        : /^www\./i.test(rawLink)
-        ? `https://${rawLink}`
-        : /^mailto:/i.test(rawLink)
-        ? rawLink
-        : '';
-
-      return `
-        <article class="py-5 first:pt-0 flex flex-col sm:flex-row items-start justify-between gap-5">
-          <div class="flex-1 min-w-0">
-            <div class="text-[10.5px] font-bold uppercase tracking-wider text-[#0077B6]">${escapeHtml(item.kategori)} • ${escapeHtml(item.tahun)}</div>
-            <h3 class="text-[15px] font-bold text-[#1F2937] mt-1 leading-snug">
-              ${directHref
-                ? `<a href="${escapeHtml(directHref)}" ${directHref.startsWith('http') ? 'target="_blank" rel="noopener noreferrer"' : ''} class="text-left hover:text-[#0077B6] transition-colors">${escapeHtml(title)}</a>`
-                : `<button type="button" onclick="openRisetDetailModal('${escapeHtml(item.id)}')" class="text-left hover:text-[#0077B6] transition-colors">${escapeHtml(title)}</button>`}
-            </h3>
-            ${item.koordinator ? `<div class="text-[11.5px] text-[#6B7280] mt-0.5">${escapeHtml(item.koordinator)}</div>` : ''}
-            <p class="text-[12.5px] text-[#374151] mt-2 leading-relaxed">${escapeHtml(item.deskripsi)}</p>
-            ${formatTautanHtml(item.tautan)}
-          </div>
-          ${itemImg ? `
-            ${directHref
-              ? `<a
-                  href="${escapeHtml(directHref)}"
-                  ${directHref.startsWith('http') ? 'target="_blank" rel="noopener noreferrer"' : ''}
-                  title="Buka tautan: ${escapeHtml(rawLink)}"
-                  class="w-full sm:w-[188px] h-[124px] rounded border border-gray-200 overflow-hidden shrink-0 bg-slate-50 flex items-center justify-center group"
-                >
-                  <img
-                    src="${escapeHtml(itemImg.src)}"
-                    data-fallbacks="${encodeFallbacksAttr(itemImg.fallbacks)}"
-                    onerror="handleSmartImageError(this, FALLBACK_THUMB_AI)"
-                    referrerpolicy="no-referrer"
-                    alt="${escapeHtml(title)}"
-                    class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
-                  />
-                </a>`
-              : `<button
-                  type="button"
-                  onclick="openRisetDetailModal('${escapeHtml(item.id)}')"
-                  title="Klik untuk memperbesar gambar &amp; detail"
-                  class="w-full sm:w-[188px] h-[124px] rounded border border-gray-200 overflow-hidden shrink-0 bg-slate-50 flex items-center justify-center group"
-                >
-                  <img
-                    src="${escapeHtml(itemImg.src)}"
-                    data-fallbacks="${encodeFallbacksAttr(itemImg.fallbacks)}"
-                    onerror="handleSmartImageError(this, FALLBACK_THUMB_AI)"
-                    referrerpolicy="no-referrer"
-                    alt="${escapeHtml(title)}"
-                    class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
-                  />
-                </button>`}
-          ` : ''}
-        </article>
-      `;
+    function initAutoplayVideos() {
+      document.querySelectorAll('#main-content-stage video').forEach((v) => {
+        v.muted = true;
+        v.loop = true;
+        v.playsInline = true;
+        const p = v.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => {});
+        }
+      });
     }
 
-    function applySheetsPayload(payload) {
-      if (!payload || typeof payload !== 'object') return;
-      const b = normalizeBeritaRows(payload.berita || payload.news);
-      if (b && b.length > 0) newsArticles = b;
+    // -------------------------------------------------------------------------
+    // DATA NORMALIZERS & GOOGLE SHEETS LIVE SYNC
+    // -------------------------------------------------------------------------
+    function getActiveSheetsEndpoint() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const queryApi = params.get('api');
+        if (queryApi && /^https?:\/\//i.test(queryApi.trim())) {
+          localStorage.setItem(LEGACY_API_KEY, queryApi.trim());
+          return queryApi.trim();
+        }
+      } catch (e) {}
 
-      const a = normalizeAcaraRows(payload.acara || payload.events);
-      if (a && a.length > 0) upcomingEvents = a;
-
-      const t = normalizeTimRows(payload.tim || payload.team);
-      if (t && t.length > 0) teamMembers = t;
-
-      const r = normalizeRisetRows(payload.riset || payload.research);
-      if (r && r.length > 0) risetItems = r;
-
-      if (payload.profil && typeof payload.profil === 'object') {
-        const prevChunks = {};
-        Object.keys(siteProfile || {}).forEach((k) => {
-          if (/^team_vid_/.test(k) && siteProfile[k]) prevChunks[k] = siteProfile[k];
-        });
-        siteProfile = Object.assign({}, prevChunks, siteProfile, payload.profil);
-        if (typeof siteProfile.project_gallery_photos === 'string') {
-          try {
-            siteProfile.project_gallery_photos = JSON.parse(siteProfile.project_gallery_photos);
-          } catch (e) {
-            siteProfile.project_gallery_photos = [];
+      try {
+        const rawCfg = localStorage.getItem(CMS_CONFIG_KEY);
+        if (rawCfg) {
+          const cfg = JSON.parse(rawCfg);
+          if (cfg && cfg.apiUrl && /^https?:\/\//i.test(String(cfg.apiUrl).trim())) {
+            return String(cfg.apiUrl).trim();
           }
         }
-      }
-
-      if (Array.isArray(payload.galeri_proyek) && payload.galeri_proyek.length > 0) {
-        projectGalleryPhotos = payload.galeri_proyek.map((g, idx) => ({
-          id: g.id || `GAL-${idx + 1}`,
-          url: g.url || g.gambar || '',
-          caption_id: g.caption_id || g.caption || 'Dokumentasi Kegiatan Penelitian IPT Research',
-          caption_en: g.caption_en || g.caption_id || 'IPT Research Project Activity Documentation',
-        })).filter((g) => g.url);
-      } else if (Array.isArray(siteProfile.project_gallery_photos) && siteProfile.project_gallery_photos.length > 0) {
-        projectGalleryPhotos = siteProfile.project_gallery_photos;
-      }
-
-      applyProfileBindings();
-    }
-
-    function applyProfileBindings() {
-      const topAddr = document.getElementById('topbar-address');
-      if (topAddr && siteProfile.address_top) topAddr.textContent = siteProfile.address_top;
-
-      const f1 = document.getElementById('footer-addr-1');
-      const f2 = document.getElementById('footer-addr-2');
-      if (f1 && siteProfile.address_footer_1) f1.textContent = siteProfile.address_footer_1;
-      if (f2 && siteProfile.address_footer_2) f2.textContent = siteProfile.address_footer_2;
-
-      const emailEl = document.getElementById('footer-email');
-      if (emailEl && siteProfile.email) {
-        emailEl.textContent = siteProfile.email;
-        emailEl.href = `mailto:${siteProfile.email}`;
-      }
-      const phoneEl = document.getElementById('footer-phone');
-      if (phoneEl && siteProfile.phone) phoneEl.textContent = siteProfile.phone;
-
-      const liEl = document.getElementById('topbar-linkedin');
-      if (liEl && siteProfile.linkedin) liEl.href = siteProfile.linkedin;
-      const scEl = document.getElementById('topbar-scholar');
-      if (scEl && siteProfile.scholar) scEl.href = siteProfile.scholar;
-      const ghEl = document.getElementById('topbar-github');
-      if (ghEl && siteProfile.github) ghEl.href = siteProfile.github;
-    }
-
-    function resolveConfiguredSheetsEndpoint() {
-      const params = new URLSearchParams(window.location.search);
-      const queryApi = params.get('api');
-      if (queryApi && queryApi.trim()) {
-        localStorage.setItem(LEGACY_API_KEY, queryApi.trim());
-        return queryApi.trim();
-      }
-      if (DEFAULT_SHEETS_API_URL && DEFAULT_SHEETS_API_URL.trim()) {
-        return DEFAULT_SHEETS_API_URL.trim();
-      }
-      try {
-        const cfgRaw = localStorage.getItem(CMS_CONFIG_KEY);
-        if (cfgRaw) {
-          const cfg = JSON.parse(cfgRaw);
-          if (cfg && cfg.apiUrl) return String(cfg.apiUrl).trim();
+        const legacy = localStorage.getItem(LEGACY_API_KEY);
+        if (legacy && /^https?:\/\//i.test(legacy.trim())) {
+          return legacy.trim();
         }
       } catch (e) {}
-      const legacy = localStorage.getItem(LEGACY_API_KEY);
-      return legacy ? legacy.trim() : '';
+
+      return String(DEFAULT_SHEETS_API_URL || '').trim();
     }
 
-    function resolveConfiguredSpreadsheetId() {
-      const params = new URLSearchParams(window.location.search);
-      const querySs = params.get('ss');
-      if (querySs && querySs.trim()) return querySs.trim();
-      try {
-        const cfgRaw = localStorage.getItem(CMS_CONFIG_KEY);
-        if (cfgRaw) {
-          const cfg = JSON.parse(cfgRaw);
-          if (cfg && cfg.spreadsheetId) return String(cfg.spreadsheetId).trim();
+    function pickFieldCI(obj, keys, fallback = '') {
+      if (!obj || typeof obj !== 'object') return fallback;
+      const map = {};
+      Object.keys(obj).forEach((k) => {
+        map[String(k).trim().toLowerCase()] = obj[k];
+      });
+      for (const k of keys) {
+        const v = map[String(k).toLowerCase()];
+        if (v !== undefined && v !== null && String(v).trim() !== '') {
+          return String(v);
         }
-      } catch (e) {}
-      return '';
+      }
+      return fallback;
+    }
+
+    function normalizeBeritaRows(rows) {
+      if (!Array.isArray(rows) || rows.length === 0) return null;
+      const mapped = rows
+        .map((r, idx) => {
+          const judulId = pickFieldCI(r, ['judul_id', 'judul', 'title_id', 'title']);
+          if (!judulId) return null;
+          const excerptId = pickFieldCI(r, ['excerpt_id', 'excerpt', 'ringkasan', 'deskripsi']);
+          return {
+            id: pickFieldCI(r, ['id'], `BRT-${String(idx + 1).padStart(3, '0')}`),
+            tanggal: pickFieldCI(r, ['tanggal', 'date', 'waktu']),
+            judul_id: judulId,
+            judul_en: pickFieldCI(r, ['judul_en', 'title_en'], judulId),
+            excerpt_id: excerptId,
+            excerpt_en: pickFieldCI(r, ['excerpt_en', 'summary_en'], excerptId),
+            konten_id: pickFieldCI(r, ['konten_id', 'konten', 'isi', 'content'], excerptId),
+            konten_en: pickFieldCI(r, ['konten_en', 'content_en'], excerptId),
+            gambar: pickFieldCI(r, ['gambar', 'image', 'foto', 'thumbnail']),
+            fallback: idx % 2 === 0 ? FALLBACK_THUMB_AI : FALLBACK_THUMB_CLOCK,
+            status: pickFieldCI(r, ['status'], 'Published'),
+          };
+        })
+        .filter((x) => x && String(x.status).toLowerCase() !== 'draft');
+      return mapped.length > 0 ? sortBeritaNewestFirst(mapped) : null;
+    }
+
+    function normalizeAcaraRows(rows) {
+      if (!Array.isArray(rows) || rows.length === 0) return null;
+      const mapped = rows
+        .map((r, idx) => {
+          const judulId = pickFieldCI(r, ['judul_id', 'judul', 'title']);
+          if (!judulId) return null;
+          return {
+            id: pickFieldCI(r, ['id'], `ACR-${String(idx + 1).padStart(3, '0')}`),
+            judul_id: judulId,
+            judul_en: pickFieldCI(r, ['judul_en', 'title_en'], judulId),
+            tanggal: pickFieldCI(r, ['tanggal', 'date']),
+            lokasi: pickFieldCI(r, ['lokasi', 'location']),
+            deskripsi: pickFieldCI(r, ['deskripsi', 'description']),
+            status: pickFieldCI(r, ['status'], 'Upcoming'),
+          };
+        })
+        .filter(Boolean);
+      return mapped.length > 0 ? mapped : null;
+    }
+
+    function normalizeTimRows(rows) {
+      if (!Array.isArray(rows) || rows.length === 0) return null;
+      const mapped = rows
+        .map((r, idx) => {
+          const nama = pickFieldCI(r, ['nama', 'name']);
+          if (!nama) return null;
+          const jabId = pickFieldCI(r, ['jabatan_id', 'jabatan', 'role', 'posisi']);
+          return {
+            id: pickFieldCI(r, ['id'], `TIM-${String(idx + 1).padStart(3, '0')}`),
+            kategori: normalizeTeamCategory(pickFieldCI(r, ['kategori', 'divisi', 'category'], 'Researcher')),
+            urutan: Number(pickFieldCI(r, ['urutan', 'order'], String(idx + 1))) || idx + 1,
+            nama,
+            jabatan_id: jabId,
+            jabatan_en: pickFieldCI(r, ['jabatan_en', 'role_en'], jabId),
+            keahlian: pickFieldCI(r, ['keahlian', 'expertise', 'minat']),
+            bio_id: pickFieldCI(r, ['bio_id', 'bio', 'biografi']),
+            bio_en: pickFieldCI(r, ['bio_en'], pickFieldCI(r, ['bio_id', 'bio'])),
+            email: pickFieldCI(r, ['email']),
+            scholar: pickFieldCI(r, ['scholar', 'google_scholar']),
+            linkedin: pickFieldCI(r, ['linkedin']),
+            foto: pickFieldCI(r, ['foto', 'gambar', 'image', 'photo']),
+          };
+        })
+        .filter(Boolean)
+        .sort((a, b) => a.urutan - b.urutan);
+      return mapped.length > 0 ? mapped : null;
+    }
+
+    function normalizeRisetRows(rows) {
+      if (!Array.isArray(rows) || rows.length === 0) return null;
+      const mapped = rows
+        .map((r, idx) => {
+          const judulId = pickFieldCI(r, ['judul_id', 'judul', 'title']);
+          if (!judulId) return null;
+          return {
+            id: pickFieldCI(r, ['id'], `RST-${String(idx + 1).padStart(3, '0')}`),
+            kategori: pickFieldCI(r, ['kategori', 'category'], 'Riset'),
+            judul_id: judulId,
+            judul_en: pickFieldCI(r, ['judul_en', 'title_en'], judulId),
+            koordinator: pickFieldCI(r, ['koordinator', 'penulis', 'author']),
+            tahun: pickFieldCI(r, ['tahun', 'year'], '2026'),
+            deskripsi: pickFieldCI(r, ['deskripsi', 'description']),
+            tautan: pickFieldCI(r, ['tautan', 'link', 'url']),
+            gambar: pickFieldCI(r, ['gambar', 'image', 'foto']),
+          };
+        })
+        .filter(Boolean);
+      return mapped.length > 0 ? mapped : null;
+    }
+
+    function normalizeGaleriRows(rows) {
+      if (!Array.isArray(rows)) return [];
+      return rows
+        .map((r, idx) => {
+          const url = pickFieldCI(r, ['url', 'gambar', 'image', 'foto']);
+          if (!url) return null;
+          const capId = pickFieldCI(r, ['caption_id', 'caption', 'keterangan'], `Dokumentasi Kegiatan Penelitian IPT Research (${idx + 1})`);
+          return {
+            id: pickFieldCI(r, ['id'], `GAL-${String(idx + 1).padStart(3, '0')}`),
+            url,
+            caption_id: capId,
+            caption_en: pickFieldCI(r, ['caption_en'], capId),
+          };
+        })
+        .filter(Boolean);
     }
 
     function hydrateFromLocalStorage() {
       try {
-        const prevBuild = localStorage.getItem(PUBLIC_BUILD_KEY);
-        if (prevBuild !== APP_BUILD_VERSION) {
+        const lastBuild = localStorage.getItem(PUBLIC_BUILD_KEY);
+        if (lastBuild !== APP_BUILD_VERSION) {
           localStorage.removeItem(PUBLIC_CACHE_KEY);
           localStorage.setItem(PUBLIC_BUILD_KEY, APP_BUILD_VERSION);
         }
+      } catch (e) {}
 
+      const applyStateObj = (obj) => {
+        if (!obj || typeof obj !== 'object') return;
+        const b = normalizeBeritaRows(obj.berita);
+        if (b) newsArticles = b;
+        const a = normalizeAcaraRows(obj.acara);
+        if (a) upcomingEvents = a;
+        const t = normalizeTimRows(obj.tim);
+        if (t) teamMembers = t;
+        const r = normalizeRisetRows(obj.riset);
+        if (r) risetItems = r;
+        if (Array.isArray(obj.galeri_proyek)) {
+          projectGalleryPhotos = normalizeGaleriRows(obj.galeri_proyek);
+        }
+        if (obj.profil && typeof obj.profil === 'object') {
+          siteProfile = Object.assign({}, siteProfile, obj.profil);
+        }
+      };
+
+      try {
+        const cached = localStorage.getItem(PUBLIC_CACHE_KEY);
+        if (cached) applyStateObj(JSON.parse(cached));
+      } catch (e) {}
+
+      try {
         const cmsRaw = localStorage.getItem(CMS_DATA_KEY);
-        if (cmsRaw) {
-          const parsedCms = JSON.parse(cmsRaw);
-          applySheetsPayload(parsedCms);
-          return;
-        }
-
-        const cacheRaw = localStorage.getItem(PUBLIC_CACHE_KEY);
-        if (cacheRaw) {
-          const parsedCache = JSON.parse(cacheRaw);
-          applySheetsPayload(parsedCache);
-        }
+        if (cmsRaw) applyStateObj(JSON.parse(cmsRaw));
       } catch (e) {}
     }
 
-    async function syncGoogleSheetsData(isManual = false) {
-      const apiUrl = resolveConfiguredSheetsEndpoint();
+    async function syncGoogleSheetsData(manual = false) {
+      const endpoint = getActiveSheetsEndpoint();
       const indicator = document.getElementById('sheets-sync-indicator');
-      if (!apiUrl) {
-        if (indicator) {
-          indicator.textContent = 'Dihubungkan dengan Google Sheets System.';
-        }
+      if (!endpoint) {
+        if (indicator) indicator.textContent = 'Dihubungkan dengan Google Sheets System.';
         return;
       }
 
-      if (indicator && isManual) {
+      if (manual && indicator) {
         indicator.textContent = 'Menyegarkan data dari Google Sheets...';
       }
 
       try {
-        const ssId = resolveConfiguredSpreadsheetId();
-        const sep = apiUrl.includes('?') ? '&' : '?';
-        const fullUrl = `${apiUrl}${sep}_t=${Date.now()}${ssId ? `&spreadsheetId=${encodeURIComponent(ssId)}` : ''}`;
-        const res = await fetch(fullUrl, { cache: 'no-store' });
+        const sep = endpoint.includes('?') ? '&' : '?';
+        const res = await fetch(`${endpoint}${sep}_t=${Date.now()}`, { cache: 'no-store' });
         const rawText = await res.text();
-        let json = null;
+        const data = JSON.parse(rawText);
+        if (!data || data.status === 'error') {
+          throw new Error((data && data.message) || 'Gagal memuat data Google Sheets.');
+        }
+
+        const b = normalizeBeritaRows(data.berita);
+        if (b) newsArticles = b;
+        const a = normalizeAcaraRows(data.acara);
+        if (a) upcomingEvents = a;
+        const t = normalizeTimRows(data.tim);
+        if (t) teamMembers = t;
+        const r = normalizeRisetRows(data.riset);
+        if (r) risetItems = r;
+        if (Array.isArray(data.galeri_proyek)) {
+          projectGalleryPhotos = normalizeGaleriRows(data.galeri_proyek);
+        }
+        if (data.profil && typeof data.profil === 'object') {
+          siteProfile = Object.assign({}, siteProfile, data.profil);
+        }
+
         try {
-          json = JSON.parse(rawText);
-        } catch (parseErr) {
-          throw new Error('Respon server bukan JSON valid. Pastikan Web App Apps Script diakses sebagai "Anyone".');
-        }
-        if (json && json.status === 'error') {
-          throw new Error(json.message || 'Terjadi kesalahan pada Google Apps Script.');
-        }
-        if (json && (json.status === 'ok' || json.berita || json.tim || json.riset)) {
-          applySheetsPayload(json);
-          try {
-            localStorage.setItem(PUBLIC_CACHE_KEY, JSON.stringify(json));
-          } catch (e) {}
-          renderCurrentRoute();
-          if (indicator) {
-            const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-            indicator.textContent = `Tersinkronisasi dengan Google Sheets (${nowStr}).`;
-          }
+          localStorage.setItem(PUBLIC_CACHE_KEY, JSON.stringify({
+            berita: newsArticles,
+            acara: upcomingEvents,
+            tim: teamMembers,
+            riset: risetItems,
+            galeri_proyek: projectGalleryPhotos,
+            profil: siteProfile,
+          }));
+        } catch (e) {}
+
+        applyProfileBindings();
+        renderCurrentRoute();
+
+        if (indicator) {
+          const jam = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+          indicator.textContent = `Tersinkronisasi dengan Google Sheets (${jam})`;
         }
       } catch (err) {
-        if (indicator && isManual) {
-          indicator.textContent = `Gagal menyegarkan dari Google Sheets: ${err.message}`;
+        if (indicator) {
+          indicator.textContent = 'Dihubungkan dengan Google Sheets System.';
         }
       }
     }
 
     // -------------------------------------------------------------------------
-    // NAVIGATION, LANGUAGE & HERO BANNER HELPERS
+    // UI BINDINGS, LANGUAGE SWITCHER & NAVIGATION
     // -------------------------------------------------------------------------
+    function applyProfileBindings() {
+      const topAddr = document.getElementById('topbar-address');
+      const fAddr1 = document.getElementById('footer-addr-1');
+      const fAddr2 = document.getElementById('footer-addr-2');
+      const fEmail = document.getElementById('footer-email');
+      const fPhone = document.getElementById('footer-phone');
+      const lnk = document.getElementById('topbar-linkedin');
+      const sch = document.getElementById('topbar-scholar');
+      const git = document.getElementById('topbar-github');
+
+      if (topAddr && siteProfile.address_top) topAddr.textContent = siteProfile.address_top;
+      if (fAddr1 && siteProfile.address_footer_1) fAddr1.textContent = siteProfile.address_footer_1;
+      if (fAddr2 && siteProfile.address_footer_2) fAddr2.textContent = siteProfile.address_footer_2;
+      if (fEmail && siteProfile.email) {
+        fEmail.textContent = siteProfile.email;
+        fEmail.href = `mailto:${siteProfile.email}`;
+      }
+      if (fPhone && siteProfile.phone) fPhone.textContent = siteProfile.phone;
+      if (lnk && siteProfile.linkedin) lnk.href = siteProfile.linkedin;
+      if (sch && siteProfile.scholar) sch.href = siteProfile.scholar;
+      if (git && siteProfile.github) git.href = siteProfile.github;
+    }
+
     function setLanguage(lang) {
       currentLang = lang === 'en' ? 'en' : 'id';
-      document.documentElement.lang = currentLang;
+      const dict = I18N[currentLang];
 
-      const btnId = document.getElementById('btn-lang-id');
-      const btnEn = document.getElementById('btn-lang-en');
-      if (btnId && btnEn) {
-        btnId.className = currentLang === 'id'
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (key && dict[key]) el.textContent = dict[key];
+      });
+
+      const bId = document.getElementById('btn-lang-id');
+      const bEn = document.getElementById('btn-lang-en');
+      if (bId) {
+        bId.className = currentLang === 'id'
           ? 'inline-flex items-center gap-1 font-bold text-[#1F2937] hover:text-[#0077B6] transition-colors'
           : 'inline-flex items-center gap-1 font-medium text-gray-400 hover:text-[#0077B6] transition-colors';
-        btnEn.className = currentLang === 'en'
+      }
+      if (bEn) {
+        bEn.className = currentLang === 'en'
           ? 'inline-flex items-center gap-1 font-bold text-[#1F2937] hover:text-[#0077B6] transition-colors'
           : 'inline-flex items-center gap-1 font-medium text-gray-400 hover:text-[#0077B6] transition-colors';
       }
 
-      const dict = I18N[currentLang];
-      document.querySelectorAll('[data-i18n]').forEach((el) => {
-        const key = el.getAttribute('data-i18n');
-        if (dict[key]) el.textContent = dict[key];
-      });
-
       renderCurrentRoute();
+    }
+
+    function parseInitialHashRoute() {
+      const rawHash = String(window.location.hash || '').replace(/^#/, '').trim();
+      if (!rawHash) {
+        currentRoute = 'home';
+        selectedMemberId = null;
+        return;
+      }
+      if (rawHash.startsWith('tim/')) {
+        currentRoute = 'tim';
+        selectedMemberId = decodeURIComponent(rawHash.slice(4));
+        return;
+      }
+      currentRoute = rawHash;
+      selectedMemberId = null;
     }
 
     function navigateTo(route, memberId = null) {
       currentRoute = route || 'home';
       selectedMemberId = memberId || null;
-      if (window.location.hash !== `#${currentRoute}`) {
-        history.replaceState(null, '', `#${currentRoute}`);
+      const targetHash = (currentRoute === 'tim' && selectedMemberId)
+        ? `tim/${encodeURIComponent(selectedMemberId)}`
+        : currentRoute;
+      if (window.location.hash !== `#${targetHash}`) {
+        history.replaceState(null, '', `#${targetHash}`);
       }
-      updateActiveNavHighlight();
+      updateActiveNavState();
       renderCurrentRoute();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function parseInitialHashRoute() {
-      const h = (window.location.hash || '').replace(/^#/, '').trim();
-      if (h) {
-        currentRoute = h;
-      }
-      updateActiveNavHighlight();
-    }
-
-    function updateActiveNavHighlight() {
-      const baseNav = currentRoute.startsWith('riset')
+    function updateActiveNavState() {
+      const baseGroup = currentRoute.startsWith('riset')
         ? 'riset'
         : currentRoute === 'tim' || currentRoute.startsWith('tentang')
         ? 'tentang'
         : currentRoute;
 
       document.querySelectorAll('.nav-link').forEach((el) => {
-        const navName = el.getAttribute('data-nav');
-        if (navName === baseNav) {
-          el.classList.add('border-[#0077B6]', 'text-[#0077B6]', 'font-semibold');
+        const navKey = el.getAttribute('data-nav');
+        if (navKey === baseGroup) {
           el.classList.remove('border-transparent');
+          el.classList.add('border-[#0077B6]', 'text-[#0077B6]', 'font-semibold');
         } else {
-          el.classList.remove('border-[#0077B6]', 'text-[#0077B6]', 'font-semibold');
           el.classList.add('border-transparent');
+          el.classList.remove('border-[#0077B6]', 'text-[#0077B6]', 'font-semibold');
         }
       });
     }
 
-    function updateHeroBanner(isHome, pageTitle = '', breadcrumbs = []) {
+    function updateHeroBanner(isHome, titleText, breadcrumbs = []) {
       const inner = document.getElementById('hero-banner-inner');
       if (!inner) return;
-
       if (isHome) {
-        const title = currentLang === 'en'
+        const heroTitle = currentLang === 'en'
           ? (siteProfile.hero_title_en || siteProfile.hero_title_id)
           : siteProfile.hero_title_id;
-        const sub = currentLang === 'en'
+        const heroSub = currentLang === 'en'
           ? (siteProfile.hero_sub_en || siteProfile.hero_sub_id)
           : siteProfile.hero_sub_id;
-
         inner.className = 'max-w-[1160px] mx-auto px-4 sm:px-6 py-11 sm:py-14';
         inner.innerHTML = `
           <div class="max-w-2xl">
-            <h1 class="text-[24px] sm:text-[31px] font-bold leading-[1.22] tracking-tight">${escapeHtml(title)}</h1>
-            <p class="text-xs sm:text-[13.5px] text-white/95 mt-3 leading-relaxed">${escapeHtml(sub)}</p>
+            <h1 class="text-[24px] sm:text-[31px] font-bold leading-[1.22] tracking-tight">${escapeHtml(heroTitle)}</h1>
+            <p class="text-xs sm:text-[13.5px] text-white/95 mt-3 leading-relaxed">${escapeHtml(heroSub)}</p>
           </div>
         `;
       } else {
-        const crumbsHtml = breadcrumbs.map((c, idx) => {
-          const isLast = idx === breadcrumbs.length - 1;
-          if (c.route && !isLast) {
-            return `<button type="button" onclick="navigateTo('${escapeHtml(c.route)}')" class="hover:underline text-white/90">${escapeHtml(c.label)}</button>`;
+        inner.className = 'max-w-[1160px] mx-auto px-4 sm:px-6 py-7 sm:py-8';
+        const crumbsHtml = breadcrumbs.map((c) => {
+          if (c.route) {
+            return `<button type="button" onclick="navigateTo('${escapeHtml(c.route)}')" class="hover:underline">${escapeHtml(c.label)}</button>`;
           }
-          return `<span class="text-white font-medium">${escapeHtml(c.label)}</span>`;
-        }).join(' <span class="mx-1 text-white/75">»</span> ');
+          return `<span class="font-semibold text-white">${escapeHtml(c.label)}</span>`;
+        }).join(' <span class="opacity-75">»</span> ');
 
-        inner.className = 'max-w-[1160px] mx-auto px-4 sm:px-6 py-7 sm:py-9 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
         inner.innerHTML = `
-          <h1 class="text-[21px] sm:text-[26px] font-bold tracking-tight leading-snug">${escapeHtml(pageTitle)}</h1>
-          <nav aria-label="Breadcrumb" class="flex flex-wrap items-center text-[11.5px] text-white/90">
-            <button type="button" onclick="navigateTo('home')" aria-label="Home" class="inline-flex items-center hover:opacity-80">
-              <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg>
-            </button>
-            <span class="mx-1.5 text-white/75">»</span>
-            ${crumbsHtml}
-          </nav>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h1 class="text-[22px] sm:text-[26px] font-bold tracking-tight">${escapeHtml(titleText)}</h1>
+            <div class="text-xs text-white/90 flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="navigateTo('home')" aria-label="Home" class="hover:underline">🏠</button>
+              <span class="opacity-75">»</span>
+              ${crumbsHtml}
+            </div>
+          </div>
         `;
       }
     }
 
     // -------------------------------------------------------------------------
-    // SHARED SIDEBAR RENDERERS (SBA RESEARCH STYLE)
+    // SHARED SIDEBARS & CARD FORMATTERS
     // -------------------------------------------------------------------------
     function renderEventsAndGlanceSidebar() {
       const dict = I18N[currentLang];
@@ -1605,34 +1466,34 @@
 
       return `
         <aside class="lg:col-span-4 space-y-8">
-          <div>
-            <h2 class="text-[14.5px] font-bold text-[#1F2937] pb-2.5 border-b border-gray-200">
+          <section>
+            <h2 class="text-[15.5px] font-bold text-[#1F2937] pb-2.5 border-b border-gray-200">
               ${escapeHtml(dict.events_heading)}
             </h2>
-            <div class="divide-y divide-gray-100 mt-1">
+            <div class="divide-y divide-gray-200">
               ${upcomingEvents.map((ev, idx) => `
-                <article class="py-3.5">
+                <article class="py-3.5 space-y-1">
                   <button
                     type="button"
                     onclick="openEventDetailModal(${idx})"
-                    class="text-left text-[12.5px] font-bold text-[#0077B6] hover:underline leading-snug"
+                    class="text-left text-[13px] font-bold text-[#0077B6] hover:underline leading-snug"
                   >
                     ${escapeHtml(currentLang === 'en' ? (ev.judul_en || ev.judul_id) : ev.judul_id)}
                   </button>
-                  <div class="text-[11px] text-[#6B7280] mt-1">${escapeHtml(ev.tanggal)}</div>
+                  <div class="text-[11px] text-[#6B7280]">${escapeHtml(ev.tanggal)}</div>
                 </article>
               `).join('')}
             </div>
-          </div>
+          </section>
 
-          <div>
-            <h2 class="text-[14.5px] font-bold text-[#1F2937] pb-2.5 border-b border-gray-200">
+          <section>
+            <h2 class="text-[15.5px] font-bold text-[#1F2937] pb-2.5 border-b border-gray-200">
               ${escapeHtml(dict.glance_heading)}
             </h2>
-            <p class="text-[12px] text-[#6B7280] mt-3 leading-relaxed">
+            <p class="text-[12.5px] text-[#4B5563] leading-relaxed mt-3">
               ${escapeHtml(glanceText)}
             </p>
-          </div>
+          </section>
         </aside>
       `;
     }
@@ -1649,130 +1510,171 @@
         { route: 'riset-bimbingan', label: dict.sub_bimbingan },
         { route: 'riset-konferensi', label: dict.sub_konferensi },
       ];
-
       return `
-        <aside class="lg:col-span-4 lg:sticky lg:top-24">
-          <div class="border-t-2 border-[#0077B6] pt-2">
-            <button type="button" onclick="navigateTo('riset')" class="text-[13px] font-bold text-[#1F2937] hover:text-[#0077B6] py-2 block">
-              ${escapeHtml(dict.nav_riset)}
-            </button>
-            <div class="divide-y divide-gray-200 border-t border-b border-gray-200 text-[12px]">
-              ${links.map((item) => {
-                const isActive = currentRoute === item.route;
-                return `
-                  <button
-                    type="button"
-                    onclick="navigateTo('${item.route}')"
-                    class="w-full text-left py-2.5 px-1 transition-colors ${isActive ? 'font-bold text-[#1F2937]' : 'text-[#4B5563] hover:text-[#0077B6]'}"
-                  >
-                    ${escapeHtml(item.label)}
-                  </button>
-                `;
-              }).join('')}
-            </div>
+        <aside class="lg:col-span-4 border-t-2 border-[#0077B6] pt-3">
+          <div class="text-[13px] font-bold text-[#1F2937] pb-2.5 border-b border-gray-200">
+            ${escapeHtml(dict.nav_riset)}
           </div>
+          <nav class="divide-y divide-gray-200 text-[12.5px]">
+            ${links.map((l) => {
+              const active = currentRoute === l.route;
+              return `
+                <button
+                  type="button"
+                  onclick="navigateTo('${l.route}')"
+                  class="w-full text-left py-2.5 px-1 transition-colors ${active ? 'font-bold text-[#0077B6]' : 'text-[#4B5563] hover:text-[#0077B6]'}"
+                >
+                  ${escapeHtml(l.label)}
+                </button>
+              `;
+            }).join('')}
+          </nav>
         </aside>
       `;
     }
 
     function renderTeamDirectorySidebar() {
       const dict = I18N[currentLang];
-      const sections = dict.team_sections;
-
       return `
-        <aside class="lg:col-span-4 lg:sticky lg:top-24">
-          <div class="border-t-2 border-[#0077B6] pt-2">
-            <button
-              type="button"
-              onclick="navigateTo('tim')"
-              class="text-[13.5px] font-bold text-[#1F2937] hover:text-[#0077B6] py-2 block"
-            >
-              ${escapeHtml(dict.sub_tim)}
-            </button>
-            <div class="divide-y divide-gray-200 border-t border-b border-gray-200">
-              ${sections.map((sec) => {
-                const members = teamMembers.filter((m) => normalizeTeamCategory(m.kategori) === sec);
-                return `
-                  <div class="py-2.5">
-                    <div class="flex items-center justify-between text-[12px] font-semibold text-[#1F2937] pb-1.5">
-                      <span>${escapeHtml(sec)}</span>
-                      <span class="text-[10.5px] text-gray-400">(${members.length})</span>
-                    </div>
-                    <div class="space-y-1 pl-2">
-                      ${members.length === 0
-                        ? `<div class="text-[11px] text-gray-400 italic py-0.5">—</div>`
-                        : members.map((m) => {
-                            const isSelected = selectedMemberId === m.id;
-                            return `
-                              <button
-                                type="button"
-                                onclick="navigateTo('tim', '${escapeHtml(m.id)}')"
-                                class="block w-full text-left py-1 text-[11.5px] transition-colors ${isSelected ? 'font-bold text-[#0077B6]' : 'text-[#4B5563] hover:text-[#0077B6]'}"
-                              >
-                                ${escapeHtml(m.nama)}
-                              </button>
-                            `;
-                          }).join('')}
-                    </div>
+        <aside class="lg:col-span-4 border-t-2 border-[#0077B6] pt-3">
+          <button
+            type="button"
+            onclick="navigateTo('tim')"
+            class="w-full text-left text-[13px] font-bold pb-2.5 border-b border-gray-200 ${!selectedMemberId ? 'text-[#0077B6]' : 'text-[#1F2937] hover:text-[#0077B6]'}"
+          >
+            ${escapeHtml(dict.sub_tim)}
+          </button>
+          <div class="divide-y divide-gray-200">
+            ${dict.team_sections.map((sec) => {
+              const members = teamMembers.filter((m) => normalizeTeamCategory(m.kategori) === sec);
+              if (members.length === 0) return '';
+              return `
+                <div class="py-3">
+                  <div class="flex items-center justify-between text-[12.5px] font-bold text-[#1F2937] mb-1.5">
+                    <span>${escapeHtml(sec)}</span>
+                    <span class="text-[11px] font-normal text-gray-400">(${members.length})</span>
                   </div>
-                `;
-              }).join('')}
-            </div>
+                  <div class="space-y-1 pl-2">
+                    ${members.map((m) => {
+                      const isSel = selectedMemberId === m.id;
+                      return `
+                        <button
+                          type="button"
+                          onclick="navigateTo('tim', '${escapeHtml(m.id)}')"
+                          class="block w-full text-left py-1 text-[12px] leading-snug ${isSel ? 'font-bold text-[#0077B6]' : 'text-[#4B5563] hover:text-[#0077B6]'}"
+                        >
+                          ${escapeHtml(m.nama)}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
           </div>
         </aside>
       `;
     }
 
+    function formatTautanHtml(rawTautan) {
+      const t = String(rawTautan || '').trim();
+      if (!t) return '';
+      if (/^(https?:\/\/|mailto:)/i.test(t)) {
+        return `<a href="${escapeHtml(t)}" target="_blank" rel="noopener noreferrer" class="inline-block text-[12px] font-medium text-[#0077B6] hover:underline break-all">${escapeHtml(t)} ↗</a>`;
+      }
+      if (/^www\./i.test(t)) {
+        return `<a href="https://${escapeHtml(t)}" target="_blank" rel="noopener noreferrer" class="inline-block text-[12px] font-medium text-[#0077B6] hover:underline break-all">${escapeHtml(t)} ↗</a>`;
+      }
+      return `<div class="text-[11.5px] font-semibold text-[#0077B6]">${escapeHtml(t)}</div>`;
+    }
+
+    function renderRisetCardHtml(item) {
+      const title = currentLang === 'en' ? (item.judul_en || item.judul_id) : item.judul_id;
+      const hasImage = Boolean(item.gambar && String(item.gambar).trim());
+      const imgRes = hasImage ? resolveSmartImageUrl(item.gambar, FALLBACK_THUMB_AI) : null;
+
+      return `
+        <article class="py-5 first:pt-0 flex items-start justify-between gap-5">
+          <div class="space-y-1.5 min-w-0 flex-1">
+            <div class="text-[10.5px] font-bold uppercase tracking-wider text-[#0077B6]">
+              ${escapeHtml(item.kategori)} • ${escapeHtml(item.tahun || '2026')}
+            </div>
+            <h3 class="text-[15px] sm:text-[16px] font-bold text-[#1F2937] leading-snug">
+              <button type="button" onclick="openRisetDetailModal('${escapeHtml(item.id)}')" class="text-left hover:text-[#0077B6] transition-colors">
+                ${escapeHtml(title)}
+              </button>
+            </h3>
+            ${item.koordinator ? `<div class="text-[11.5px] text-[#6B7280]">${escapeHtml(item.koordinator)}</div>` : ''}
+            <p class="text-[12.5px] text-[#374151] leading-relaxed">${escapeHtml(item.deskripsi)}</p>
+            ${formatTautanHtml(item.tautan)}
+          </div>
+          ${imgRes ? `
+            <button type="button" onclick="openRisetDetailModal('${escapeHtml(item.id)}')" class="w-28 sm:w-36 h-20 sm:h-24 rounded border border-gray-200 overflow-hidden bg-slate-50 shrink-0 mt-1 flex items-center justify-center">
+              <img
+                src="${escapeHtml(imgRes.src)}"
+                data-fallbacks="${encodeFallbacksAttr(imgRes.fallbacks)}"
+                onerror="handleSmartImageError(this, FALLBACK_THUMB_AI)"
+                referrerpolicy="no-referrer"
+                alt="${escapeHtml(title)}"
+                class="w-full h-full object-contain hover:scale-105 transition-transform duration-300"
+              />
+            </button>
+          ` : ''}
+        </article>
+      `;
+    }
+
     // -------------------------------------------------------------------------
-    // MAIN ROUTE RENDERER
+    // ROUTE DISPATCHER (HOME SHOWS RECENT NEWS ONLY)
     // -------------------------------------------------------------------------
     function renderCurrentRoute() {
       const stage = document.getElementById('main-content-stage');
       if (!stage) return;
       const dict = I18N[currentLang];
 
-      // 1. HOME VIEW
+      // 1. HOME ROUTE — MENAMPILKAN BERITA TERKINI SAJA
       if (currentRoute === 'home') {
-        newsArticles = sortBeritaNewestFirst(newsArticles);
         updateHeroBanner(true);
+        const sortedNews = sortBeritaNewestFirst(newsArticles);
+
         stage.innerHTML = `
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start animate-view">
             <div class="lg:col-span-8">
-              <h2 class="text-[15.5px] font-bold text-[#1F2937] pb-2.5 border-b border-gray-200">
+              <h2 class="text-[16.5px] font-bold text-[#1F2937] pb-2.5 border-b border-gray-200">
                 ${escapeHtml(dict.news_heading)}
               </h2>
               <div class="divide-y divide-gray-200">
-                ${newsArticles.map((art, idx) => {
+                ${sortedNews.map((art, idx) => {
                   const title = currentLang === 'en' ? (art.judul_en || art.judul_id) : art.judul_id;
                   const excerpt = currentLang === 'en' ? (art.excerpt_en || art.excerpt_id) : art.excerpt_id;
-                  const fbVar = idx % 2 === 0 ? 'FALLBACK_THUMB_CLOCK' : 'FALLBACK_THUMB_AI';
-                  const fb = art.fallback || (idx % 2 === 0 ? FALLBACK_THUMB_CLOCK : FALLBACK_THUMB_AI);
-                  const resolved = resolveSmartImageUrl(art.gambar, fb);
+                  const fbVar = idx % 2 === 0 ? 'FALLBACK_THUMB_AI' : 'FALLBACK_THUMB_CLOCK';
+                  const fbUrl = idx % 2 === 0 ? FALLBACK_THUMB_AI : FALLBACK_THUMB_CLOCK;
+                  const resolved = resolveSmartImageUrl(art.gambar, fbUrl);
+
                   return `
                     <article class="py-6 flex flex-col sm:flex-row items-start justify-between gap-5">
-                      <div class="flex-1 min-w-0">
-                        <h3 class="text-[15px] font-bold text-[#0077B6] leading-snug">
+                      <div class="space-y-1.5 min-w-0 flex-1">
+                        <h3 class="text-[15.5px] sm:text-[16.5px] font-bold text-[#0077B6] leading-snug">
                           <button type="button" onclick="openArticleModal(${idx})" class="text-left hover:underline">
                             ${escapeHtml(title)}
                           </button>
                         </h3>
-                        <div class="flex items-center gap-1.5 text-[11px] text-[#6B7280] mt-1.5">
-                          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                            <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
-                          </svg>
+                        <div class="text-[11px] text-[#6B7280] flex items-center gap-1.5">
+                          <span aria-hidden="true">📅</span>
                           <span>${escapeHtml(art.tanggal)}</span>
                         </div>
-                        <p class="text-[12.5px] text-[#374151] mt-2.5 leading-relaxed">
+                        <p class="text-[12.5px] text-[#374151] leading-relaxed pt-0.5">
                           ${escapeHtml(excerpt)}
-                          <button type="button" onclick="openArticleModal(${idx})" class="text-[#0077B6] hover:underline font-medium ml-1">
+                          <button type="button" onclick="openArticleModal(${idx})" class="text-[#0077B6] font-medium hover:underline ml-1">
                             ${escapeHtml(dict.read_more)}
                           </button>
                         </p>
                       </div>
+
                       <button
                         type="button"
                         onclick="openArticleModal(${idx})"
-                        class="w-full sm:w-[165px] h-[105px] border border-gray-200 overflow-hidden shrink-0 bg-gray-100 block"
+                        class="w-full sm:w-[165px] h-[108px] rounded-[2px] border border-gray-200 overflow-hidden bg-gray-100 shrink-0"
                       >
                         <img
                           src="${escapeHtml(resolved.src)}"
@@ -1786,21 +1688,6 @@
                     </article>
                   `;
                 }).join('')}
-              </div>
-
-              <!-- Riset, Penelitian Terapan & Layanan Unggulan (dengan Gambar & Tautan Aktif) -->
-              <div class="mt-10 pt-2">
-                <div class="flex items-center justify-between pb-2.5 border-b border-gray-200">
-                  <h2 class="text-[15.5px] font-bold text-[#1F2937]">
-                    ${escapeHtml(dict.home_riset_heading)}
-                  </h2>
-                  <button type="button" onclick="navigateTo('riset')" class="text-[11.5px] font-semibold text-[#0077B6] hover:underline">
-                    ${escapeHtml(dict.read_more)}
-                  </button>
-                </div>
-                <div class="divide-y divide-gray-200 pt-5">
-                  ${risetItems.map((item) => renderRisetCardHtml(item)).join('')}
-                </div>
               </div>
             </div>
             ${renderEventsAndGlanceSidebar()}
@@ -1828,7 +1715,7 @@
           : [{ label: dict.nav_riset, route: 'riset' }, { label: pageTitle }];
         updateHeroBanner(false, pageTitle, crumbs);
 
-        // 2a. Sub-menu: Proyek Riset (Galeri Multi-Foto Kegiatan + Daftar Proyek)
+        // 2a. Sub-menu: Proyek Riset (Galeri Multi-Foto Kegiatan Utuh Tanpa Terpotong + Daftar Proyek)
         if (currentRoute === 'riset-proyek') {
           const introText = currentLang === 'en'
             ? (siteProfile.project_gallery_intro_en || siteProfile.project_gallery_intro_id)
@@ -2115,7 +2002,7 @@
         return;
       }
 
-      // 8. ACARA (EVENTS) VIEW
+      // 5. ACARA (EVENTS) VIEW
       if (currentRoute === 'acara') {
         updateHeroBanner(false, dict.nav_acara, [{ label: dict.nav_acara }]);
         stage.innerHTML = `
@@ -2137,7 +2024,7 @@
         return;
       }
 
-      // 9. TENTANG (ABOUT) VIEW
+      // 6. TENTANG (ABOUT) VIEW
       const aboutSubTitle = currentRoute === 'tentang-mitra'
         ? dict.sub_mitra
         : currentRoute === 'tentang-kontak'
@@ -2205,7 +2092,8 @@
     }
 
     function openArticleModal(idx) {
-      const art = newsArticles[idx];
+      const sortedNews = sortBeritaNewestFirst(newsArticles);
+      const art = sortedNews[idx];
       if (!art) return;
       const body = document.getElementById('article-modal-body');
       if (!body) return;
@@ -2217,7 +2105,7 @@
       body.innerHTML = `
         <h2 class="text-lg font-bold text-[#1F2937] leading-snug">${escapeHtml(title)}</h2>
         <div class="text-xs text-[#6B7280]">${escapeHtml(art.tanggal)}</div>
-        <img src="${escapeHtml(res.src)}" data-fallbacks="${encodeFallbacksAttr(res.fallbacks)}" onerror="handleSmartImageError(this, '${fb}')" referrerpolicy="no-referrer" alt="${escapeHtml(title)}" class="w-full max-h-[300px] object-cover rounded-lg border border-gray-200" />
+        <img src="${escapeHtml(res.src)}" data-fallbacks="${encodeFallbacksAttr(res.fallbacks)}" onerror="handleSmartImageError(this, '${fb}')" referrerpolicy="no-referrer" alt="${escapeHtml(title)}" class="w-full max-h-[340px] object-contain rounded-lg border border-gray-200 bg-slate-50" />
         <p class="text-xs sm:text-[13px] text-[#374151] leading-relaxed whitespace-pre-line">${escapeHtml(content)}</p>
       `;
       openPublicModal('article-modal');
@@ -2324,7 +2212,7 @@
       }
 
       const matches = [];
-      newsArticles.forEach((b, idx) => {
+      sortBeritaNewestFirst(newsArticles).forEach((b, idx) => {
         if (`${b.judul_id} ${b.judul_en} ${b.excerpt_id}`.toLowerCase().includes(term)) {
           matches.push({ type: 'Berita', title: b.judul_id, kind: 'article', idx });
         }
@@ -2366,18 +2254,21 @@
       hydrateFromLocalStorage();
       applyProfileBindings();
       parseInitialHashRoute();
+      updateActiveNavState();
       renderCurrentRoute();
       syncGoogleSheetsData(false);
     });
 
     window.addEventListener('hashchange', () => {
       parseInitialHashRoute();
+      updateActiveNavState();
       renderCurrentRoute();
     });
 
     window.addEventListener('storage', (e) => {
       if (e.key === CMS_DATA_KEY || e.key === PUBLIC_CACHE_KEY) {
         hydrateFromLocalStorage();
+        applyProfileBindings();
         renderCurrentRoute();
       }
     });
