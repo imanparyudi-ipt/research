@@ -579,6 +579,24 @@
           <textarea id="riset-deskripsi" rows="4" class="w-full px-3 py-2 rounded-lg border border-gray-300" required></textarea>
         </div>
 
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-[#0077B6]">Detail Tambahan Halaman Penelitian Terapan (Opsional)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold text-gray-700 mb-1">Subjudul Pengantar (Lead Heading)</label>
+              <input type="text" id="riset-subjudul-id" placeholder="Memahami, Mengukur, dan Mengelola Ekosistem AI..." class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white" />
+            </div>
+            <div>
+              <label class="block font-semibold text-gray-700 mb-1">ID Tim Ahli (Para ahli kami — pisahkan koma)</label>
+              <input type="text" id="riset-expert-ids" placeholder="TIM-001, TIM-002, TIM-003" class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white font-mono" />
+            </div>
+          </div>
+          <div>
+            <label class="block font-semibold text-gray-700 mb-1">Daftar Poin Topik (Satu per baris, format: Judul Poin | Penjelasan)</label>
+            <textarea id="riset-topik-poin" rows="3" placeholder="Audit Akurasi Model | Pengujian sistematis terhadap bias dan keandalan prediksi..." class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white"></textarea>
+          </div>
+        </div>
+
         <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <label class="font-semibold text-gray-700">Foto Dokumentasi Item (Opsional)</label>
@@ -2381,6 +2399,11 @@
         document.getElementById('riset-doi').value = item.doi || '';
         document.getElementById('riset-unggulan').checked = ['ya', 'yes', 'true', '1', 'top', 'unggulan'].includes(String(item.unggulan || '').toLowerCase());
         document.getElementById('riset-deskripsi').value = item.deskripsi || '';
+        document.getElementById('riset-subjudul-id').value = item.subjudul_id || '';
+        document.getElementById('riset-expert-ids').value = item.expert_ids || '';
+        document.getElementById('riset-topik-poin').value = Array.isArray(item.topik_grup)
+          ? item.topik_grup.flatMap((g) => (g.items || []).map((b) => `${b.judul_id} | ${b.ket_id}`)).join('\n')
+          : (item.topik_grup || '');
         document.getElementById('riset-gambar').value = item.gambar || '';
         previewRisetImage(item.gambar || '');
       } else {
@@ -2396,6 +2419,9 @@
         document.getElementById('riset-doi').value = '';
         document.getElementById('riset-unggulan').checked = true;
         document.getElementById('riset-deskripsi').value = '';
+        document.getElementById('riset-subjudul-id').value = '';
+        document.getElementById('riset-expert-ids').value = 'TIM-001, TIM-002, TIM-003';
+        document.getElementById('riset-topik-poin').value = '';
         document.getElementById('riset-gambar').value = '';
         previewRisetImage('');
       }
@@ -2440,6 +2466,9 @@
         doi: document.getElementById('riset-doi').value.trim(),
         unggulan: document.getElementById('riset-unggulan').checked ? 'Ya' : 'Tidak',
         deskripsi: document.getElementById('riset-deskripsi').value.trim(),
+        subjudul_id: document.getElementById('riset-subjudul-id').value.trim(),
+        expert_ids: document.getElementById('riset-expert-ids').value.trim(),
+        topik_grup: document.getElementById('riset-topik-poin').value.trim(),
         gambar: document.getElementById('riset-gambar').value.trim(),
       };
       if (mode === 'edit') {
