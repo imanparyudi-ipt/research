@@ -60,7 +60,7 @@
           />
         </div>
         <div id="login-error-msg" class="hidden text-xs text-red-600 font-medium">
-          PIN tidak sesuai. Gunakan PIN default <strong>2026</strong>.
+          <strong>PIN tidak sesuai.</strong>.
         </div>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-[#0077B6] hover:bg-[#0082C8] text-white text-sm font-semibold transition-colors">
           Masuk ke Dashboard CMS
@@ -1254,7 +1254,7 @@ function jsonResponse(obj) {
       var inp = document.getElementById('admin-pin-input');
       var err = document.getElementById('login-error-msg');
       if (!inp) return;
-      if (inp.value.trim() === String(cmsConfig.pin || '2026')) {
+      if (inp.value.trim() === String(cmsConfig.pin || '2026IPT')) {
         if (err) err.classList.add('hidden');
         document.getElementById('admin-login-gate').classList.add('hidden');
         document.getElementById('admin-dashboard-shell').classList.remove('hidden');
