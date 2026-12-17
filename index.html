@@ -155,17 +155,31 @@
     <div class="max-w-[1160px] mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
       <!-- Brand Lockup -->
       <a href="#home" onclick="navigateTo('home'); return false;" class="flex items-center gap-3 group shrink-0">
-        <div class="w-[44px] h-[44px] rounded-xl bg-[#0077B6] group-hover:bg-[#0082C8] transition-colors flex items-center justify-center shadow-sm shrink-0">
-          <svg class="w-7 h-7" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-            <circle cx="9" cy="9" r="1.8" fill="#BAE6FD"/>
-            <circle cx="27" cy="9" r="1.8" fill="#BAE6FD"/>
-            <circle cx="27" cy="27" r="1.8" fill="#BAE6FD"/>
-            <path d="M10.5 9H25.5" stroke="#7DD3FC" stroke-width="1" stroke-dasharray="2 2"/>
-            <path d="M27 10.5V25.5" stroke="#7DD3FC" stroke-width="1" stroke-dasharray="2 2"/>
-            <rect x="8.5" y="14.5" width="2.6" height="11" rx="0.8" fill="#FFFFFF"/>
-            <path d="M13.5 14.5H17.6C19.4 14.5 20.6 15.6 20.6 17.3C20.6 19.0 19.4 20.1 17.6 20.1H16.0V25.5H13.5V14.5ZM16.0 16.5V18.2H17.3C17.9 18.2 18.3 17.85 18.3 17.35C18.3 16.85 17.9 16.5 17.3 16.5H16.0Z" fill="#FFFFFF"/>
-            <path d="M21.8 14.5H28.5V16.6H26.4V25.5H23.9V16.6H21.8V14.5Z" fill="#FFFFFF"/>
-          </svg>
+        <!-- Container logo: otomatis menyesuaikan rasio kotak maupun persegi panjang -->
+        <div class="h-[44px] min-w-[44px] w-auto rounded-xl bg-white border border-gray-100 overflow-hidden flex items-center justify-center shadow-sm shrink-0">
+          <!-- Logo utama dari Google Drive dengan proteksi referrer dan fallback berjenjang -->
+          <img
+            id="brand-logo-img"
+            src="https://drive.google.com/thumbnail?id=1VVTOCHfZXybDHOTxfAoLPbgDO7knlfaH&sz=w400"
+            data-attempt="0"
+            referrerpolicy="no-referrer"
+            alt="Logo IPT Research"
+            class="h-full w-auto max-w-[140px] object-contain"
+            onerror="if (typeof handleBrandLogoError === 'function') { handleBrandLogoError(this); } else { this.onerror = null; this.classList.add('hidden'); if (this.nextElementSibling) this.nextElementSibling.classList.remove('hidden'); }"
+          />
+          <!-- Ikon SVG bawaan sebagai cadangan jika tautan Google Drive gagal dimuat -->
+          <div id="brand-logo-fallback" class="hidden w-[44px] h-[44px] bg-[#0077B6] group-hover:bg-[#0082C8] transition-colors flex items-center justify-center">
+            <svg class="w-7 h-7" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <circle cx="9" cy="9" r="1.8" fill="#BAE6FD"/>
+              <circle cx="27" cy="9" r="1.8" fill="#BAE6FD"/>
+              <circle cx="27" cy="27" r="1.8" fill="#BAE6FD"/>
+              <path d="M10.5 9H25.5" stroke="#7DD3FC" stroke-width="1" stroke-dasharray="2 2"/>
+              <path d="M27 10.5V25.5" stroke="#7DD3FC" stroke-width="1" stroke-dasharray="2 2"/>
+              <rect x="8.5" y="14.5" width="2.6" height="11" rx="0.8" fill="#FFFFFF"/>
+              <path d="M13.5 14.5H17.6C19.4 14.5 20.6 15.6 20.6 17.3C20.6 19.0 19.4 20.1 17.6 20.1H16.0V25.5H13.5V14.5ZM16.0 16.5V18.2H17.3C17.9 18.2 18.3 17.85 18.3 17.35C18.3 16.85 17.9 16.5 17.3 16.5H16.0Z" fill="#FFFFFF"/>
+              <path d="M21.8 14.5H28.5V16.6H26.4V25.5H23.9V16.6H21.8V14.5Z" fill="#FFFFFF"/>
+            </svg>
+          </div>
         </div>
         <div class="flex flex-col leading-tight">
           <span class="text-[17px] sm:text-[18px] font-bold text-[#0077B6] tracking-tight">
@@ -416,7 +430,7 @@
        7. JAVASCRIPT: PUBLIC PORTAL + GOOGLE SPREADSHEETS LIVE SYNC
        ===================================================================== -->
   <script>
-    var DEFAULT_SHEETS_API_URL = "https://script.google.com/macros/s/AKfycbw6i9CuqAMD82O-EPMonVYZ8-C_acvHu13yV7vdhfqbB-phzqcyp8zq3RpA0wSAuhkqyg/exec"; // <-- TEMPEL URL /exec GOOGLE APPS SCRIPT ANDA DI SINI
+    var DEFAULT_SHEETS_API_URL = "https://script.google.com/macros/s/AKfycbwipNCNqOXo46YDVpE8gHB1n-3M2Q-g1OPf-5yWxkBA7s_LWjptgYBOH-T2PtiA0SO7/exec"; // <-- TEMPEL URL /exec GOOGLE APPS SCRIPT ANDA DI SINI
     var APP_BUILD_VERSION = "2026.12.13.v22";
     var PUBLIC_BUILD_KEY = "ipt_research_public_build_v";
     var PUBLIC_CACHE_KEY = "ipt_research_public_sheets_cache_v10";
@@ -1118,6 +1132,26 @@
       }
       imgEl.onerror = null;
       imgEl.src = fallback || FALLBACK_THUMB_AI;
+    }
+
+    // Fallback berjenjang khusus logo brand utama dari Google Drive
+    function handleBrandLogoError(imgEl) {
+      if (!imgEl) return;
+      var logoId = '1VVTOCHfZXybDHOTxfAoLPbgDO7knlfaH';
+      var fallbacks = [
+        'https://lh3.googleusercontent.com/d/' + logoId + '=w400',
+        'https://drive.google.com/uc?export=view&id=' + logoId,
+      ];
+      var attempt = parseInt(imgEl.getAttribute('data-attempt') || '0', 10);
+      if (attempt < fallbacks.length) {
+        imgEl.setAttribute('data-attempt', String(attempt + 1));
+        imgEl.src = fallbacks[attempt];
+        return;
+      }
+      imgEl.onerror = null;
+      imgEl.classList.add('hidden');
+      var fb = document.getElementById('brand-logo-fallback');
+      if (fb) fb.classList.remove('hidden');
     }
 
     function formatTautanHtml(raw) {
