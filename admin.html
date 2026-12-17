@@ -54,13 +54,13 @@
           <input
             type="password"
             id="admin-pin-input"
-            placeholder="Masukkan PIN"
+            placeholder="Masukkan PIN (default: 2026)"
             class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-[#0077B6]"
             required
           />
         </div>
         <div id="login-error-msg" class="hidden text-xs text-red-600 font-medium">
-          <strong>PIN tidak sesuai.</strong>.
+          PIN tidak sesuai. Gunakan PIN default <strong>2026</strong>.
         </div>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-[#0077B6] hover:bg-[#0082C8] text-white text-sm font-semibold transition-colors">
           Masuk ke Dashboard CMS
@@ -92,9 +92,9 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2 text-xs">
-          <span id="sheets-status-pill" class="px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 font-semibold">
+          <button type="button" id="sheets-status-pill" onclick="switchAdminTab('sheets')" title="Klik untuk melihat atau mengatur koneksi Google Sheets" class="px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 font-semibold cursor-pointer hover:opacity-90 transition-opacity">
             ● Mode Lokal (Belum Terhubung Sheets)
-          </span>
+          </button>
           <button type="button" onclick="pullFromSheetsNow()" class="px-3 py-1.5 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 font-semibold text-gray-700">
             ↻ Sinkronkan Data (Pull)
           </button>
@@ -136,7 +136,7 @@
     <!-- Main Workspace -->
     <div class="max-w-[1260px] w-full mx-auto px-4 sm:px-6 py-6 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       <!-- Left Sidebar Menu -->
-      <aside class="lg:col-span-3 bg-white rounded-2xl border border-gray-200 p-4 space-y-4">
+      <aside class="lg:col-span-3 lg:sticky lg:top-24 bg-white rounded-2xl border border-gray-200 p-4 space-y-4">
         <div class="text-[10.5px] font-bold uppercase tracking-wider text-gray-400 px-2">Modul Database Sheets</div>
         <nav class="space-y-1 text-xs font-semibold">
           <button type="button" data-tab="berita" onclick="switchAdminTab('berita')" class="admin-tab-btn w-full text-left px-3 py-2.5 rounded-xl bg-[#0077B6] text-white">
@@ -544,6 +544,7 @@
        ADMIN CMS JAVASCRIPT ENGINE
        ===================================================================== -->
   <script>
+    var DEFAULT_SHEETS_API_URL = "https://script.google.com/macros/s/AKfycbwipNCNqOXo46YDVpE8gHB1n-3M2Q-g1OPf-5yWxkBA7s_LWjptgYBOH-T2PtiA0SO7/exec"; // <-- TEMPEL URL /exec GOOGLE APPS SCRIPT ANDA DI SINI agar koneksi tetap aktif di semua browser
     var CMS_DATA_KEY = "ipt_research_cms_data_v1";
     var CMS_CONFIG_KEY = "ipt_research_cms_config_v1";
     var PUBLIC_CACHE_KEY = "ipt_research_public_sheets_cache_v10";
@@ -554,7 +555,10 @@
     var risetCategoryFilter = "ALL";
     var previewPage = "home";
     var previewLang = "id";
-
+    var risetTopikGrupOriginal = null;
+    var risetTopikGrupDisplayText = "";
+    var activeAdminVideoBlobUrl = "";
+    // Restored missing declaration header for FALLBACK_PLACEHOLDER
     var FALLBACK_PLACEHOLDER = 'data:image/svg+xml;utf8,' + encodeURIComponent(
       '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200">' +
       '<rect width="320" height="200" fill="#0077B6"/>' +
@@ -749,7 +753,7 @@ function jsonResponse(obj) {
     // DEFAULT CMS STATE
     // -------------------------------------------------------------------------
     var cmsConfig = {
-      pin: "2026IPT",
+      pin: "2026",
       apiUrl: "",
       lastSync: "",
     };
@@ -1058,17 +1062,38 @@ function jsonResponse(obj) {
       });
     }
 
+    // Kompresi adaptif agar Data URL gambar aman di dalam batas 50.000 karakter/sel Google Sheets
+    async function compressImageForSheets(file, maxW, quality, maxChars) {
+      if (maxW === undefined) maxW = 900;
+      if (quality === undefined) quality = 0.78;
+      if (maxChars === undefined) maxChars = 42000;
+      var curW = maxW;
+      var curQ = quality;
+      var dataUrl = await compressImageToDataUrl(file, curW, curQ);
+      var tries = 0;
+      while (dataUrl.length > maxChars && tries < 6) {
+        tries++;
+        if (curQ > 0.52) {
+          curQ = Math.round((curQ - 0.1) * 100) / 100;
+        } else {
+          curW = Math.max(360, Math.round(curW * 0.78));
+        }
+        dataUrl = await compressImageToDataUrl(file, curW, curQ);
+      }
+      return dataUrl;
+    }
+
     async function handleEntityImageUpload(inputEl, targetInputId, statusId, previewImgId) {
       var file = inputEl && inputEl.files && inputEl.files[0];
       if (!file) return;
       var statusEl = document.getElementById(statusId);
       if (statusEl) statusEl.textContent = 'Mengoptimalkan gambar...';
       try {
-        var dataUrl = await compressImageToDataUrl(file, 720, 0.78);
+        var dataUrl = await compressImageForSheets(file, 760, 0.78, 42000);
         var target = document.getElementById(targetInputId);
         if (target) target.value = dataUrl;
         previewEntityImage(targetInputId, previewImgId);
-        if (statusEl) statusEl.textContent = '✓ Gambar siap (' + Math.round(dataUrl.length / 1024) + ' KB).';
+        if (statusEl) statusEl.textContent = '✓ Gambar siap (' + Math.round(dataUrl.length / 1024) + ' KB, aman untuk Google Sheets).';
       } catch (e) {
         if (statusEl) statusEl.textContent = 'Gagal memproses gambar.';
       }
@@ -1089,18 +1114,255 @@ function jsonResponse(obj) {
     }
 
     // -------------------------------------------------------------------------
+    // HELPER MEDIA BANNER TIM (FOTO, VIDEO LOOPING CHUNKED, YOUTUBE, DRIVE)
+    // -------------------------------------------------------------------------
+    function extractGoogleDriveIdAdmin(url) {
+      var s = String(url || '').trim();
+      if (!s) return '';
+      var m = s.match(/\/file\/d\/([a-zA-Z0-9_-]{10,})/);
+      if (m && m[1]) return m[1];
+      m = s.match(/\/d\/([a-zA-Z0-9_-]{10,})/);
+      if (m && m[1]) return m[1];
+      m = s.match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
+      if (m && m[1]) return m[1];
+      return '';
+    }
+
+    function clearTeamVideoChunksFromProfile() {
+      var p = cmsData.profil || {};
+      Object.keys(p).forEach(function(k) {
+        if (k === 'team_vid_chunks' || k === 'team_vid_mime' || /^team_vid_c\d+$/.test(k)) {
+          delete p[k];
+        }
+      });
+      if (activeAdminVideoBlobUrl) {
+        try { URL.revokeObjectURL(activeAdminVideoBlobUrl); } catch (e) {}
+        activeAdminVideoBlobUrl = '';
+      }
+    }
+
+    function assembleAdminChunkedVideoUrl() {
+      var p = cmsData.profil || {};
+      var count = parseInt(p.team_vid_chunks || '0', 10);
+      if (!count || count < 1) return '';
+      var b64 = '';
+      for (var i = 0; i < count; i++) {
+        var part = p['team_vid_c' + i];
+        if (!part) return '';
+        b64 += part;
+      }
+      try {
+        if (activeAdminVideoBlobUrl) {
+          try { URL.revokeObjectURL(activeAdminVideoBlobUrl); } catch (e) {}
+        }
+        var mime = p.team_vid_mime || 'video/webm';
+        var binary = atob(b64);
+        var bytes = new Uint8Array(binary.length);
+        for (var j = 0; j < binary.length; j++) bytes[j] = binary.charCodeAt(j);
+        activeAdminVideoBlobUrl = URL.createObjectURL(new Blob([bytes], { type: mime }));
+        return activeAdminVideoBlobUrl;
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function detectTeamMediaMode(raw) {
+      var s = String(raw || '').trim();
+      if (/#media=(video|chunked-video)\b/i.test(s) || /^ipt:\/\/team-loop-video/i.test(s)) return 'video';
+      if (/#media=image\b/i.test(s)) return 'image';
+      return 'auto';
+    }
+
+    function handleTeamMediaModeChange() {
+      var inp = document.getElementById('prof-team-media');
+      var sel = document.getElementById('prof-team-media-mode');
+      if (!inp || !sel) return;
+      var raw = inp.value.trim();
+      if (!raw) {
+        updateTeamMediaPreview();
+        return;
+      }
+      var isChunked = /^ipt:\/\/team-loop-video/i.test(raw) || /#media=chunked-video\b/i.test(raw);
+      if (!isChunked) {
+        var clean = raw.replace(/#media=(video|image|chunked-video)\b/gi, '').trim();
+        if (sel.value === 'video') inp.value = clean + '#media=video';
+        else if (sel.value === 'image') inp.value = clean + '#media=image';
+        else inp.value = clean;
+      }
+      updateTeamMediaPreview();
+    }
+
+    function fallbackAdminDriveVideoToIframe(el) {
+      var videoEl = el && el.tagName === 'VIDEO' ? el : (el && el.parentElement);
+      var wrapper = videoEl && videoEl.parentElement;
+      var embedUrl = videoEl && videoEl.getAttribute('data-embed-fallback');
+      if (wrapper && embedUrl) {
+        wrapper.innerHTML = '<iframe src="' + escapeHtml(embedUrl) + '" title="Preview Video Tim" allow="autoplay; fullscreen" class="w-full aspect-video rounded-lg border-0 bg-black"></iframe>';
+      }
+    }
+
+    function renderAdminTeamMediaPreviewHtml(rawInput) {
+      var raw = String(rawInput || '').trim();
+      if (!raw) {
+        return '<div class="rounded-lg border border-dashed border-gray-300 bg-white py-6 px-4 text-center text-[11px] text-gray-500">Belum ada media khusus. Halaman <strong>Tentang → Tim</strong> akan menampilkan banner default IPT Research.</div>';
+      }
+      var forcedVideo = /#media=(video|chunked-video)\b/i.test(raw);
+      var clean = raw.replace(/#media=(video|chunked-video|image)\b/gi, '').trim();
+
+      if (/^ipt:\/\/team-loop-video/i.test(clean) || /#media=chunked-video\b/i.test(raw)) {
+        var blobUrl = assembleAdminChunkedVideoUrl();
+        if (blobUrl) {
+          return '<div class="rounded-lg overflow-hidden border border-gray-200 bg-black"><video src="' + escapeHtml(blobUrl) + '" autoplay muted loop playsinline controls class="w-full max-h-60 object-cover bg-black"></video></div>' +
+            '<div class="text-[11px] text-emerald-700 font-medium mt-1.5">✓ Video looping tersimpan dalam ' + escapeHtml(cmsData.profil.team_vid_chunks || '0') + ' potongan (aman untuk Google Sheets).</div>';
+        }
+        return '<div class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-[11px] text-amber-800">Potongan video looping tidak ditemukan di cache. Upload ulang video atau tarik data terbaru dari Google Sheets.</div>';
+      }
+
+      if (/^data:video\//i.test(clean) || /^blob:/i.test(clean) || /\.(mp4|webm|ogg|ogv|mov|m4v)(\?.*)?$/i.test(clean)) {
+        return '<div class="rounded-lg overflow-hidden border border-gray-200 bg-black"><video src="' + escapeHtml(clean) + '" autoplay muted loop playsinline controls class="w-full max-h-60 object-cover bg-black"></video></div>';
+      }
+
+      var yt = clean.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,})/);
+      if (yt && yt[1]) {
+        var ytSrc = 'https://www.youtube.com/embed/' + yt[1] + '?autoplay=0&mute=1&loop=1&playlist=' + yt[1] + '&rel=0';
+        return '<div class="aspect-video rounded-lg overflow-hidden border border-gray-200 bg-black"><iframe src="' + escapeHtml(ytSrc) + '" title="Preview YouTube Tim" allow="autoplay; fullscreen" class="w-full h-full border-0"></iframe></div>';
+      }
+
+      if (/drive\.google\.com|docs\.google\.com/i.test(clean) && (forcedVideo || /\/preview(\?.*)?$/i.test(clean))) {
+        var driveId = extractGoogleDriveIdAdmin(clean);
+        if (driveId) {
+          var src1 = 'https://drive.usercontent.google.com/download?id=' + driveId + '&export=download&confirm=t';
+          var embedFallback = 'https://drive.google.com/file/d/' + driveId + '/preview?autoplay=0&mute=1&loop=1';
+          return '<div class="rounded-lg overflow-hidden border border-gray-200 bg-black"><video muted loop playsinline controls data-embed-fallback="' + escapeHtml(embedFallback) + '" class="w-full max-h-60 object-cover bg-black"><source src="' + escapeHtml(src1) + '" type="video/mp4" onerror="fallbackAdminDriveVideoToIframe(this)" /></video></div>';
+        }
+      }
+
+      var imgUrl = resolvePreviewImageUrl(clean);
+      return '<div class="rounded-lg overflow-hidden border border-gray-200 bg-white"><img src="' + escapeHtml(imgUrl) + '" onerror="this.src=FALLBACK_PLACEHOLDER" alt="Preview Banner Tim" class="w-full max-h-60 object-cover" /></div>';
+    }
+
+    function updateTeamMediaPreview() {
+      var inp = document.getElementById('prof-team-media');
+      var box = document.getElementById('team-media-preview-box');
+      if (!inp || !box) return;
+      box.innerHTML = renderAdminTeamMediaPreviewHtml(inp.value);
+    }
+
+    async function handleTeamBannerImageUpload(inputEl) {
+      var file = inputEl && inputEl.files && inputEl.files[0];
+      if (!file) return;
+      var statusEl = document.getElementById('team-media-upload-status');
+      if (statusEl) statusEl.textContent = 'Mengoptimalkan foto grup...';
+      try {
+        var dataUrl = await compressImageForSheets(file, 960, 0.8, 42000);
+        clearTeamVideoChunksFromProfile();
+        cmsData.profil.team_group_photo = dataUrl;
+        var inp = document.getElementById('prof-team-media');
+        var sel = document.getElementById('prof-team-media-mode');
+        if (inp) inp.value = dataUrl;
+        if (sel) sel.value = 'image';
+        updateTeamMediaPreview();
+        if (statusEl) statusEl.textContent = '✓ Foto siap (' + Math.round(dataUrl.length / 1024) + ' KB). Klik "Simpan Perubahan Profil" untuk menyimpan.';
+      } catch (e) {
+        if (statusEl) statusEl.textContent = 'Gagal memproses foto grup.';
+      } finally {
+        inputEl.value = '';
+      }
+    }
+
+    function handleTeamBannerVideoUpload(inputEl) {
+      var file = inputEl && inputEl.files && inputEl.files[0];
+      if (!file) return;
+      var statusEl = document.getElementById('team-media-upload-status');
+      if (file.size > 2 * 1024 * 1024) {
+        if (statusEl) statusEl.textContent = 'Video terlalu besar (' + (file.size / (1024 * 1024)).toFixed(2) + ' MB). Gunakan video ≤ 2 MB atau tempel link Google Drive/YouTube.';
+        showToast('Ukuran video maksimal 2 MB untuk disimpan ke Google Sheets. Untuk video lebih besar, gunakan tautan Google Drive atau YouTube.', 'warn');
+        inputEl.value = '';
+        return;
+      }
+      if (statusEl) statusEl.textContent = 'Memecah video menjadi potongan aman untuk Google Sheets...';
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        try {
+          var rawDataUrl = String(ev.target.result || '');
+          var commaIdx = rawDataUrl.indexOf(',');
+          if (commaIdx === -1) throw new Error('Format video tidak valid');
+          var base64 = rawDataUrl.slice(commaIdx + 1);
+          var chunkSize = 40000;
+          clearTeamVideoChunksFromProfile();
+          var chunkIdx = 0;
+          for (var offset = 0; offset < base64.length; offset += chunkSize) {
+            cmsData.profil['team_vid_c' + chunkIdx] = base64.slice(offset, offset + chunkSize);
+            chunkIdx++;
+          }
+          cmsData.profil.team_vid_chunks = String(chunkIdx);
+          cmsData.profil.team_vid_mime = file.type || 'video/mp4';
+          var marker = 'ipt://team-loop-video#media=chunked-video';
+          cmsData.profil.team_group_photo = marker;
+          var inp = document.getElementById('prof-team-media');
+          var sel = document.getElementById('prof-team-media-mode');
+          if (inp) inp.value = marker;
+          if (sel) sel.value = 'video';
+          updateTeamMediaPreview();
+          if (statusEl) statusEl.textContent = '✓ Video siap (' + chunkIdx + ' potongan). Klik "Simpan Perubahan Profil" untuk mengirim ke Sheets.';
+        } catch (err) {
+          if (statusEl) statusEl.textContent = 'Gagal memproses video: ' + err.message;
+        } finally {
+          inputEl.value = '';
+        }
+      };
+      reader.onerror = function() {
+        if (statusEl) statusEl.textContent = 'Gagal membaca file video.';
+        inputEl.value = '';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearTeamBannerMedia() {
+      clearTeamVideoChunksFromProfile();
+      cmsData.profil.team_group_photo = '';
+      var inp = document.getElementById('prof-team-media');
+      var sel = document.getElementById('prof-team-media-mode');
+      var statusEl = document.getElementById('team-media-upload-status');
+      if (inp) inp.value = '';
+      if (sel) sel.value = 'auto';
+      if (statusEl) statusEl.textContent = 'Media dikosongkan. Klik "Simpan Perubahan Profil" untuk menerapkan.';
+      updateTeamMediaPreview();
+    }
+
+    // -------------------------------------------------------------------------
     // PERSISTENCE & GOOGLE SHEETS API CONNECTOR
     // -------------------------------------------------------------------------
     function loadCmsState() {
       try {
-        var rawCfg = localStorage.getItem(CMS_CONFIG_KEY);
-        if (rawCfg) cmsConfig = Object.assign({}, cmsConfig, JSON.parse(rawCfg));
-        var legApi = localStorage.getItem(LEGACY_API_KEY);
-        if (!cmsConfig.apiUrl && legApi) cmsConfig.apiUrl = legApi;
+        var params = new URLSearchParams(window.location.search);
+        var qApi = params.get('api');
+        if (qApi && /^https?:\/\//i.test(qApi.trim())) {
+          cmsConfig.apiUrl = qApi.trim();
+        }
       } catch (e) {}
 
       try {
-        var rawData = localStorage.getItem(CMS_DATA_KEY);
+        var rawCfg = localStorage.getItem(CMS_CONFIG_KEY);
+        if (rawCfg) {
+          var parsedCfg = JSON.parse(rawCfg);
+          if (parsedCfg && typeof parsedCfg === 'object') {
+            var qOverride = cmsConfig.apiUrl;
+            cmsConfig = Object.assign({}, cmsConfig, parsedCfg);
+            if (qOverride) cmsConfig.apiUrl = qOverride;
+          }
+        }
+        var legApi = localStorage.getItem(LEGACY_API_KEY);
+        if (!cmsConfig.apiUrl && legApi && /^https?:\/\//i.test(legApi.trim())) {
+          cmsConfig.apiUrl = legApi.trim();
+        }
+        if (!cmsConfig.apiUrl && DEFAULT_SHEETS_API_URL && /^https?:\/\//i.test(DEFAULT_SHEETS_API_URL.trim())) {
+          cmsConfig.apiUrl = DEFAULT_SHEETS_API_URL.trim();
+        }
+      } catch (e) {}
+
+      try {
+        var rawData = localStorage.getItem(CMS_DATA_KEY) || localStorage.getItem(PUBLIC_CACHE_KEY);
         if (rawData) {
           var parsed = JSON.parse(rawData);
           if (parsed && typeof parsed === 'object') {
@@ -1152,10 +1414,10 @@ function jsonResponse(obj) {
 
       if (pill) {
         if (cmsConfig.apiUrl && /^https?:\/\//i.test(cmsConfig.apiUrl)) {
-          pill.className = 'px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold';
+          pill.className = 'px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold cursor-pointer hover:opacity-90 transition-opacity';
           pill.textContent = '● Terhubung ke Google Sheets' + (cmsConfig.lastSync ? ' (' + cmsConfig.lastSync + ')' : '');
         } else {
-          pill.className = 'px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 font-semibold';
+          pill.className = 'px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 font-semibold cursor-pointer hover:opacity-90 transition-opacity';
           pill.textContent = '● Mode Lokal (Belum Terhubung Sheets)';
         }
       }
@@ -1188,19 +1450,23 @@ function jsonResponse(obj) {
           }
           return { ok: false, error: (json && json.message) || 'Respon tidak valid' };
         } catch (err) {
-          return { ok: false, error: String(err) };
+          // Restored missing catch return and closing braces for SheetsAPI.mutate
+          return { ok: false, error: (err && err.message) ? err.message : String(err) };
         }
       },
     };
 
-    async function pullFromSheetsNow() {
+    async function pullFromSheetsNow(silent) {
+      if (silent === undefined) silent = false;
       var url = String(cmsConfig.apiUrl || '').trim();
       if (!url || !/^https?:\/\//i.test(url)) {
-        showToast('Masukkan URL Web App Google Sheets pada menu 6 terlebih dahulu.', 'warn');
-        switchAdminTab('sheets');
+        if (!silent) {
+          showToast('Masukkan URL Web App Google Sheets pada menu 6 terlebih dahulu.', 'warn');
+          switchAdminTab('sheets');
+        }
         return;
       }
-      showToast('Menarik data terbaru dari Google Sheets...', 'info');
+      if (!silent) showToast('Menarik data terbaru dari Google Sheets...', 'info');
       try {
         var sep = url.includes('?') ? '&' : '?';
         var res = await fetch(url + sep + '_t=' + Date.now(), { cache: 'no-store' });
@@ -1217,10 +1483,12 @@ function jsonResponse(obj) {
         }
 
         markLastSyncNow('Pull');
-        switchAdminTab(activeAdminTab);
-        showToast('Berhasil menyinkronkan data dari Google Sheets!', 'success');
+        if (!document.getElementById('admin-dashboard-shell').classList.contains('hidden')) {
+          switchAdminTab(activeAdminTab);
+        }
+        if (!silent) showToast('Berhasil menyinkronkan data dari Google Sheets!', 'success');
       } catch (err) {
-        showToast('Gagal menarik data Sheets: ' + err.message, 'error');
+        if (!silent) showToast('Gagal menarik data Sheets: ' + err.message, 'error');
       }
     }
 
@@ -1254,11 +1522,14 @@ function jsonResponse(obj) {
       var inp = document.getElementById('admin-pin-input');
       var err = document.getElementById('login-error-msg');
       if (!inp) return;
-      if (inp.value.trim() === String(cmsConfig.pin || '2026IPT')) {
+      if (inp.value.trim() === String(cmsConfig.pin || '2026')) {
         if (err) err.classList.add('hidden');
         document.getElementById('admin-login-gate').classList.add('hidden');
         document.getElementById('admin-dashboard-shell').classList.remove('hidden');
         switchAdminTab('berita');
+        if (cmsConfig.apiUrl && /^https?:\/\//i.test(cmsConfig.apiUrl)) {
+          pullFromSheetsNow(true);
+        }
       } else {
         if (err) err.classList.remove('hidden');
       }
@@ -1369,8 +1640,10 @@ function jsonResponse(obj) {
     async function saveBeritaForm(e) {
       e.preventDefault();
       var mode = document.getElementById('berita-mode').value;
-      var row = {
-        id: document.getElementById('berita-id').value.trim(),
+      var targetId = document.getElementById('berita-id').value.trim();
+      var existing = mode === 'edit' ? (cmsData.berita.find(function(x) { return x.id === targetId; }) || {}) : {};
+      var row = Object.assign({}, existing, {
+        id: targetId,
         tanggal: document.getElementById('berita-tanggal').value.trim(),
         status: document.getElementById('berita-status').value,
         judul_id: document.getElementById('berita-judul-id').value.trim(),
@@ -1380,7 +1653,7 @@ function jsonResponse(obj) {
         konten_id: document.getElementById('berita-konten-id').value.trim(),
         konten_en: document.getElementById('berita-konten-en').value.trim() || document.getElementById('berita-konten-id').value.trim(),
         gambar: document.getElementById('berita-gambar').value.trim(),
-      };
+      });
       if (mode === 'edit') {
         var idx = cmsData.berita.findIndex(function(x) { return x.id === row.id; });
         if (idx >= 0) cmsData.berita[idx] = row;
@@ -1394,6 +1667,8 @@ function jsonResponse(obj) {
       if (res.ok) {
         markLastSyncNow('Sheets Sync');
         showToast('Berita disimpan dan disinkronkan ke Google Sheets!', 'success');
+      } else if (!res.localOnly) {
+        showToast('Tersimpan lokal, gagal sync ke Sheets: ' + (res.error || 'Cek koneksi'), 'warn');
       } else {
         showToast('Berita tersimpan secara lokal.', 'success');
       }
@@ -1475,15 +1750,17 @@ function jsonResponse(obj) {
     async function saveAcaraForm(e) {
       e.preventDefault();
       var mode = document.getElementById('acara-mode').value;
-      var row = {
-        id: document.getElementById('acara-id').value.trim(),
+      var targetId = document.getElementById('acara-id').value.trim();
+      var existing = mode === 'edit' ? (cmsData.acara.find(function(x) { return x.id === targetId; }) || {}) : {};
+      var row = Object.assign({}, existing, {
+        id: targetId,
         status: document.getElementById('acara-status').value,
         judul_id: document.getElementById('acara-judul-id').value.trim(),
         judul_en: document.getElementById('acara-judul-en').value.trim() || document.getElementById('acara-judul-id').value.trim(),
         tanggal: document.getElementById('acara-tanggal').value.trim(),
         lokasi: document.getElementById('acara-lokasi').value.trim(),
         deskripsi: document.getElementById('acara-deskripsi').value.trim(),
-      };
+      });
       if (mode === 'edit') {
         var idx = cmsData.acara.findIndex(function(x) { return x.id === row.id; });
         if (idx >= 0) cmsData.acara[idx] = row;
@@ -1497,6 +1774,8 @@ function jsonResponse(obj) {
       if (res.ok) {
         markLastSyncNow('Sheets Sync');
         showToast('Acara disimpan dan disinkronkan ke Google Sheets!', 'success');
+      } else if (!res.localOnly) {
+        showToast('Tersimpan lokal, gagal sync ke Sheets: ' + (res.error || 'Cek koneksi'), 'warn');
       } else {
         showToast('Acara tersimpan secara lokal.', 'success');
       }
@@ -1609,8 +1888,10 @@ function jsonResponse(obj) {
     async function saveTimForm(e) {
       e.preventDefault();
       var mode = document.getElementById('tim-mode').value;
-      var row = {
-        id: document.getElementById('tim-id').value.trim(),
+      var targetId = document.getElementById('tim-id').value.trim();
+      var existing = mode === 'edit' ? (cmsData.tim.find(function(x) { return x.id === targetId; }) || {}) : {};
+      var row = Object.assign({}, existing, {
+        id: targetId,
         kategori: document.getElementById('tim-kategori').value,
         urutan: Number(document.getElementById('tim-urutan').value) || 1,
         nama: document.getElementById('tim-nama').value.trim(),
@@ -1623,7 +1904,7 @@ function jsonResponse(obj) {
         scholar: document.getElementById('tim-scholar').value.trim(),
         linkedin: document.getElementById('tim-linkedin').value.trim(),
         foto: document.getElementById('tim-foto').value.trim(),
-      };
+      });
       if (mode === 'edit') {
         var idx = cmsData.tim.findIndex(function(x) { return x.id === row.id; });
         if (idx >= 0) cmsData.tim[idx] = row;
@@ -1637,6 +1918,8 @@ function jsonResponse(obj) {
       if (res.ok) {
         markLastSyncNow('Sheets Sync');
         showToast('Anggota tim disimpan dan disinkronkan ke Google Sheets!', 'success');
+      } else if (!res.localOnly) {
+        showToast('Tersimpan lokal, gagal sync ke Sheets: ' + (res.error || 'Cek koneksi'), 'warn');
       } else {
         showToast('Anggota tim tersimpan secara lokal.', 'success');
       }
@@ -1898,12 +2181,16 @@ function jsonResponse(obj) {
         document.getElementById('riset-deskripsi-en').value = item.deskripsi_en || '';
         document.getElementById('riset-subjudul-id').value = item.subjudul_id || '';
         document.getElementById('riset-expert-ids').value = item.expert_ids || '';
-        document.getElementById('riset-topik-poin').value = Array.isArray(item.topik_grup)
+        risetTopikGrupOriginal = Array.isArray(item.topik_grup) ? item.topik_grup : null;
+        risetTopikGrupDisplayText = Array.isArray(item.topik_grup)
           ? item.topik_grup.flatMap(function(g) { return (g.items || []).map(function(b) { return b.judul_id + ' | ' + b.ket_id; }); }).join('\n')
-          : (item.topik_grup || '');
+          : String(item.topik_grup || '');
+        document.getElementById('riset-topik-poin').value = risetTopikGrupDisplayText;
         document.getElementById('riset-gambar').value = item.gambar || '';
         previewEntityImage('riset-gambar', 'riset-preview-img');
       } else {
+        risetTopikGrupOriginal = null;
+        risetTopikGrupDisplayText = '';
         var isGroupCreate = risetCategoryFilter === 'Kelompok Riset';
         document.getElementById('modal-riset-title').textContent = isGroupCreate ? 'Tambah Kelompok Riset Baru' : 'Tambah Item Baru';
         document.getElementById('riset-id').value = nextEntityId(isGroupCreate ? 'GRP' : 'RST', cmsData.riset);
@@ -1930,8 +2217,16 @@ function jsonResponse(obj) {
     async function saveRisetForm(e) {
       e.preventDefault();
       var mode = document.getElementById('riset-mode').value;
-      var row = {
-        id: document.getElementById('riset-id').value.trim(),
+      var targetId = document.getElementById('riset-id').value.trim();
+      var existing = mode === 'edit' ? (cmsData.riset.find(function(x) { return x.id === targetId; }) || {}) : {};
+      var topikInputVal = document.getElementById('riset-topik-poin').value.trim();
+      // Pertahankan struktur array topik_grup sebelumnya apabila teks tidak diubah
+      var preservedTopik = (mode === 'edit' && risetTopikGrupOriginal && topikInputVal === risetTopikGrupDisplayText.trim())
+        ? risetTopikGrupOriginal
+        : topikInputVal;
+
+      var row = Object.assign({}, existing, {
+        id: targetId,
         kategori: document.getElementById('riset-kategori').value,
         tahun: document.getElementById('riset-tahun').value.trim() || '2026',
         judul_id: document.getElementById('riset-judul-id').value.trim(),
@@ -1945,9 +2240,9 @@ function jsonResponse(obj) {
         deskripsi_en: document.getElementById('riset-deskripsi-en').value.trim() || document.getElementById('riset-deskripsi').value.trim(),
         subjudul_id: document.getElementById('riset-subjudul-id').value.trim(),
         expert_ids: document.getElementById('riset-expert-ids').value.trim(),
-        topik_grup: document.getElementById('riset-topik-poin').value.trim(),
+        topik_grup: preservedTopik,
         gambar: document.getElementById('riset-gambar').value.trim(),
-      };
+      });
       if (mode === 'edit') {
         var idx = cmsData.riset.findIndex(function(x) { return x.id === row.id; });
         if (idx >= 0) cmsData.riset[idx] = row;
@@ -1961,6 +2256,8 @@ function jsonResponse(obj) {
       if (res.ok) {
         markLastSyncNow('Sheets Sync');
         showToast('Data riset disimpan dan disinkronkan ke Google Sheets!', 'success');
+      } else if (!res.localOnly) {
+        showToast('Tersimpan lokal, gagal sync ke Sheets: ' + (res.error || 'Cek koneksi'), 'warn');
       } else {
         showToast('Data riset tersimpan secara lokal.', 'success');
       }
@@ -1980,11 +2277,12 @@ function jsonResponse(obj) {
     function renderProfilModule() {
       var stage = document.getElementById('admin-module-stage');
       var p = cmsData.profil;
+      var curMode = detectTeamMediaMode(p.team_group_photo || '');
       stage.innerHTML = `
         <form onsubmit="saveProfilForm(event)" class="bg-white rounded-2xl border border-gray-200 p-6 space-y-5 text-xs">
           <div>
             <h2 class="text-base font-bold text-[#1F2937]">Profil Institusi, Hero Banner &amp; Halaman Tim</h2>
-            <p class="text-xs text-gray-500">Sesuaikan teks utama halaman depan, alamat kantor, tautan sosial, serta narasi halaman Tentang → Tim.</p>
+            <p class="text-xs text-gray-500">Sesuaikan teks utama halaman depan, alamat kantor, tautan sosial, serta media dan narasi halaman Tentang → Tim.</p>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2012,11 +2310,11 @@ function jsonResponse(obj) {
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block font-semibold text-gray-700 mb-1">IPT Research Sekilas (ID)</label>
-              <textarea id="prof-glance-id" rows="2" class="w-full px-3 py-2 rounded-lg border border-gray-300">${escapeHtml(p.glance_id || '')}</textarea>
+              <textarea id="prof-glance-id" rows="3" class="w-full px-3 py-2 rounded-lg border border-gray-300 leading-relaxed">${escapeHtml(p.glance_id || '')}</textarea>
             </div>
             <div>
               <label class="block font-semibold text-gray-700 mb-1">IPT Research at a Glance (EN)</label>
-              <textarea id="prof-glance-en" rows="2" class="w-full px-3 py-2 rounded-lg border border-gray-300">${escapeHtml(p.glance_en || '')}</textarea>
+              <textarea id="prof-glance-en" rows="3" class="w-full px-3 py-2 rounded-lg border border-gray-300 leading-relaxed">${escapeHtml(p.glance_en || '')}</textarea>
             </div>
           </div>
 
@@ -2035,23 +2333,102 @@ function jsonResponse(obj) {
             </div>
           </div>
 
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-            <div class="font-bold text-[#0077B6]">Banner Foto/Video Halaman Tentang → Tim</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block font-semibold text-gray-700 mb-1">URL Foto Grup / Video Looping (YouTube, Google Drive, MP4, atau Foto)</label>
-              <input type="text" id="prof-team-media" value="${escapeHtml(p.team_group_photo || '')}" placeholder="https://drive.google.com/file/d/... atau URL gambar/video" class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white font-mono text-[11px]" />
+              <label class="block font-semibold text-gray-700 mb-1">Alamat Footer Baris 1</label>
+              <input type="text" id="prof-addr-f1" value="${escapeHtml(p.address_footer_1 || '')}" class="w-full px-3 py-2 rounded-lg border border-gray-300" />
             </div>
             <div>
-              <label class="block font-semibold text-gray-700 mb-1">Paragraf Pengantar Tim 1 (ID)</label>
-              <textarea id="prof-team-1" rows="2" class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white">${escapeHtml(p.team_intro_1_id || '')}</textarea>
+              <label class="block font-semibold text-gray-700 mb-1">Alamat Footer Baris 2</label>
+              <input type="text" id="prof-addr-f2" value="${escapeHtml(p.address_footer_2 || '')}" class="w-full px-3 py-2 rounded-lg border border-gray-300" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block font-semibold text-gray-700 mb-1">URL LinkedIn</label>
+              <input type="url" id="prof-linkedin" value="${escapeHtml(p.linkedin || '')}" placeholder="https://www.linkedin.com" class="w-full px-3 py-2 rounded-lg border border-gray-300" />
             </div>
             <div>
-              <label class="block font-semibold text-gray-700 mb-1">Paragraf Pengantar Tim 2 (ID)</label>
-              <textarea id="prof-team-2" rows="2" class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white">${escapeHtml(p.team_intro_2_id || '')}</textarea>
+              <label class="block font-semibold text-gray-700 mb-1">URL Google Scholar</label>
+              <input type="url" id="prof-scholar" value="${escapeHtml(p.scholar || '')}" placeholder="https://scholar.google.com" class="w-full px-3 py-2 rounded-lg border border-gray-300" />
             </div>
             <div>
-              <label class="block font-semibold text-gray-700 mb-1">Paragraf Pengantar Tim 3 (ID)</label>
-              <textarea id="prof-team-3" rows="2" class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white">${escapeHtml(p.team_intro_3_id || '')}</textarea>
+              <label class="block font-semibold text-gray-700 mb-1">URL GitHub</label>
+              <input type="url" id="prof-github" value="${escapeHtml(p.github || '')}" placeholder="https://github.com" class="w-full px-3 py-2 rounded-lg border border-gray-300" />
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-bold text-[#0077B6]">Banner Foto/Video Halaman Tentang → Tim</div>
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="px-3 py-1.5 rounded-lg bg-[#0077B6] hover:bg-[#0082C8] text-white font-semibold cursor-pointer">
+                  📁 Upload Foto Grup
+                  <input type="file" accept="image/*" class="hidden" onchange="handleTeamBannerImageUpload(this)" />
+                </label>
+                <label class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-semibold cursor-pointer">
+                  🎬 Upload Video Looping
+                  <input type="file" accept="video/mp4,video/webm,video/ogg" class="hidden" onchange="handleTeamBannerVideoUpload(this)" />
+                </label>
+                <button type="button" onclick="clearTeamBannerMedia()" class="px-3 py-1.5 rounded-lg border border-red-200 bg-white text-red-600 hover:bg-red-50 font-semibold">
+                  ✕ Hapus Media
+                </button>
+              </div>
+            </div>
+
+            <div id="team-media-upload-status" class="text-[11px] text-gray-500">
+              Upload foto langsung (otomatis dikompresi), video pendek looping ≤ 2 MB (otomatis dipecah untuk Google Sheets), atau tempel URL YouTube / Google Drive.
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <div class="sm:col-span-3">
+                <label class="block font-semibold text-gray-700 mb-1">URL Foto Grup / Video Looping (YouTube, Google Drive, MP4, atau Foto)</label>
+                <input type="text" id="prof-team-media" value="${escapeHtml(p.team_group_photo || '')}" oninput="updateTeamMediaPreview()" placeholder="https://drive.google.com/file/d/... atau URL gambar/video" class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white font-mono text-[11px]" />
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">Jenis Media</label>
+                <select id="prof-team-media-mode" onchange="handleTeamMediaModeChange()" class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white">
+                  <option value="auto" ${curMode === 'auto' ? 'selected' : ''}>Deteksi Otomatis</option>
+                  <option value="image" ${curMode === 'image' ? 'selected' : ''}>Foto (Gambar)</option>
+                  <option value="video" ${curMode === 'video' ? 'selected' : ''}>Video Looping</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="team-media-preview-box">${renderAdminTeamMediaPreviewHtml(p.team_group_photo || '')}</div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">Paragraf Pengantar Tim 1 (ID)</label>
+                <textarea id="prof-team-1" rows="4" class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white leading-relaxed">${escapeHtml(p.team_intro_1_id || '')}</textarea>
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">Paragraf Pengantar Tim 1 (EN)</label>
+                <textarea id="prof-team-1-en" rows="4" class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white leading-relaxed">${escapeHtml(p.team_intro_1_en || '')}</textarea>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">Paragraf Pengantar Tim 2 (ID)</label>
+                <textarea id="prof-team-2" rows="4" class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white leading-relaxed">${escapeHtml(p.team_intro_2_id || '')}</textarea>
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">Paragraf Pengantar Tim 2 (EN)</label>
+                <textarea id="prof-team-2-en" rows="4" class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white leading-relaxed">${escapeHtml(p.team_intro_2_en || '')}</textarea>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">Paragraf Pengantar Tim 3 (ID)</label>
+                <textarea id="prof-team-3" rows="4" class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white leading-relaxed">${escapeHtml(p.team_intro_3_id || '')}</textarea>
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">Paragraf Pengantar Tim 3 (EN)</label>
+                <textarea id="prof-team-3-en" rows="4" class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white leading-relaxed">${escapeHtml(p.team_intro_3_en || '')}</textarea>
+              </div>
             </div>
           </div>
 
@@ -2066,6 +2443,10 @@ function jsonResponse(obj) {
 
     async function saveProfilForm(e) {
       e.preventDefault();
+      var mediaVal = document.getElementById('prof-team-media').value.trim();
+      if (!/^ipt:\/\/team-loop-video/i.test(mediaVal) && !/#media=chunked-video\b/i.test(mediaVal)) {
+        clearTeamVideoChunksFromProfile();
+      }
       cmsData.profil.hero_title_id = document.getElementById('prof-hero-title-id').value.trim();
       cmsData.profil.hero_title_en = document.getElementById('prof-hero-title-en').value.trim();
       cmsData.profil.hero_sub_id = document.getElementById('prof-hero-sub-id').value.trim();
@@ -2075,16 +2456,26 @@ function jsonResponse(obj) {
       cmsData.profil.address_top = document.getElementById('prof-addr-top').value.trim();
       cmsData.profil.email = document.getElementById('prof-email').value.trim();
       cmsData.profil.phone = document.getElementById('prof-phone').value.trim();
-      cmsData.profil.team_group_photo = document.getElementById('prof-team-media').value.trim();
+      cmsData.profil.address_footer_1 = document.getElementById('prof-addr-f1').value.trim();
+      cmsData.profil.address_footer_2 = document.getElementById('prof-addr-f2').value.trim();
+      cmsData.profil.linkedin = document.getElementById('prof-linkedin').value.trim();
+      cmsData.profil.scholar = document.getElementById('prof-scholar').value.trim();
+      cmsData.profil.github = document.getElementById('prof-github').value.trim();
+      cmsData.profil.team_group_photo = mediaVal;
       cmsData.profil.team_intro_1_id = document.getElementById('prof-team-1').value.trim();
+      cmsData.profil.team_intro_1_en = document.getElementById('prof-team-1-en').value.trim();
       cmsData.profil.team_intro_2_id = document.getElementById('prof-team-2').value.trim();
+      cmsData.profil.team_intro_2_en = document.getElementById('prof-team-2-en').value.trim();
       cmsData.profil.team_intro_3_id = document.getElementById('prof-team-3').value.trim();
+      cmsData.profil.team_intro_3_en = document.getElementById('prof-team-3-en').value.trim();
 
       persistLocalState();
       var res = await SheetsAPI.mutate('Profil_Web', 'saveProfile', { data: cmsData.profil });
       if (res.ok) {
         markLastSyncNow('Sheets Sync');
         showToast('Profil website tersimpan ke Google Sheets!', 'success');
+      } else if (!res.localOnly) {
+        showToast('Tersimpan lokal, gagal sync ke Sheets: ' + (res.error || 'Cek koneksi'), 'warn');
       } else {
         showToast('Profil website tersimpan secara lokal.', 'success');
       }
@@ -2106,6 +2497,7 @@ function jsonResponse(obj) {
             <div>
               <label class="block font-semibold text-gray-700 mb-1">URL Web App Google Apps Script (/exec)</label>
               <input type="url" id="sheets-endpoint-input" value="${escapeHtml(cmsConfig.apiUrl || '')}" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2 rounded-lg border border-gray-300 bg-white font-mono text-[11px]" />
+              <p class="text-[11px] text-gray-500 mt-1">Tips: agar otomatis terhubung di perangkat/browser mana pun, tempel URL yang sama ke variabel <code class="px-1 rounded bg-gray-200">DEFAULT_SHEETS_API_URL</code> di dalam file <code class="px-1 rounded bg-gray-200">admin.html</code> dan <code class="px-1 rounded bg-gray-200">index.html</code>.</p>
             </div>
             <div class="flex flex-wrap gap-2">
               <button type="button" onclick="saveSheetsEndpointConfig()" class="px-4 py-2 rounded-lg bg-[#0077B6] hover:bg-[#0082C8] text-white font-semibold">
@@ -2120,6 +2512,33 @@ function jsonResponse(obj) {
             </div>
           </div>
 
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+              <div class="font-bold text-gray-700">Ubah PIN Akses Administrator</div>
+              <div class="flex items-center gap-2">
+                <input type="password" id="new-admin-pin-input" placeholder="PIN baru (min. 4 karakter)" class="flex-1 px-3 py-1.5 rounded-lg border border-gray-300 bg-white" />
+                <button type="button" onclick="saveNewAdminPin()" class="px-3.5 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-900 text-white font-semibold shrink-0">
+                  Simpan PIN
+                </button>
+              </div>
+              <p class="text-[11px] text-gray-500">PIN disimpan di browser ini. Default awal: <strong>2026</strong>.</p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+              <div class="font-bold text-gray-700">Backup &amp; Restore Pengaturan (JSON)</div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="exportCmsBackupJson()" class="px-3.5 py-1.5 rounded-lg bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-semibold">
+                  ⬇ Unduh Backup JSON
+                </button>
+                <label class="px-3.5 py-1.5 rounded-lg bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-semibold cursor-pointer">
+                  ⬆ Pulihkan JSON
+                  <input type="file" accept="application/json,.json" class="hidden" onchange="importCmsBackupJson(this)" />
+                </label>
+              </div>
+              <p class="text-[11px] text-gray-500">Amankan seluruh konten &amp; konfigurasi sebelum memperbarui file.</p>
+            </div>
+          </div>
+
           <div class="space-y-2">
             <div class="flex items-center justify-between">
               <span class="font-bold text-gray-700">Kode Google Apps Script (Extensions → Apps Script → Code.gs):</span>
@@ -2131,6 +2550,73 @@ function jsonResponse(obj) {
           </div>
         </div>
       `;
+    }
+
+    function saveNewAdminPin() {
+      var inp = document.getElementById('new-admin-pin-input');
+      if (!inp) return;
+      var val = inp.value.trim();
+      if (val.length < 4) {
+        showToast('PIN minimal harus 4 karakter.', 'warn');
+        return;
+      }
+      cmsConfig.pin = val;
+      persistLocalState();
+      inp.value = '';
+      showToast('PIN Administrator berhasil diperbarui.', 'success');
+    }
+
+    function exportCmsBackupJson() {
+      try {
+        var payload = {
+          exportedAt: new Date().toISOString(),
+          config: { apiUrl: cmsConfig.apiUrl || '', lastSync: cmsConfig.lastSync || '' },
+          data: cmsData,
+        };
+        var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'ipt-research-cms-backup.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('File backup JSON berhasil diunduh.', 'success');
+      } catch (e) {
+        showToast('Gagal membuat backup JSON.', 'error');
+      }
+    }
+
+    function importCmsBackupJson(inputEl) {
+      var file = inputEl && inputEl.files && inputEl.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        try {
+          var parsed = JSON.parse(String(ev.target.result || '{}'));
+          var srcData = parsed.data || parsed;
+          if (Array.isArray(srcData.berita)) cmsData.berita = srcData.berita;
+          if (Array.isArray(srcData.acara)) cmsData.acara = srcData.acara;
+          if (Array.isArray(srcData.tim)) cmsData.tim = srcData.tim;
+          if (Array.isArray(srcData.riset)) cmsData.riset = srcData.riset;
+          if (Array.isArray(srcData.galeri_proyek)) cmsData.galeri_proyek = srcData.galeri_proyek;
+          if (srcData.profil && typeof srcData.profil === 'object') {
+            cmsData.profil = Object.assign({}, cmsData.profil, srcData.profil);
+          }
+          if (parsed.config && parsed.config.apiUrl) {
+            cmsConfig.apiUrl = String(parsed.config.apiUrl).trim();
+          }
+          persistLocalState();
+          switchAdminTab(activeAdminTab);
+          showToast('Backup JSON berhasil dipulihkan!', 'success');
+        } catch (err) {
+          showToast('File backup JSON tidak valid: ' + err.message, 'error');
+        } finally {
+          inputEl.value = '';
+        }
+      };
+      reader.readAsText(file);
     }
 
     async function saveSheetsEndpointConfig() {
@@ -2338,6 +2824,9 @@ function jsonResponse(obj) {
       loadCmsState();
       updateDashboardStats();
       updatePublicLinkWithApi();
+      if (cmsConfig.apiUrl && /^https?:\/\//i.test(cmsConfig.apiUrl)) {
+        pullFromSheetsNow(true);
+      }
     });
   </script>
 </body>
