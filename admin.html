@@ -111,6 +111,19 @@
       </div>
     </header>
 
+    <!-- Global Sync Warning Banner (tampil bila URL Sheets belum tersimpan secara global) -->
+    <div id="global-sync-warning-banner" class="hidden max-w-[1260px] w-full mx-auto px-4 sm:px-6 pt-5">
+      <div class="rounded-2xl border border-amber-300 bg-amber-50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-amber-900">
+        <div class="space-y-1">
+          <div class="font-bold">⚠️ Koneksi Google Sheets Belum Aktif untuk Semua Browser / Incognito</div>
+          <p class="leading-relaxed">URL Web App saat ini hanya tersimpan di browser ini (<em>localStorage</em>). Agar pengunjung di Incognito, HP, dan perangkat lain melihat data yang sama, unduh file <strong>sheets-config.json</strong> lalu upload ke GitHub sejajar dengan <strong>index.html</strong> (atau isi <code class="px-1 rounded bg-amber-100">DEFAULT_SHEETS_API_URL</code>).</p>
+        </div>
+        <button type="button" onclick="switchAdminTab('sheets')" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold shrink-0">
+          Atur Sinkronisasi Global →
+        </button>
+      </div>
+    </div>
+
     <!-- Summary Cards -->
     <div class="max-w-[1260px] w-full mx-auto px-4 sm:px-6 pt-6">
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -544,7 +557,7 @@
        ADMIN CMS JAVASCRIPT ENGINE
        ===================================================================== -->
   <script>
-    var DEFAULT_SHEETS_API_URL = "https://script.google.com/macros/s/AKfycbwipNCNqOXo46YDVpE8gHB1n-3M2Q-g1OPf-5yWxkBA7s_LWjptgYBOH-T2PtiA0SO7/exec"; // <-- TEMPEL URL /exec GOOGLE APPS SCRIPT ANDA DI SINI agar koneksi tetap aktif di semua browser
+    var DEFAULT_SHEETS_API_URL = "https://script.google.com/macros/s/AKfycbw6i9CuqAMD82O-EPMonVYZ8-C_acvHu13yV7vdhfqbB-phzqcyp8zq3RpA0wSAuhkqyg/exec"; // <-- TEMPEL URL /exec GOOGLE APPS SCRIPT ANDA DI SINI agar koneksi tetap aktif di semua browser
     var CMS_DATA_KEY = "ipt_research_cms_data_v1";
     var CMS_CONFIG_KEY = "ipt_research_cms_config_v1";
     var PUBLIC_CACHE_KEY = "ipt_research_public_sheets_cache_v10";
@@ -558,6 +571,8 @@
     var risetTopikGrupOriginal = null;
     var risetTopikGrupDisplayText = "";
     var activeAdminVideoBlobUrl = "";
+    var isGlobalSheetsConfigured = false;
+    var globalSheetsSource = "none";
     // Restored missing declaration header for FALLBACK_PLACEHOLDER
     var FALLBACK_PLACEHOLDER = 'data:image/svg+xml;utf8,' + encodeURIComponent(
       '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200">' +
@@ -1414,13 +1429,71 @@ function jsonResponse(obj) {
 
       if (pill) {
         if (cmsConfig.apiUrl && /^https?:\/\//i.test(cmsConfig.apiUrl)) {
-          pill.className = 'px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold cursor-pointer hover:opacity-90 transition-opacity';
-          pill.textContent = '● Terhubung ke Google Sheets' + (cmsConfig.lastSync ? ' (' + cmsConfig.lastSync + ')' : '');
+          if (isGlobalSheetsConfigured) {
+            pill.className = 'px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold cursor-pointer hover:opacity-90 transition-opacity';
+            pill.textContent = '● Sinkron Global Google Sheets' + (cmsConfig.lastSync ? ' (' + cmsConfig.lastSync + ')' : '');
+          } else {
+            pill.className = 'px-3 py-1.5 rounded-full bg-amber-50 border border-amber-300 text-amber-800 font-semibold cursor-pointer hover:opacity-90 transition-opacity';
+            pill.textContent = '● Terhubung Lokal Saja (Klik untuk Setup Global)';
+          }
         } else {
           pill.className = 'px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 font-semibold cursor-pointer hover:opacity-90 transition-opacity';
           pill.textContent = '● Mode Lokal (Belum Terhubung Sheets)';
         }
       }
+
+      updateGlobalSyncBanner();
+    }
+
+    function updateGlobalSyncBanner() {
+      var banner = document.getElementById('global-sync-warning-banner');
+      if (!banner) return;
+      if (isGlobalSheetsConfigured) {
+        banner.classList.add('hidden');
+      } else {
+        banner.classList.remove('hidden');
+      }
+    }
+
+    // Memeriksa apakah URL Google Sheets sudah dikonfigurasi secara global (hardcoded atau via sheets-config.json)
+    async function detectGlobalSheetsConfig() {
+      var hardcoded = String(DEFAULT_SHEETS_API_URL || '').trim();
+      if (hardcoded && /^https?:\/\//i.test(hardcoded)) {
+        isGlobalSheetsConfigured = true;
+        globalSheetsSource = 'hardcoded';
+        if (!cmsConfig.apiUrl) {
+          cmsConfig.apiUrl = hardcoded;
+          persistLocalState();
+        }
+        updateDashboardStats();
+        return;
+      }
+
+      try {
+        var res = await fetch('sheets-config.json?_t=' + Date.now(), { cache: 'no-store' });
+        if (res.ok) {
+          var cfg = await res.json();
+          if (cfg && cfg.apiUrl && /^https?:\/\//i.test(String(cfg.apiUrl).trim())) {
+            var fileUrl = String(cfg.apiUrl).trim();
+            isGlobalSheetsConfigured = true;
+            globalSheetsSource = 'config-file';
+            if (!cmsConfig.apiUrl) {
+              cmsConfig.apiUrl = fileUrl;
+              persistLocalState();
+              pullFromSheetsNow(true);
+            }
+            updateDashboardStats();
+            if (activeAdminTab === 'sheets' && !document.getElementById('admin-dashboard-shell').classList.contains('hidden')) {
+              renderSheetsModule();
+            }
+            return;
+          }
+        }
+      } catch (e) {}
+
+      isGlobalSheetsConfigured = false;
+      globalSheetsSource = cmsConfig.apiUrl ? 'local-only' : 'none';
+      updateDashboardStats();
     }
 
     function markLastSyncNow(sourceLabel) {
@@ -1440,11 +1513,16 @@ function jsonResponse(obj) {
           var body = Object.assign({ sheet: sheet, action: action }, payload);
           var res = await fetch(url, {
             method: 'POST',
+            redirect: 'follow',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify(body),
           });
           var text = await res.text();
-          var json = JSON.parse(text);
+          var trimmed = String(text || '').trim();
+          if (trimmed.startsWith('<')) {
+            return { ok: false, error: 'Akses Web App Apps Script terkunci. Ubah Deploy → Who has access menjadi "Anyone".' };
+          }
+          var json = JSON.parse(trimmed);
           if (json && json.status === 'ok') {
             return { ok: true, data: json };
           }
@@ -1469,8 +1547,13 @@ function jsonResponse(obj) {
       if (!silent) showToast('Menarik data terbaru dari Google Sheets...', 'info');
       try {
         var sep = url.includes('?') ? '&' : '?';
-        var res = await fetch(url + sep + '_t=' + Date.now(), { cache: 'no-store' });
-        var data = await res.json();
+        var res = await fetch(url + sep + '_t=' + Date.now(), { cache: 'no-store', redirect: 'follow' });
+        var rawText = await res.text();
+        var trimmed = String(rawText || '').trim();
+        if (trimmed.startsWith('<')) {
+          throw new Error('Akses Google Sheets terkunci. Pastikan Deploy Apps Script → "Who has access" disetel ke "Anyone".');
+        }
+        var data = JSON.parse(trimmed);
         if (!data || data.status === 'error') throw new Error((data && data.message) || 'Gagal menarik data');
 
         if (Array.isArray(data.berita) && data.berita.length > 0) cmsData.berita = data.berita;
@@ -2486,6 +2569,12 @@ function jsonResponse(obj) {
     // -------------------------------------------------------------------------
     function renderSheetsModule() {
       var stage = document.getElementById('admin-module-stage');
+      var curApiUrl = String(cmsConfig.apiUrl || DEFAULT_SHEETS_API_URL || '').trim();
+      var readySnippet = 'var DEFAULT_SHEETS_API_URL = "' + curApiUrl.replace(/"/g, '\\"') + '";';
+      var globalStatusHtml = isGlobalSheetsConfigured
+        ? '<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[11px]">✓ Aktif di Semua Browser (' + (globalSheetsSource === 'hardcoded' ? 'DEFAULT_SHEETS_API_URL' : 'sheets-config.json') + ')</span>'
+        : '<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-bold text-[11px]">⚠️ Hanya Browser Ini (Belum Global)</span>';
+
       stage.innerHTML = `
         <div class="bg-white rounded-2xl border border-gray-200 p-6 space-y-5 text-xs">
           <div>
@@ -2496,8 +2585,8 @@ function jsonResponse(obj) {
           <div class="space-y-3 p-4 rounded-xl bg-slate-50 border border-slate-200">
             <div>
               <label class="block font-semibold text-gray-700 mb-1">URL Web App Google Apps Script (/exec)</label>
-              <input type="url" id="sheets-endpoint-input" value="${escapeHtml(cmsConfig.apiUrl || '')}" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2 rounded-lg border border-gray-300 bg-white font-mono text-[11px]" />
-              <p class="text-[11px] text-gray-500 mt-1">Tips: agar otomatis terhubung di perangkat/browser mana pun, tempel URL yang sama ke variabel <code class="px-1 rounded bg-gray-200">DEFAULT_SHEETS_API_URL</code> di dalam file <code class="px-1 rounded bg-gray-200">admin.html</code> dan <code class="px-1 rounded bg-gray-200">index.html</code>.</p>
+              <input type="url" id="sheets-endpoint-input" value="${escapeHtml(cmsConfig.apiUrl || '')}" oninput="syncSnippetPreviewFromInput(this.value)" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2 rounded-lg border border-gray-300 bg-white font-mono text-[11px]" />
+              <p class="text-[11px] text-gray-500 mt-1">Pastikan pada Google Apps Script: <strong>Deploy → Manage deployments → Execute as: Me → Who has access: Anyone</strong> (jangan <em>Only myself</em>).</p>
             </div>
             <div class="flex flex-wrap gap-2">
               <button type="button" onclick="saveSheetsEndpointConfig()" class="px-4 py-2 rounded-lg bg-[#0077B6] hover:bg-[#0082C8] text-white font-semibold">
@@ -2509,6 +2598,36 @@ function jsonResponse(obj) {
               <button type="button" onclick="pullFromSheetsNow()" class="px-4 py-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 font-semibold">
                 ⬇ Tarik Data dari Sheets (Pull)
               </button>
+            </div>
+          </div>
+
+          <!-- Panel Setup Global agar Sinkron di Incognito & Semua Perangkat -->
+          <div class="p-4 rounded-xl border ${isGlobalSheetsConfigured ? 'border-emerald-200 bg-emerald-50/50' : 'border-blue-200 bg-blue-50/60'} space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-bold text-[#0077B6]">🌐 Sinkronisasi Global (Incognito, HP &amp; Pengunjung Lain)</div>
+              ${globalStatusHtml}
+            </div>
+            <p class="text-[11px] text-gray-700 leading-relaxed">
+              Browser baru / Incognito tidak membaca <em>localStorage</em> dari browser lama. Pilih <strong>salah satu</strong> cara di bawah ini sekali saja agar semua pengunjung terhubung ke database Google Sheets yang sama:
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="p-3 rounded-lg bg-white border border-gray-200 space-y-2">
+                <div class="font-bold text-gray-800">Cara 1 (Paling Mudah — Tanpa Edit HTML)</div>
+                <p class="text-[11px] text-gray-600">Unduh file <code>sheets-config.json</code> lalu upload ke GitHub di folder yang sama dengan <code>index.html</code> dan <code>admin.html</code>.</p>
+                <button type="button" onclick="downloadSheetsConfigJson()" class="px-3.5 py-2 rounded-lg bg-[#0077B6] hover:bg-[#0082C8] text-white font-semibold">
+                  ⬇ Unduh sheets-config.json
+                </button>
+              </div>
+              <div class="p-3 rounded-lg bg-white border border-gray-200 space-y-2">
+                <div class="font-bold text-gray-800">Cara 2 (Edit Kode HTML Langsung)</div>
+                <p class="text-[11px] text-gray-600">Salin baris ini dan ganti baris <code>DEFAULT_SHEETS_API_URL</code> di dalam <code>index.html</code> dan <code>admin.html</code>:</p>
+                <div class="flex items-center gap-2">
+                  <input type="text" id="default-api-snippet-input" readonly value="${escapeHtml(readySnippet)}" class="flex-1 min-w-0 px-2.5 py-1.5 rounded border border-gray-300 bg-slate-50 font-mono text-[10.5px]" />
+                  <button type="button" onclick="copyDefaultUrlSnippet()" class="px-3 py-1.5 rounded bg-gray-800 hover:bg-gray-900 text-white font-semibold shrink-0">
+                    Salin
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -2624,11 +2743,59 @@ function jsonResponse(obj) {
       if (!inp) return;
       cmsConfig.apiUrl = inp.value.trim();
       persistLocalState();
+      await detectGlobalSheetsConfig();
       if (cmsConfig.apiUrl) {
         await pullFromSheetsNow();
       } else {
         showToast('URL endpoint dikosongkan (Mode Lokal).', 'info');
       }
+      if (activeAdminTab === 'sheets') renderSheetsModule();
+    }
+
+    function syncSnippetPreviewFromInput(val) {
+      var snippet = document.getElementById('default-api-snippet-input');
+      if (snippet) {
+        snippet.value = 'var DEFAULT_SHEETS_API_URL = "' + String(val || '').trim().replace(/"/g, '\\"') + '";';
+      }
+    }
+
+    function downloadSheetsConfigJson() {
+      var inp = document.getElementById('sheets-endpoint-input');
+      var url = String((inp && inp.value) || cmsConfig.apiUrl || DEFAULT_SHEETS_API_URL || '').trim();
+      if (!url || !/^https?:\/\//i.test(url)) {
+        showToast('Isi dan simpan URL Web App Google Sheets (/exec) terlebih dahulu.', 'warn');
+        return;
+      }
+      try {
+        var payload = {
+          apiUrl: url,
+          updatedAt: new Date().toISOString(),
+          note: 'Upload file ini sejajar dengan index.html dan admin.html di GitHub agar semua browser dan mode Incognito sinkron dengan Google Sheets.'
+        };
+        var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        var dlUrl = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = dlUrl;
+        a.download = 'sheets-config.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(dlUrl);
+        showToast('sheets-config.json berhasil diunduh! Upload ke GitHub sejajar dengan index.html.', 'success');
+      } catch (e) {
+        showToast('Gagal membuat file sheets-config.json.', 'error');
+      }
+    }
+
+    function copyDefaultUrlSnippet() {
+      var box = document.getElementById('default-api-snippet-input');
+      if (!box) return;
+      box.select();
+      box.setSelectionRange(0, box.value.length);
+      try {
+        document.execCommand('copy');
+        showToast('Baris kode DEFAULT_SHEETS_API_URL berhasil disalin!', 'success');
+      } catch (e) {}
     }
 
     function copyAppsScriptCode() {
@@ -2824,6 +2991,7 @@ function jsonResponse(obj) {
       loadCmsState();
       updateDashboardStats();
       updatePublicLinkWithApi();
+      detectGlobalSheetsConfig();
       if (cmsConfig.apiUrl && /^https?:\/\//i.test(cmsConfig.apiUrl)) {
         pullFromSheetsNow(true);
       }
