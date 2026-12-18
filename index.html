@@ -367,7 +367,7 @@
         <div>
           <div>© 2026 IPT Research. <span data-i18n="footer_rights">Seluruh hak cipta dilindungi.</span></div>
           <div id="sheets-sync-indicator" class="text-[11px] text-gray-500 mt-0.5">
-            Dihubungkan dengan Google Sheets System.
+            Memeriksa koneksi database Google Sheets...
           </div>
         </div>
         <div class="flex items-center gap-3">
@@ -430,13 +430,14 @@
        7. JAVASCRIPT: PUBLIC PORTAL + GOOGLE SPREADSHEETS LIVE SYNC
        ===================================================================== -->
   <script>
-    var DEFAULT_SHEETS_API_URL = "https://script.google.com/macros/s/AKfycbwipNCNqOXo46YDVpE8gHB1n-3M2Q-g1OPf-5yWxkBA7s_LWjptgYBOH-T2PtiA0SO7/exec"; // <-- TEMPEL URL /exec GOOGLE APPS SCRIPT ANDA DI SINI
-    var APP_BUILD_VERSION = "2026.12.13.v22";
+    var DEFAULT_SHEETS_API_URL = "https://script.google.com/macros/s/AKfycbw6i9CuqAMD82O-EPMonVYZ8-C_acvHu13yV7vdhfqbB-phzqcyp8zq3RpA0wSAuhkqyg/exec"; // <-- TEMPEL URL /exec GOOGLE APPS SCRIPT ANDA DI SINI
+    var APP_BUILD_VERSION = "2026.12.18.v23";
     var PUBLIC_BUILD_KEY = "ipt_research_public_build_v";
     var PUBLIC_CACHE_KEY = "ipt_research_public_sheets_cache_v10";
     var CMS_DATA_KEY = "ipt_research_cms_data_v1";
     var CMS_CONFIG_KEY = "ipt_research_cms_config_v1";
     var LEGACY_API_KEY = "ipt_sheets_api_url";
+    var lastLiveSyncMs = 0;
 
     var currentLang = "id";
     var currentRoute = "home";
@@ -1433,13 +1434,30 @@
       } catch (e) {}
     }
 
-    function getActiveSheetsEndpoint() {
+    // Urutan resolusi endpoint kanonik agar semua browser & Incognito membaca database yang sama:
+    // 1) ?api=...  2) DEFAULT_SHEETS_API_URL  3) ./sheets-config.json  4) localStorage (fallback lokal)
+    async function resolveCanonicalSheetsEndpoint() {
       try {
         var params = new URLSearchParams(window.location.search);
         var qApi = params.get('api');
         if (qApi && /^https?:\/\//i.test(qApi.trim())) {
           localStorage.setItem(LEGACY_API_KEY, qApi.trim());
-          return qApi.trim();
+          return { url: qApi.trim(), source: 'url-param' };
+        }
+      } catch (e) {}
+
+      var hardcoded = String(DEFAULT_SHEETS_API_URL || '').trim();
+      if (hardcoded && /^https?:\/\//i.test(hardcoded)) {
+        return { url: hardcoded, source: 'hardcoded' };
+      }
+
+      try {
+        var cfgRes = await fetch('sheets-config.json?_t=' + Date.now(), { cache: 'no-store' });
+        if (cfgRes.ok) {
+          var cfgJson = await cfgRes.json();
+          if (cfgJson && cfgJson.apiUrl && /^https?:\/\//i.test(String(cfgJson.apiUrl).trim())) {
+            return { url: String(cfgJson.apiUrl).trim(), source: 'config-file' };
+          }
         }
       } catch (e) {}
 
@@ -1448,23 +1466,27 @@
         if (rawCfg) {
           var cfg = JSON.parse(rawCfg);
           if (cfg && cfg.apiUrl && /^https?:\/\//i.test(String(cfg.apiUrl).trim())) {
-            return String(cfg.apiUrl).trim();
+            return { url: String(cfg.apiUrl).trim(), source: 'local-only' };
           }
         }
         var leg = localStorage.getItem(LEGACY_API_KEY);
-        if (leg && /^https?:\/\//i.test(leg.trim())) return leg.trim();
+        if (leg && /^https?:\/\//i.test(leg.trim())) {
+          return { url: leg.trim(), source: 'local-only' };
+        }
       } catch (e) {}
 
-      return String(DEFAULT_SHEETS_API_URL || '').trim();
+      return { url: '', source: 'none' };
     }
 
     async function syncGoogleSheetsData(manual) {
       if (manual === undefined) manual = false;
       var indicator = document.getElementById('sheets-sync-indicator');
-      var endpoint = getActiveSheetsEndpoint();
+      var info = await resolveCanonicalSheetsEndpoint();
+      var endpoint = info.url;
+
       if (!endpoint) {
-        if (manual && indicator) {
-          indicator.textContent = 'Mode lokal aktif (atur URL Sheets di Admin CMS).';
+        if (indicator) {
+          indicator.textContent = 'Database global belum dikonfigurasi (isi DEFAULT_SHEETS_API_URL atau upload sheets-config.json).';
         }
         return;
       }
@@ -1475,9 +1497,13 @@
 
       try {
         var sep = endpoint.includes('?') ? '&' : '?';
-        var res = await fetch(endpoint + sep + '_t=' + Date.now(), { cache: 'no-store' });
+        var res = await fetch(endpoint + sep + '_t=' + Date.now(), { cache: 'no-store', redirect: 'follow' });
         var rawText = await res.text();
-        var data = JSON.parse(rawText);
+        var trimmed = String(rawText || '').trim();
+        if (trimmed.startsWith('<')) {
+          throw new Error('AUTH_LOCKED');
+        }
+        var data = JSON.parse(trimmed);
         if (!data || data.status === 'error') {
           throw new Error((data && data.message) || 'Gagal memuat data Google Sheets.');
         }
@@ -1504,6 +1530,7 @@
           siteProfile = Object.assign({}, siteProfile, data.profil);
         }
 
+        lastLiveSyncMs = Date.now();
         savePublicCache();
         applyProfileBindings();
         updateTerapanDropdownMenu();
@@ -1511,11 +1538,17 @@
 
         if (indicator) {
           var nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-          indicator.textContent = 'Tersinkronisasi dengan Google Sheets (' + nowStr + ').';
+          indicator.textContent = info.source === 'local-only'
+            ? 'Tersinkronisasi lokal saja (' + nowStr + ') — atur global agar sama di Incognito.'
+            : 'Tersinkronisasi live dengan Google Sheets (' + nowStr + ').';
         }
       } catch (err) {
-        if (indicator && manual) {
-          indicator.textContent = 'Gagal menyinkronkan Sheets; menampilkan cache terakhir.';
+        if (indicator) {
+          if (err && err.message === 'AUTH_LOCKED') {
+            indicator.textContent = 'Akses Google Sheets terkunci — ubah Deploy Apps Script menjadi "Anyone".';
+          } else {
+            indicator.textContent = 'Gagal menyinkronkan Google Sheets; menampilkan cache terakhir.';
+          }
         }
       }
     }
@@ -3753,6 +3786,12 @@
         applyProfileBindings();
         updateTerapanDropdownMenu();
         renderCurrentRoute();
+      }
+    });
+
+    document.addEventListener('visibilitychange', function() {
+      if (document.visibilityState === 'visible' && (Date.now() - lastLiveSyncMs > 15000)) {
+        syncGoogleSheetsData(false);
       }
     });
 
